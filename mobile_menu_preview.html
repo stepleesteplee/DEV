@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="手機版 3×6 快捷選單，快速開啟各個 HTML 小遊戲與工具頁面。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161614" media="(prefers-color-scheme: dark)">
+  <title>我的應用選單</title>
+  <style>
+    :root {
+      --bg: #f4f2ec;
+      --bg-glow: rgba(255, 255, 255, 0.85);
+      --surface: #ffffff;
+      --surface-placeholder: rgba(255, 255, 255, 0.72);
+      --surface-active: #faf9f6;
+      --border: rgba(28, 25, 23, 0.08);
+      --border-placeholder: rgba(28, 25, 23, 0.06);
+      --highlight: rgba(255, 255, 255, 0.9);
+      --text-primary: #1c1917;
+      --text-secondary: #57534e;
+      --text-muted: #8a837b;
+      --badge-bg: #f0ede6;
+      --badge-text: #57534e;
+      --shadow-tile:
+        0 1px 2px rgba(28, 25, 23, 0.04),
+        0 6px 16px -6px rgba(28, 25, 23, 0.09);
+      --shadow-tile-hover:
+        0 2px 4px rgba(28, 25, 23, 0.05),
+        0 12px 24px -8px rgba(28, 25, 23, 0.14);
+      --focus-ring: #0f766e;
+      --radius-tile: 18px;
+      --radius-badge: 13px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161614;
+        --bg-glow: rgba(255, 255, 255, 0.03);
+        --surface: #23221f;
+        --surface-placeholder: rgba(35, 34, 31, 0.62);
+        --surface-active: #2b2a26;
+        --border: rgba(255, 255, 255, 0.09);
+        --border-placeholder: rgba(255, 255, 255, 0.055);
+        --highlight: rgba(255, 255, 255, 0.05);
+        --text-primary: #f5f5f4;
+        --text-secondary: #c7c3bc;
+        --text-muted: #8a857e;
+        --badge-bg: #2e2d29;
+        --badge-text: #b8b3ab;
+        --shadow-tile:
+          0 1px 2px rgba(0, 0, 0, 0.3),
+          0 8px 18px -6px rgba(0, 0, 0, 0.45);
+        --shadow-tile-hover:
+          0 2px 6px rgba(0, 0, 0, 0.35),
+          0 14px 26px -8px rgba(0, 0, 0, 0.55);
+        --focus-ring: #2dd4bf;
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      height: 100%;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC",
+        "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-primary);
+      background-color: var(--bg);
+      background-image: radial-gradient(
+        ellipse 110% 45% at 50% 0%,
+        var(--bg-glow) 0%,
+        transparent 75%
+      );
+      background-repeat: no-repeat;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(18px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+
+    .app-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 4px 14px;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .app-meta {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .menu-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .menu-nav {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 橫 3 × 直 6 按鈕格線 */
+    .menu-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(86px, 1fr));
+      gap: 10px;
+    }
+
+    .tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: var(--radius-tile);
+      background: var(--surface-placeholder);
+      border: 1px solid var(--border-placeholder);
+      box-shadow:
+        inset 0 1px 0 var(--highlight),
+        var(--shadow-tile);
+      color: inherit;
+      text-decoration: none;
+      text-align: center;
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition:
+        transform 80ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 140ms ease,
+        background-color 120ms ease,
+        border-color 120ms ease;
+    }
+
+    .tile[data-configured="true"] {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+
+    .tile:active {
+      transform: scale(0.95);
+      background: var(--surface-active);
+    }
+
+    .tile:focus-visible {
+      outline: 2.5px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    @media (hover: hover) {
+      .tile:hover {
+        transform: translateY(-2px);
+        box-shadow:
+          inset 0 1px 0 var(--highlight),
+          var(--shadow-tile-hover);
+      }
+
+      .tile:active {
+        transform: scale(0.96);
+      }
+    }
+
+    .tile-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-badge);
+      display: grid;
+      place-items: center;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .tile[data-has-emoji="true"] .tile-badge {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .tile[data-configured="true"] .tile-badge {
+      background: var(--tile-tint, var(--badge-bg));
+      color: var(--tile-accent, var(--text-primary));
+    }
+
+    .tile-text {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .tile-label {
+      width: 100%;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tile[data-configured="true"] .tile-label {
+      color: var(--text-primary);
+    }
+
+    .tile-file {
+      width: 100%;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.65rem;
+      line-height: 1.2;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 超窄螢幕微調 (如 320px 寬手機) */
+    @media (max-width: 350px) {
+      .app-shell {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .menu-grid {
+        gap: 8px;
+        grid-template-rows: repeat(6, minmax(80px, 1fr));
+      }
+
+      .tile {
+        padding: 8px 6px;
+        border-radius: 15px;
+      }
+
+      .tile-badge {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        font-size: 0.85rem;
+      }
+
+      .tile[data-has-emoji="true"] .tile-badge {
+        font-size: 1.15rem;
+      }
+
+      .tile-label {
+        font-size: 0.75rem;
+      }
+    }
+
+    /* 較大螢幕（如平板或桌面預覽） */
+    @media (min-width: 520px) {
+      .app-shell {
+        padding-top: 28px;
+        padding-bottom: 28px;
+      }
+
+      .menu-grid {
+        gap: 12px;
+        grid-template-rows: repeat(6, minmax(100px, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tile {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <h1 id="page-title" class="app-title">我的應用選單</h1>
+      <span id="page-meta" class="app-meta">3 × 6</span>
+    </header>
+
+    <main class="menu-main">
+      <nav class="menu-nav" aria-label="HTML 頁面快捷選單">
+        <div id="menu-grid" class="menu-grid"></div>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    //  🔧 自訂設定區（日後只需修改這裡即可！）
+    //  - file  : 對應的 HTML 檔名（放在與 index.html 同一個資料夾）
+    //  - label : 按鈕顯示名稱
+    //  - icon  : 圖示（可填 Emoji 如 "🎮"、"🧩"，或填數字/縮寫如 "01"）
+    //  - color : 主題強調色（可選，填入色碼後按鈕會自動套用柔和底色）
+    // =========================================================================
+    const PAGE_TITLE = "我的應用選單";
+    const SHOW_FILENAME = true; // 若之後不想顯示底部小字檔名，改成 false 即可
+
+    const MENU_ITEMS = [
+      // 第 1 列
+      { file: "candy_crush.html", label: "Candy Crush", icon: "🍬", color: "#e11d48" },
+      { file: "snake_king.html",  label: "食環蛇王",    icon: "🐍", color: "#16a34a" },
+      { file: "02.html",          label: "項目 02",     icon: "02" },
+
+      // 第 2 列
+      { file: "03.html",          label: "項目 03",     icon: "03" },
+      { file: "04.html",          label: "項目 04",     icon: "04" },
+      { file: "05.html",          label: "項目 05",     icon: "05" },
+
+      // 第 3 列
+      { file: "06.html",          label: "項目 06",     icon: "06" },
+      { file: "07.html",          label: "項目 07",     icon: "07" },
+      { file: "08.html",          label: "項目 08",     icon: "08" },
+
+      // 第 4 列
+      { file: "09.html",          label: "項目 09",     icon: "09" },
+      { file: "10.html",          label: "項目 10",     icon: "10" },
+      { file: "11.html",          label: "項目 11",     icon: "11" },
+
+      // 第 5 列
+      { file: "12.html",          label: "項目 12",     icon: "12" },
+      { file: "13.html",          label: "項目 13",     icon: "13" },
+      { file: "14.html",          label: "項目 14",     icon: "14" },
+
+      // 第 6 列
+      { file: "15.html",          label: "項目 15",     icon: "15" },
+      { file: "16.html",          label: "項目 16",     icon: "16" },
+      { file: "17.html",          label: "項目 17",     icon: "17" }
+    ];
+
+    // =========================================================================
+    //  渲染按鈕格線（一般不需修改以下程式碼）
+    // =========================================================================
+    function hexToTint(hex, alpha) {
+      if (alpha === undefined) alpha = 0.14;
+      const clean = hex.replace("#", "").trim();
+      const full = clean.length === 3
+        ? clean.split("").map(function (c) { return c + c; }).join("")
+        : clean;
+      if (full.length !== 6) return "";
+      const r = parseInt(full.slice(0, 2), 16);
+      const g = parseInt(full.slice(2, 4), 16);
+      const b = parseInt(full.slice(4, 6), 16);
+      return "rgba(" + r + ", " + g + ", " + b + ", " + alpha + ")";
+    }
+
+    function isLikelyEmoji(str) {
+      return Boolean(str) && /[^\x00-\x7F]/.test(str) && str.length <= 4;
+    }
+
+    function resolveSameDirUrl(file) {
+      if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(file)) {
+        return file;
+      }
+      return "./" + file;
+    }
+
+    function renderMenu() {
+      const titleEl = document.getElementById("page-title");
+      const metaEl = document.getElementById("page-meta");
+      const gridEl = document.getElementById("menu-grid");
+
+      document.title = PAGE_TITLE;
+      titleEl.textContent = PAGE_TITLE;
+      metaEl.textContent = MENU_ITEMS.length + " 個項目";
+
+      const fragment = document.createDocumentFragment();
+
+      MENU_ITEMS.forEach(function (item, index) {
+        const link = document.createElement("a");
+        const num = String(index + 1).padStart(2, "0");
+        const targetUrl = resolveSameDirUrl(item.file);
+        const isConfigured = Boolean(item.color) || !/^\d{2}\.html$/i.test(item.file);
+
+        link.id = "menu-btn-" + num;
+        link.className = "tile";
+        link.href = targetUrl;
+        link.dataset.configured = String(isConfigured);
+        link.dataset.hasEmoji = String(isLikelyEmoji(item.icon || ""));
+
+        // 一般瀏覽器直接走原生 <a> 立即跳轉；若為 iOS 主畫面獨立模式則保持在同視窗跳轉
+        link.addEventListener("click", function (e) {
+          if (window.navigator.standalone) {
+            e.preventDefault();
+            window.location.href = targetUrl;
+          }
+        });
+
+        if (item.color) {
+          link.style.setProperty("--tile-accent", item.color);
+          const tint = hexToTint(item.color, 0.14);
+          if (tint) link.style.setProperty("--tile-tint", tint);
+        }
+
+        const badge = document.createElement("span");
+        badge.className = "tile-badge";
+        badge.setAttribute("aria-hidden", "true");
+        badge.textContent = item.icon || num;
+
+        const textWrap = document.createElement("span");
+        textWrap.className = "tile-text";
+
+        const label = document.createElement("span");
+        label.className = "tile-label";
+        label.textContent = item.label || item.file;
+        textWrap.appendChild(label);
+
+        if (SHOW_FILENAME) {
+          const fileSpan = document.createElement("span");
+          fileSpan.className = "tile-file";
+          fileSpan.textContent = item.file;
+          textWrap.appendChild(fileSpan);
+        }
+
+        link.appendChild(badge);
+        link.appendChild(textWrap);
+        fragment.appendChild(link);
+      });
+
+      gridEl.innerHTML = "";
+      gridEl.appendChild(fragment);
+    }
+
+    renderMenu();
+  </script>
+</body>
+</html>

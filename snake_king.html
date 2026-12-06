@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>食環蛇王：翻兜補鑊大作戰</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overscroll-behavior: none;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .hidden { display: none !important; }
+
+    /* Layout Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .app-shell { padding: 14px 16px 20px; gap: 10px; }
+    }
+
+    /* Card surface */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Header HUD */
+    .hud {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      margin: 0;
+      display: none;
+    }
+    @media (min-width: 640px) {
+      .brand-title { font-size: 16px; }
+      .brand-sub { display: block; }
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .pill-btn:active { transform: scale(0.95); }
+    .phase-badge {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .stat-box {
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    @media (min-width: 640px) {
+      .stat-box.row-desktop {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 10px;
+      }
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .stat-val.money { color: var(--success); }
+    .stat-val.score { color: var(--primary); }
+    .bar-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    /* Ticker */
+    .ticker-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 12px;
+      overflow: hidden;
+    }
+    .ticker-tag {
+      background: var(--error);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .ticker-msg {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      color: var(--foreground);
+      min-width: 0;
+    }
+    @keyframes tickerIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ticker-anim { animation: tickerIn 0.25s ease-out; }
+
+    /* Canvas Stage */
+    .stage-panel {
+      overflow: hidden;
+      position: relative;
+    }
+    #canvasStage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 240px;
+      max-height: 56dvh;
+      background: #334155;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    @media (min-width: 640px) {
+      #canvasStage {
+        aspect-ratio: 16 / 10;
+        max-height: 68dvh;
+      }
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* In-game Floating Alerts */
+    #limpBanner {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: min(94%, 440px);
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid #fbbf24;
+      background: rgba(69, 26, 3, 0.94);
+      color: #fef3c7;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      animation: pulseFast 0.7s ease-in-out infinite;
+    }
+    @keyframes pulseFast {
+      0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+      50% { opacity: 0.82; transform: translateX(-50%) scale(1.02); }
+    }
+    #contextPrompt {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      max-width: 94%;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.8);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    /* Controls Dock (Mobile-first Ergonomics: Left Joystick + Right Big Buttons) */
+    .controls-panel {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stamina-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .stamina-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .controls-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Virtual Analog Joystick */
+    .joy-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    #joyPad {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--background);
+      border: 2px solid var(--border);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .joy-arrow {
+      position: absolute;
+      font-size: 11px;
+      color: var(--muted-foreground);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    .joy-arrow.up { top: 6px; left: 50%; transform: translateX(-50%); }
+    .joy-arrow.down { bottom: 6px; left: 50%; transform: translateX(-50%); }
+    .joy-arrow.left { left: 8px; top: 50%; transform: translateY(-50%); }
+    .joy-arrow.right { right: 8px; top: 50%; transform: translateY(-50%); }
+    #joyKnob {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border: 3px solid var(--card);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      pointer-events: none;
+      transform: translate(0px, 0px);
+      will-change: transform;
+    }
+    .joy-hint {
+      font-size: 11px;
+      color: var(--muted-foreground);
+    }
+
+    /* Right Action Buttons */
+    .action-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      min-width: 0;
+    }
+    @media (min-width: 640px) {
+      .action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .act-btn {
+      min-height: 52px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 13px;
+      font-weight: 800;
+      touch-action: none;
+      transition: transform 0.08s ease;
+    }
+    .act-btn.primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      grid-column: span 2;
+    }
+    @media (min-width: 640px) {
+      .act-btn.primary { grid-column: span 1; }
+    }
+    .act-btn.urgent {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #78350f;
+    }
+    .act-btn:active, .act-btn.pressed {
+      transform: scale(0.94);
+      filter: brightness(1.08);
+    }
+    .act-sub {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.78;
+    }
+
+    /* Full-Viewport Modals (Never clipped on small mobile screens!) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 14px 12px calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 24px; }
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      margin: auto 0;
+    }
+    .modal-card.narrow { max-width: 460px; }
+    .modal-card.no-pad { padding: 0; overflow: hidden; max-width: 500px; }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .live-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--error);
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin: 0;
+    }
+    .modal-desc {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin: 4px 0 0;
+    }
+
+    /* Character Selection Cards */
+    .char-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (min-width: 560px) {
+      .char-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .char-card {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .char-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+    .char-card:active { transform: scale(0.98); }
+    .char-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .char-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      flex-shrink: 0;
+    }
+    .char-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      flex-wrap: wrap;
+    }
+    .char-salary {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+    }
+    .char-badge {
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .char-desc {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin: 2px 0 0;
+      line-height: 1.38;
+    }
+
+    .info-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted-foreground);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .info-box strong { color: var(--foreground); }
+
+    .cta-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+    @media (min-width: 520px) {
+      .btn-primary.auto-w { width: auto; }
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-secondary {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Phase 3 Mini-Game Styles */
+    .p3-steps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .step-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--secondary);
+      color: var(--muted-foreground);
+    }
+    .step-chip.active { background: var(--primary); color: var(--primary-foreground); }
+    .step-chip.done { background: var(--success); color: #ffffff; }
+
+    .elev-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .elev-btn {
+      min-height: 48px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--background);
+      font-family: ui-monospace, monospace;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .elev-btn:active { transform: scale(0.95); border-color: var(--primary); }
+
+    .bell-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .choice-btn {
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--background);
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .choice-btn:active { transform: scale(0.97); border-color: var(--primary); }
+    .excuse-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Ending Card */
+    .end-banner {
+      padding: 14px 16px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .end-rank {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .end-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lawyer-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--background);
+      border-left: 4px solid var(--warning);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .end-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 440px) {
+      .end-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .end-stat-card {
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .spot-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .spot-tag {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--muted-foreground);
+    }
+    .spot-tag.done {
+      border-color: var(--primary);
+      color: var(--foreground);
+      font-weight: 700;
+    }
+    .spot-tag.miss {
+      text-decoration: line-through;
+      opacity: 0.58;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- Top HUD -->
+    <header class="panel hud">
+      <div class="hud-top">
+        <div class="brand">
+          <span class="brand-icon">🐍</span>
+          <div style="min-width:0;">
+            <h1 class="brand-title">食環蛇王：翻兜補鑊大作戰</h1>
+            <p class="brand-sub">12:00–19:00「工會開會」街機生存戰（電腦＋手機雙端版）</p>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <span id="phaseBadge" class="phase-badge">待機中</span>
+          <button id="zoomToggle" type="button" class="pill-btn" title="切換近鏡追蹤 / 全圖模式">🔍 全圖</button>
+          <button id="themeToggle" type="button" class="pill-btn hidden" title="切換淺色/深色主題">🌙 深色</button>
+          <button id="soundToggle" type="button" class="pill-btn" title="開關音效">🔊</button>
+          <button id="restartTopBtn" type="button" class="pill-btn hidden">↺ 重開</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box row-desktop">
+          <span class="stat-label">⏰ 時間</span>
+          <span id="hudTime" class="stat-val">12:00</span>
+        </div>
+        <div class="stat-box row-desktop">
+          <span class="stat-label">💰 公帑</span>
+          <span id="hudMoney" class="stat-val money">$0</span>
+        </div>
+        <div class="stat-box row-desktop">
+          <span class="stat-label">😎 爽度</span>
+          <span id="hudScore" class="stat-val score">0</span>
+        </div>
+        <div class="stat-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+            <span class="stat-label">📸 鐵證</span>
+            <span id="hudEvidenceText" class="stat-val">0%</span>
+          </div>
+          <div class="bar-track">
+            <div id="hudEvidenceBar" class="bar-fill" style="width:0%;background:var(--warning);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ticker-bar">
+        <span class="ticker-tag">📺 東張旁白</span>
+        <span id="tickerText" class="ticker-msg">揀好你嘅「蛇王阿Sir」，準備借工會開會名義出去飲茶睇戲！</span>
+      </div>
+    </header>
+
+    <!-- Canvas Stage -->
+    <main class="panel stage-panel">
+      <div id="canvasStage">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Urgent Limp Check Banner -->
+        <div id="limpBanner" class="hidden">
+          <div style="font-size:13px;font-weight:800;">🎤 梁主持：「你唔係腳痛攞咗輕工紙嘅咩？！」</div>
+          <div style="font-size:12px;margin-top:2px;color:#fde68a;">即刻長按「🩼 扮跛」掣或按 E 演戲！(<span id="limpCountdown">3.0</span>s)</div>
+        </div>
+
+        <!-- Contextual Action Prompt -->
+        <div id="contextPrompt" class="hidden">按 互動掣 執行</div>
+      </div>
+    </main>
+
+    <!-- Bottom Controls Dock -->
+    <section class="panel controls-panel">
+      <div class="stamina-row">
+        <span style="color:var(--muted-foreground);white-space:nowrap;">⚡ 體力</span>
+        <div class="stamina-track">
+          <div id="staminaBar" class="bar-fill" style="width:100%;background:var(--primary);"></div>
+        </div>
+        <span id="charActiveTag" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;">未選角色</span>
+      </div>
+
+      <div class="controls-main">
+        <!-- Left Thumb 360° Joystick -->
+        <div class="joy-wrap">
+          <div id="joyPad" aria-label="虛擬搖桿">
+            <span class="joy-arrow up">▲</span>
+            <span class="joy-arrow down">▼</span>
+            <span class="joy-arrow left">◀</span>
+            <span class="joy-arrow right">▶</span>
+            <div id="joyKnob">🕹️</div>
+          </div>
+          <span class="joy-hint">拖曳移動 / WASD</span>
+        </div>
+
+        <!-- Right Thumb Big Action Buttons -->
+        <div class="action-grid">
+          <button id="btnSprint" type="button" class="act-btn">
+            <span>💨 輕功衝刺</span>
+            <span class="act-sub">長按 / Space</span>
+          </button>
+          <button id="btnInteract" type="button" class="act-btn">
+            <span id="btnInteractLabel">🩼 扮跛/互動</span>
+            <span class="act-sub">港鐵/飛的/E</span>
+          </button>
+          <button id="btnSkill" type="button" class="act-btn primary">
+            <span id="btnSkillLabel">⭐ 專屬技</span>
+            <span id="btnSkillCd" class="act-sub">就緒 (Q)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODAL 1: Start & Character Selection (Full-Viewport Scrollable!) -->
+  <div id="startOverlay" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="live-pill">LIVE 突發專題</span>
+          <h2 class="modal-title">🐍 食環蛇王：翻兜補鑊大作戰</h2>
+          <p class="modal-desc">12:00–17:00 四圍蛇王打卡 → 雙女神殺到 → 趕返油麻地會址補鑊撳門鐘！</p>
+        </div>
+        <div style="text-align:right;font-size:12px;color:var(--muted-foreground);flex-shrink:0;">
+          最高爽度<br />
+          <strong id="bestScoreStart" style="font-family:ui-monospace,monospace;font-size:16px;color:var(--primary);">0</strong>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;font-size:12px;font-weight:800;color:var(--muted-foreground);">
+        第一步：揀選你要扮演嘅阿Sir
+      </div>
+      <div id="charGrid" class="char-grid"></div>
+
+      <div class="info-box">
+        <div><strong>📱 手機操作：</strong>左手拖曳圓形搖桿（或直接喺畫面拖曳）移動，右手撳大掣衝刺／扮跛／搭港鐵／出專屬技；可撳頂部 <strong>🔍 近鏡/全圖</strong> 切換視角！</div>
+        <div><strong>💻 電腦操作：</strong><code>WASD / 方向鍵</code> 移動 · <code>Space</code> 衝刺 · <code>E</code> 扮跛/互動 · <code>Q</code> 專屬技</div>
+        <div><strong>⚠️ 陸大狀忠告：</strong>鐵證去到 100% 即刻重案組拉人、革職失長俸變「臨尾香」！</div>
+      </div>
+
+      <div class="cta-row">
+        <button id="startGameBtn" type="button" class="btn-primary">
+          🚀 申請「工會開會」出發蛇王！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Phase 3 Finale Mini-Game (油麻地會址翻兜補鑊) -->
+  <div id="phase3Overlay" class="modal-backdrop hidden">
+    <div class="modal-card narrow" style="border:2px solid var(--warning);">
+      <div class="modal-head" style="align-items:center;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="padding:3px 7px;border-radius:6px;background:var(--warning);color:#0f172a;font-size:11px;font-weight:900;">終極補鑊</span>
+          <h3 style="margin:0;font-size:15px;font-weight:800;">🏢 油麻地工會會址</h3>
+        </div>
+        <span id="p3Timer" style="font-family:ui-monospace,monospace;font-weight:900;font-size:14px;padding:3px 8px;border-radius:7px;background:var(--error);color:#fff;">15.0s</span>
+      </div>
+
+      <div id="p3HostQuote" class="info-box" style="margin-top:10px;color:var(--foreground);">
+        🎤 雙女神追到埋身：「阿Sir～職員話你哋今日冇 Book 場喎！你係咪第一次上嚟呀，好似唔太熟路咁嘅？」
+      </div>
+
+      <div class="p3-steps">
+        <span id="p3StepBadge1" class="step-chip active">1. 撳 14 樓𨋢</span>
+        <span id="p3StepBadge2" class="step-chip">2. 搵啱門鐘</span>
+        <span id="p3StepBadge3" class="step-chip">3. 執生答話</span>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="p3Step1" style="margin-top:10px;">
+        <div style="font-size:12px;color:var(--muted-foreground);">女神：「14 樓呀，使唔使幫你撳埋？」—— <strong>快啲自己撳中「14F」！</strong></div>
+        <div id="elevatorGrid" class="elev-grid"></div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="p3Step2" class="hidden" style="margin-top:10px;">
+        <div style="font-size:12px;color:var(--muted-foreground);">去到鐵閘前竟然唔識按門鐘！貓仔主持提水：「<strong>門鐘喺上面嗰格呀～</strong>」</div>
+        <div id="bellPanel" class="bell-grid">
+          <button data-bell="wrong" type="button" class="choice-btn">
+            <div style="font-weight:800;">🚨 火警警報掣</div>
+            <div style="color:var(--muted-foreground);font-size:11px;">紅色玻璃盒（下面）</div>
+          </button>
+          <button data-bell="correct" type="button" class="choice-btn">
+            <div style="font-weight:800;">🔔 工會門鐘（上面嗰格）</div>
+            <div style="color:var(--muted-foreground);font-size:11px;">細細粒白色鐘掣</div>
+          </button>
+          <button data-bell="wrong" type="button" class="choice-btn">
+            <div style="font-weight:800;">💡 走廊燈掣</div>
+            <div style="color:var(--muted-foreground);font-size:11px;">牆邊開關</div>
+          </button>
+          <button data-bell="wrong" type="button" class="choice-btn">
+            <div style="font-weight:800;">🌀 抽氣扇制</div>
+            <div style="color:var(--muted-foreground);font-size:11px;">貼住膠紙嘅開關</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="p3Step3" class="hidden" style="margin-top:10px;">
+        <div style="font-size:12px;color:var(--muted-foreground);">門開緊喇！鏡頭直隊過嚟：「冇 Book 場點解仲返嚟開會？」揀最穩陣對白：</div>
+        <div class="excuse-list">
+          <button data-excuse="good" type="button" class="choice-btn" style="font-weight:700;">
+            🗣️ 「唔回應、唔回應住，我哋處理緊工會事務，我搵會長回應！」
+          </button>
+          <button data-excuse="bad" type="button" class="choice-btn" style="font-weight:700;">
+            🗣️ 「其實我哋頭先係開大食會啫，點心好食呀嘛！」
+          </button>
+          <button data-excuse="mid" type="button" class="choice-btn" style="font-weight:700;">
+            🗣️ 「你認錯人喇！我只係路過借廁所！」
+          </button>
+        </div>
+      </div>
+
+      <div id="p3Feedback" style="margin-top:10px;min-height:18px;font-size:12px;font-weight:800;color:var(--error);"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Ending Breaking News Card -->
+  <div id="endOverlay" class="modal-backdrop hidden">
+    <div class="modal-card no-pad">
+      <div id="endBanner" class="end-banner" style="background:#b91c1c;">
+        <div>
+          <div style="font-size:11px;font-weight:700;opacity:0.9;">📺《東張西望》特別報道・大結局</div>
+          <h2 id="endTitle" style="margin:2px 0 0;font-size:17px;font-weight:900;">臨尾香・長俸清零</h2>
+        </div>
+        <div id="endRank" class="end-rank">F</div>
+      </div>
+
+      <div class="end-body">
+        <p id="endDesc" style="margin:0;font-size:13px;line-height:1.5;"></p>
+
+        <div class="lawyer-box">
+          <div style="font-weight:800;margin-bottom:2px;">⚖️ 陸大狀法律點評：</div>
+          <div id="endLawyerQuote" style="color:var(--muted-foreground);"></div>
+        </div>
+
+        <div class="end-stats">
+          <div class="end-stat-card">
+            <div style="font-size:11px;color:var(--muted-foreground);">蛇王爽度</div>
+            <div id="endScore" style="font-family:ui-monospace,monospace;font-size:15px;font-weight:800;color:var(--primary);">0</div>
+          </div>
+          <div class="end-stat-card">
+            <div style="font-size:11px;color:var(--muted-foreground);">白𢭃公帑</div>
+            <div id="endMoney" style="font-family:ui-monospace,monospace;font-size:15px;font-weight:800;color:var(--success);">$0</div>
+          </div>
+          <div class="end-stat-card">
+            <div style="font-size:11px;color:var(--muted-foreground);">打卡地點</div>
+            <div id="endSpots" style="font-family:ui-monospace,monospace;font-size:15px;font-weight:800;">0/5</div>
+          </div>
+          <div class="end-stat-card">
+            <div style="font-size:11px;color:var(--muted-foreground);">鐵證累積</div>
+            <div id="endEvidence" style="font-family:ui-monospace,monospace;font-size:15px;font-weight:800;color:var(--error);">0%</div>
+          </div>
+        </div>
+
+        <div id="endSpotTags" class="spot-tags"></div>
+
+        <div class="cta-row" style="margin-top:4px;">
+          <div style="font-size:12px;color:var(--muted-foreground);">個人最高爽度：<strong id="endBest" style="font-family:ui-monospace,monospace;color:var(--primary);">0</strong></div>
+          <div style="display:flex;gap:8px;width:100%;justify-content:flex-end;">
+            <button id="switchCharBtn" type="button" class="btn-secondary">🔄 轉阿Sir</button>
+            <button id="playAgainBtn" type="button" class="btn-primary auto-w" style="padding:10px 18px;font-size:14px;">🐍 再蛇多次</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== STANDALONE THEME BOOTSTRAP ====================
+  // Automatically detects standalone browser (Mobile Safari / Chrome / local file://)
+  // and applies bright high-contrast palette without overriding host preview tokens.
+  const STANDALONE_PALETTES = {
+    light: {
+      '--background': '#f1f5f9',
+      '--content': '#f8fafc',
+      '--card': '#ffffff',
+      '--card-border': '#cbd5e1',
+      '--border': '#cbd5e1',
+      '--foreground': '#0f172a',
+      '--muted-foreground': '#475569',
+      '--primary': '#2563eb',
+      '--primary-foreground': '#ffffff',
+      '--secondary': '#e2e8f0',
+      '--secondary-foreground': '#0f172a',
+      '--success': '#059669',
+      '--warning': '#d97706',
+      '--error': '#dc2626'
+    },
+    dark: {
+      '--background': '#0f172a',
+      '--content': '#111827',
+      '--card': '#1e293b',
+      '--card-border': '#334155',
+      '--border': '#334155',
+      '--foreground': '#f8fafc',
+      '--muted-foreground': '#94a3b8',
+      '--primary': '#38bdf8',
+      '--primary-foreground': '#0f172a',
+      '--secondary': '#334155',
+      '--secondary-foreground': '#f8fafc',
+      '--success': '#10b981',
+      '--warning': '#f59e0b',
+      '--error': '#ef4444'
+    }
+  };
+
+  let standaloneMode = 'light';
+
+  function applyStandalonePalette(mode) {
+    standaloneMode = mode;
+    const palette = STANDALONE_PALETTES[mode];
+    const rootStyle = document.documentElement.style;
+    Object.keys(palette).forEach(k => rootStyle.setProperty(k, palette[k]));
+    document.documentElement.classList.toggle('light', mode === 'light');
+    const toggleBtn = document.getElementById('themeToggle');
+    if (toggleBtn) toggleBtn.textContent = mode === 'light' ? '🌙 深色' : '☀️ 淺色';
+  }
+
+  (function initStandaloneTheme() {
+    const existingBg = getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
+    if (!existingBg) {
+      applyStandalonePalette('light');
+      const toggleBtn = document.getElementById('themeToggle');
+      if (toggleBtn) {
+        toggleBtn.classList.remove('hidden');
+        toggleBtn.addEventListener('click', () => {
+          applyStandalonePalette(standaloneMode === 'light' ? 'dark' : 'light');
+          window.dispatchEvent(new Event('themechange'));
+        });
+      }
+    }
+  })();
+
+  // ==================== AUDIO SYNTHESIZER (iOS & Android Safe) ====================
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    } catch (e) {
+      return null;
+    }
+    return audioCtx;
+  }
+
+  // Unlock audio on very first touch/click (required by iOS Safari)
+  function unlockAudioOnce() {
+    ensureAudio();
+    window.removeEventListener('touchstart', unlockAudioOnce);
+    window.removeEventListener('pointerdown', unlockAudioOnce);
+  }
+  window.addEventListener('touchstart', unlockAudioOnce, { passive: true });
+  window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+
+  function playTone(freq, dur = 0.12, type = 'square', vol = 0.08, delay = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+    } catch (e) {}
+  }
+
+  const SFX = {
+    octopus() { playTone(1240, 0.09, 'sine', 0.11, 0); playTone(1660, 0.11, 'sine', 0.09, 0.07); },
+    reward() { playTone(523, 0.09, 'triangle', 0.12, 0); playTone(659, 0.09, 'triangle', 0.12, 0.08); playTone(784, 0.14, 'triangle', 0.12, 0.16); },
+    pickup() { playTone(680, 0.07, 'sine', 0.1, 0); playTone(980, 0.12, 'sine', 0.1, 0.06); },
+    shutter() { playTone(220, 0.04, 'sawtooth', 0.09, 0); playTone(920, 0.05, 'square', 0.07, 0.03); },
+    mtr() { for (let i = 0; i < 4; i++) playTone(880, 0.07, 'sine', 0.08, i * 0.11); },
+    alarm() { playTone(660, 0.16, 'sawtooth', 0.1, 0); playTone(520, 0.16, 'sawtooth', 0.1, 0.18); playTone(660, 0.2, 'sawtooth', 0.1, 0.36); },
+    skill() { playTone(440, 0.08, 'triangle', 0.11, 0); playTone(880, 0.15, 'triangle', 0.11, 0.07); },
+    hit() { playTone(170, 0.18, 'sawtooth', 0.12, 0); playTone(120, 0.18, 'square', 0.1, 0.09); },
+    doorbell() { playTone(784, 0.18, 'sine', 0.13, 0); playTone(659, 0.32, 'sine', 0.13, 0.18); },
+    win() { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.16, 'triangle', 0.11, i * 0.1)); },
+    lose() { [392, 349, 311, 261].forEach((f, i) => playTone(f, 0.22, 'sawtooth', 0.09, i * 0.16)); }
+  };
+
+  // ==================== CHARACTERS ====================
+  const CHARACTERS = [
+    {
+      id: 'sir1',
+      name: '1號・首席阿Sir',
+      title: '月薪 $72,000',
+      badge: '高薪長俸王',
+      shirt: '#60a5fa',
+      cap: '#1e3a8a',
+      speed: 174,
+      sprintMult: 1.48,
+      moneyMult: 1.4,
+      evidenceMult: 1.18,
+      mtrFree: false,
+      skillName: '搵會長回應',
+      skillCd: 11,
+      desc: '白𢭃公帑 ×1.4，特技震飛周圍靈魂拷問彈幕同追兵，但鐵證累積稍快。'
+    },
+    {
+      id: 'sir2',
+      name: '2號・輕功紙阿Sir',
+      title: '月薪 $51,000',
+      badge: '輕工紙變輕功子',
+      shirt: '#34d399',
+      cap: '#065f46',
+      speed: 188,
+      sprintMult: 1.72,
+      moneyMult: 1.1,
+      evidenceMult: 1.0,
+      mtrFree: false,
+      skillName: '日曆遮面衝刺',
+      skillCd: 10,
+      desc: '衝刺極快＋上水神秘房額外加分！特技舉起月曆遮面無敵狂奔 3 秒。'
+    },
+    {
+      id: 'sir3',
+      name: '3號・遊花園阿Sir',
+      title: '月薪 $38,000',
+      badge: '港鐵兜圈王',
+      shirt: '#fbbf24',
+      cap: '#78350f',
+      speed: 184,
+      sprintMult: 1.55,
+      moneyMult: 1.0,
+      evidenceMult: 0.9,
+      mtrFree: true,
+      skillName: '等埋同事先',
+      skillCd: 10,
+      desc: '搭港鐵遊花園 0% 鐵證兼冷卻減半！特技召喚同事頂包（有機會被放飛機）。'
+    }
+  ];
+
+  // ==================== WORLD MAP (960 x 600) ====================
+  const W = 960;
+  const H = 600;
+
+  const BUILDINGS = [
+    {
+      id: 'dimsum', name: '旺角酒樓', icon: '🫖', sign: '龍鳳酒樓・飲茶',
+      x: 56, y: 54, w: 204, h: 116, color: '#991b1b', neon: '#fbbf24',
+      zone: { x: 110, y: 170, w: 96, h: 44 },
+      dwell: 2.0, money: 1200, score: 260, evidence: 6,
+      quote: '「12個人圍爐食點心兩粒鐘，零開會內容，真係食玩署！」'
+    },
+    {
+      id: 'cinema', name: '旺角戲院', icon: '🎬', sign: '百老匯戲院・睇戲',
+      x: 378, y: 54, w: 204, h: 116, color: '#1e3a8a', neon: '#38bdf8',
+      zone: { x: 432, y: 170, w: 96, h: 44 },
+      dwell: 2.2, money: 1500, score: 330, evidence: 8,
+      quote: '「三人警覺性極高，最後入場刻意分開坐兼戴口罩睇戲！」'
+    },
+    {
+      id: 'gym', name: '火炭 Gym 房', icon: '🏋️', sign: '火炭健美・做GYM',
+      x: 700, y: 54, w: 204, h: 116, color: '#065f46', neon: '#34d399',
+      zone: { x: 754, y: 170, w: 96, h: 44 },
+      dwell: 1.9, money: 1100, score: 250, evidence: 5, staminaBoost: true,
+      quote: '「3號阿Sir偷步走去火炭操肌，體力上限即刻升咗 30%！」'
+    },
+    {
+      id: 'hkjc', name: '馬會投注站', icon: '🏇', sign: '馬會投注・六合彩',
+      x: 56, y: 406, w: 204, h: 128, color: '#1e40af', neon: '#60a5fa',
+      zone: { x: 110, y: 362, w: 96, h: 44 },
+      dwell: 1.7, money: 1000, score: 220, evidence: 7, gamble: true,
+      quote: '「返工開會開到入馬會買六合彩，睇吓有冇橫財！」'
+    },
+    {
+      id: 'union', name: '油麻地工會會址', icon: '🏢', sign: '油麻地會址・14樓',
+      x: 378, y: 406, w: 204, h: 128, color: '#0f766e', neon: '#2dd4bf',
+      zone: { x: 422, y: 358, w: 116, h: 48 },
+      isUnion: true
+    },
+    {
+      id: 'mystery', name: '上水神秘房', icon: '🟣', sign: '上水唐樓・神秘紫燈',
+      x: 700, y: 406, w: 204, h: 128, color: '#581c87', neon: '#e879f9',
+      zone: { x: 754, y: 362, w: 96, h: 44 },
+      dwell: 2.2, money: 2500, score: 540, evidence: 16, isMystery: true,
+      quote: '「ATM 撳完錢直衝上水唐樓紫燈房！鐵證風險極高呀阿Sir！」'
+    }
+  ];
+
+  const MTR_STATIONS = [
+    { id: 'mk', label: '🚇 旺角站', x: 318, y: 288, r: 24, target: 'mf' },
+    { id: 'mf', label: '🚇 美孚站', x: 642, y: 288, r: 24, target: 'mk' }
+  ];
+
+  const CCTVS = [
+    { x: 262, y: 170, baseAngle: Math.PI * 0.35, sweep: 0.72, speed: 1.25, range: 138, halfFov: 0.30 },
+    { x: 698, y: 406, baseAngle: -Math.PI * 0.65, sweep: 0.72, speed: 1.4, range: 145, halfFov: 0.30 }
+  ];
+
+  const PATROL_ROUTES = [
+    [ { x: 318, y: 120 }, { x: 318, y: 265 }, { x: 642, y: 265 }, { x: 642, y: 120 } ],
+    [ { x: 642, y: 470 }, { x: 642, y: 315 }, { x: 318, y: 315 }, { x: 318, y: 470 } ]
+  ];
+
+  const GODDESS_QUOTES = [
+    '阿Sir～係咪補鑊呀？',
+    '點解返工去睇戲？',
+    '對唔對得住市民？',
+    '冇Book場點開會？',
+    '14樓幫你撳埋𨋢！',
+    '點解咁唔熟路嘅？',
+    '你唔係腳痛嘅咩？',
+    '門鐘喺上面嗰格呀！'
+  ];
+
+  // ==================== DOM REFS ====================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const elPhaseBadge = document.getElementById('phaseBadge');
+  const elHudTime = document.getElementById('hudTime');
+  const elHudMoney = document.getElementById('hudMoney');
+  const elHudScore = document.getElementById('hudScore');
+  const elHudEvidenceText = document.getElementById('hudEvidenceText');
+  const elHudEvidenceBar = document.getElementById('hudEvidenceBar');
+  const elTickerText = document.getElementById('tickerText');
+  const elStaminaBar = document.getElementById('staminaBar');
+  const elCharActiveTag = document.getElementById('charActiveTag');
+  const elBtnSkillLabel = document.getElementById('btnSkillLabel');
+  const elBtnSkillCd = document.getElementById('btnSkillCd');
+  const elBtnInteract = document.getElementById('btnInteract');
+  const elBtnInteractLabel = document.getElementById('btnInteractLabel');
+  const elLimpBanner = document.getElementById('limpBanner');
+  const elLimpCountdown = document.getElementById('limpCountdown');
+  const elContextPrompt = document.getElementById('contextPrompt');
+  const elZoomToggle = document.getElementById('zoomToggle');
+
+  const startOverlay = document.getElementById('startOverlay');
+  const phase3Overlay = document.getElementById('phase3Overlay');
+  const endOverlay = document.getElementById('endOverlay');
+  const charGrid = document.getElementById('charGrid');
+  const soundToggle = document.getElementById('soundToggle');
+  const restartTopBtn = document.getElementById('restartTopBtn');
+
+  // ==================== STORAGE ====================
+  let bestScore = 0;
+  try {
+    bestScore = parseInt(localStorage.getItem('fehd_snake_best') || '0', 10) || 0;
+  } catch (e) {}
+  document.getElementById('bestScoreStart').textContent = bestScore;
+
+  // ==================== STATE & CAMERA ====================
+  let selectedCharIdx = 1;
+  let gameState = 'menu';
+  let themeIsLight = document.documentElement.classList.contains('light');
+
+  // Auto-enable zoomed follow camera on narrow mobile screens for large crisp sprites!
+  let followCamEnabled = window.innerWidth < 640;
+  const cam = { x: W / 2, y: H / 2 };
+
+  function updateZoomBtnText() {
+    elZoomToggle.textContent = followCamEnabled ? '🔍 近鏡' : '🗺️ 全圖';
+  }
+  updateZoomBtnText();
+
+  const keys = { up: false, down: false, left: false, right: false, sprint: false, interact: false };
+  const joyVec = { x: 0, y: 0 };
+  const dragVec = { x: 0, y: 0 };
+  let lastTimestamp = 0;
+  let state = null;
+
+  function createFreshState(charObj) {
+    return {
+      char: charObj,
+      elapsed: 0,
+      maxDuration: 84,
+      money: 0,
+      score: 0,
+      evidence: 0,
+      visited: {},
+      activeDwell: null,
+      player: {
+        x: 480, y: 288, r: 15,
+        facingX: 0, facingY: 1,
+        stamina: 100, maxStamina: 100,
+        shieldTimer: 0,
+        maskTimer: 0,
+        slowTimer: 0,
+        limpActive: false,
+        skillCd: 0,
+        mtrCd: 0,
+        panicBoost: 0,
+        walkPhase: 0
+      },
+      cameramen: PATROL_ROUTES.map((route, i) => ({
+        x: route[0].x, y: route[0].y, r: 15,
+        route, wp: 1, speed: 82 + i * 10,
+        angle: 0, range: 145, halfFov: 0.36,
+        spotAccum: 0
+      })),
+      whistleblower: { x: 160, y: 288, r: 13, dir: 1, speed: 62, alertCd: 0 },
+      goddesses: [],
+      decoy: null,
+      bubbles: [],
+      pickups: [],
+      pickupTimer: 3.5,
+      taxi: { active: false, x: 36, y: 288, r: 22 },
+      limpCheck: { active: false, timer: 0, nextIn: 7.5, holdAccum: 0 },
+      floats: [],
+      flashAlpha: 0,
+      shakeTimer: 0,
+      p3: { timer: 15, step: 1, wrongCount: 0 }
+    };
+  }
+
+  // ==================== CHARACTER CARDS ====================
+  function renderCharCards() {
+    charGrid.innerHTML = '';
+    CHARACTERS.forEach((ch, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'char-card' + (idx === selectedCharIdx ? ' selected' : '');
+      card.innerHTML = `
+        <div class="char-top">
+          <span>${ch.name}</span>
+          <span class="char-dot" style="background:${ch.shirt}"></span>
+        </div>
+        <div class="char-meta">
+          <span class="char-salary">${ch.title}</span>
+          <span class="char-badge">${ch.badge}</span>
+        </div>
+        <p class="char-desc">${ch.desc}</p>
+      `;
+      card.addEventListener('click', () => {
+        selectedCharIdx = idx;
+        SFX.pickup();
+        renderCharCards();
+      });
+      charGrid.appendChild(card);
+    });
+  }
+  renderCharCards();
+
+  // ==================== TICKER & FLOATING TEXT ====================
+  function setTicker(msg) {
+    elTickerText.textContent = msg;
+    elTickerText.classList.remove('ticker-anim');
+    void elTickerText.offsetWidth;
+    elTickerText.classList.add('ticker-anim');
+  }
+
+  function addFloat(x, y, text, color = '#fbbf24') {
+    if (!state) return;
+    state.floats.push({ x, y, text, color, life: 1.35, maxLife: 1.35 });
+  }
+
+  // ==================== COLLISION HELPERS ====================
+  function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
+    const closestX = Math.max(rx, Math.min(cx, rx + rw));
+    const closestY = Math.max(ry, Math.min(cy, ry + rh));
+    const dx = cx - closestX;
+    const dy = cy - closestY;
+    return dx * dx + dy * dy < cr * cr;
+  }
+
+  function isBlocked(x, y, r) {
+    if (x - r < 14 || x + r > W - 14 || y - r < 14 || y + r > H - 14) return true;
+    for (const b of BUILDINGS) {
+      if (circleRectCollide(x, y, r, b.x, b.y, b.w, b.h)) return true;
+    }
+    return false;
+  }
+
+  function moveWithSlide(ent, dx, dy) {
+    if (dx !== 0) {
+      const nx = ent.x + dx;
+      if (!isBlocked(nx, ent.y, ent.r)) ent.x = nx;
+    }
+    if (dy !== 0) {
+      const ny = ent.y + dy;
+      if (!isBlocked(ent.x, ny, ent.r)) ent.y = ny;
+    }
+  }
+
+  function inVisionCone(ox, oy, angle, range, halfFov, tx, ty) {
+    const dx = tx - ox;
+    const dy = ty - oy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > range) return false;
+    let diff = Math.atan2(dy, dx) - angle;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    if (Math.abs(diff) > halfFov) return false;
+    const steps = 6;
+    for (let i = 1; i < steps; i++) {
+      const sx = ox + (dx * i) / steps;
+      const sy = oy + (dy * i) / steps;
+      for (const b of BUILDINGS) {
+        if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) return false;
+      }
+    }
+    return true;
+  }
+
+  // ==================== START / PHASE TRANSITIONS ====================
+  function startGame() {
+    ensureAudio();
+    const ch = CHARACTERS[selectedCharIdx];
+    state = createFreshState(ch);
+    cam.x = state.player.x;
+    cam.y = state.player.y;
+    gameState = 'phase1';
+
+    startOverlay.classList.add('hidden');
+    phase3Overlay.classList.add('hidden');
+    endOverlay.classList.add('hidden');
+    elLimpBanner.classList.add('hidden');
+    restartTopBtn.classList.remove('hidden');
+
+    elCharActiveTag.textContent = ch.name;
+    elBtnSkillLabel.textContent = `⭐ ${ch.skillName}`;
+    elPhaseBadge.textContent = '蛇王打卡中';
+    elPhaseBadge.style.background = 'var(--secondary)';
+    elPhaseBadge.style.color = 'var(--secondary-foreground)';
+
+    setTicker(`12:00 開會時間到！${ch.name} 準備去旺角飲茶睇戲，記住避開偷拍鏡頭！`);
+    SFX.octopus();
+    spawnPickup();
+    updateHUD();
+  }
+
+  function triggerPhase2(reason) {
+    if (gameState !== 'phase1') return;
+    gameState = 'phase2';
+    state.flashAlpha = 0.75;
+    state.shakeTimer = 0.5;
+    SFX.alarm();
+
+    elPhaseBadge.textContent = '🚨 雙女神追擊';
+    elPhaseBadge.style.background = 'var(--error)';
+    elPhaseBadge.style.color = '#ffffff';
+
+    const spawns = [
+      { name: '梁敏巧', color: '#ec4899', x: 318, y: 40, speed: 124, shootCd: 2.3 },
+      { name: '貓仔主持', color: '#f97316', x: 642, y: 556, speed: 130, shootCd: 2.9 }
+    ];
+    spawns.forEach(g => {
+      if (Math.hypot(g.x - state.player.x, g.y - state.player.y) < 180) {
+        g.x = g.x < W / 2 ? W - 40 : 40;
+      }
+    });
+    state.goddesses = spawns.map(g => ({ ...g, r: 15, stunTimer: 0, anim: 0 }));
+    state.taxi.active = true;
+    state.taxi.y = 288;
+    state.taxi.x = state.player.x > W / 2 ? 36 : W - 36;
+
+    setTicker(`🚨 ${reason} 雙女神殺到！快啲甩尾趕返「油麻地工會會址」翻兜補鑊！`);
+  }
+
+  function addEvidence(amount, label) {
+    if (!state) return;
+    let mult = state.char.evidenceMult;
+    if (state.player.maskTimer > 0) mult *= 0.5;
+    const finalAmt = amount * mult;
+    state.evidence = Math.min(100, state.evidence + finalAmt);
+    if (label) addFloat(state.player.x, state.player.y - 22, label, '#f87171');
+
+    if (state.evidence >= 100 && (gameState === 'phase1' || gameState === 'phase2')) {
+      finishGame('busted_full');
+    } else if (gameState === 'phase1' && state.evidence >= 52) {
+      triggerPhase2('東張收齊料啦！');
+    }
+  }
+
+  // ==================== PICKUPS ====================
+  const PICKUP_TYPES = [
+    { type: 'calendar', icon: '🗓️', label: '月曆遮面', color: '#38bdf8' },
+    { type: 'mask', icon: '😷', label: '口罩偽裝', color: '#a78bfa' },
+    { type: 'tea', icon: '🧋', label: '凍檸茶回體', color: '#fbbf24' }
+  ];
+  const PICKUP_SPOTS = [
+    { x: 318, y: 185 }, { x: 642, y: 185 }, { x: 480, y: 288 },
+    { x: 318, y: 390 }, { x: 642, y: 390 }, { x: 180, y: 288 }, { x: 780, y: 288 }
+  ];
+
+  function spawnPickup() {
+    if (!state || state.pickups.length >= 2) return;
+    const spot = PICKUP_SPOTS[Math.floor(Math.random() * PICKUP_SPOTS.length)];
+    const kind = PICKUP_TYPES[Math.floor(Math.random() * PICKUP_TYPES.length)];
+    state.pickups.push({ ...spot, ...kind, r: 15, bob: Math.random() * 6 });
+  }
+
+  // ==================== SKILLS & INTERACTION ====================
+  function triggerSkill() {
+    if (!state || (gameState !== 'phase1' && gameState !== 'phase2')) return;
+    const p = state.player;
+    if (p.skillCd > 0) return;
+    p.skillCd = state.char.skillCd;
+    SFX.skill();
+
+    if (state.char.id === 'sir1') {
+      state.bubbles = [];
+      state.goddesses.forEach(g => {
+        const dx = g.x - p.x;
+        const dy = g.y - p.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 230) {
+          g.stunTimer = 2.0;
+          moveWithSlide(g, (dx / d) * 65, (dy / d) * 65);
+        }
+      });
+      state.cameramen.forEach(c => { c.spotAccum = 0; });
+      addFloat(p.x, p.y - 26, '🗣️ 我搵會長回應！', '#60a5fa');
+      setTicker('1號阿Sir使出「唔回應，我搵會長回應！」成功震退周圍鏡頭！');
+    } else if (state.char.id === 'sir2') {
+      p.shieldTimer = Math.max(p.shieldTimer, 3.2);
+      p.panicBoost = 3.0;
+      p.stamina = p.maxStamina;
+      addFloat(p.x, p.y - 26, '🗓️ 日曆遮面・輕功暴衝！', '#34d399');
+      setTicker('2號阿Sir拎起份月曆遮住塊面健步如飛，鏡頭完全影唔到！');
+    } else if (state.char.id === 'sir3') {
+      if (Math.random() < 0.55) {
+        state.decoy = { x: p.x, y: p.y, r: 14, timer: 4.0 };
+        addFloat(p.x, p.y - 26, '🕶️ 黑衫同僚現身頂包！', '#fbbf24');
+        setTicker('3號阿Sir召喚黑衫睇戲同僚頂包！同僚扮講電話吸引雙女神注意！');
+      } else {
+        p.panicBoost = 2.2;
+        p.stamina = Math.min(p.maxStamina, p.stamina + 45);
+        addFloat(p.x, p.y - 26, '✈️ 被同事放飛機！驚慌加速！', '#fb923c');
+        setTicker('3號阿Sir話「等埋同事先」，點知苦等被放飛機！唯有自己拔足狂奔！');
+      }
+    }
+  }
+
+  function tryContextAction() {
+    if (!state || (gameState !== 'phase1' && gameState !== 'phase2')) return;
+    const p = state.player;
+
+    // 1. MTR Teleport
+    if (p.mtrCd <= 0) {
+      for (const st of MTR_STATIONS) {
+        if (Math.hypot(p.x - st.x, p.y - st.y) < st.r + p.r + 16) {
+          const dest = MTR_STATIONS.find(m => m.id === st.target);
+          p.x = dest.x;
+          p.y = dest.y;
+          p.mtrCd = state.char.mtrFree ? 3.2 : 6.5;
+          SFX.mtr();
+          addFloat(p.x, p.y - 24, `🚇 遊花園去${dest.id === 'mk' ? '旺角' : '美孚'}站！`, '#38bdf8');
+          if (!state.char.mtrFree) {
+            addEvidence(8, '八達通拍卡 +8%');
+            setTicker(`搭港鐵兜圈去${dest.label}「遊花園」！陸大狀提醒：八達通拍卡有紀錄㗎！`);
+          } else {
+            setTicker(`3號阿Sir熟練搭港鐵去${dest.label}「遊花園」，完美甩開追兵！`);
+          }
+          return;
+        }
+      }
+    }
+
+    // 2. Red Taxi Escape
+    if (gameState === 'phase2' && state.taxi.active) {
+      if (Math.hypot(p.x - state.taxi.x, p.y - state.taxi.y) < state.taxi.r + p.r + 22) {
+        if (state.money >= 1000) {
+          SFX.octopus();
+          finishGame('taxi_escape');
+        } else {
+          addFloat(p.x, p.y - 24, '公帑唔夠 $1,000 搭的士！', '#f87171');
+        }
+      }
+    }
+  }
+
+  // ==================== PHASE 3 MINI-GAME ====================
+  function startPhase3() {
+    gameState = 'phase3';
+    elLimpBanner.classList.add('hidden');
+    elContextPrompt.classList.add('hidden');
+    phase3Overlay.classList.remove('hidden');
+    keys.up = keys.down = keys.left = keys.right = keys.sprint = keys.interact = false;
+    joyVec.x = joyVec.y = dragVec.x = dragVec.y = 0;
+
+    elPhaseBadge.textContent = '🔔 翻兜撳門鐘';
+    elPhaseBadge.style.background = 'var(--warning)';
+    elPhaseBadge.style.color = '#0f172a';
+
+    state.p3 = { timer: 15.0, step: 1, wrongCount: 0 };
+    document.getElementById('p3Feedback').textContent = '';
+    setP3StepUI(1);
+    buildElevatorButtons();
+    setTicker('趕到油麻地工會會址！快啲撳 14 樓𨋢同搵啱門鐘假裝開會！');
+    SFX.alarm();
+  }
+
+  function setP3StepUI(step) {
+    state.p3.step = step;
+    [1, 2, 3].forEach(n => {
+      const box = document.getElementById(`p3Step${n}`);
+      const badge = document.getElementById(`p3StepBadge${n}`);
+      if (n === step) {
+        box.classList.remove('hidden');
+        badge.className = 'step-chip active';
+      } else if (n < step) {
+        box.classList.add('hidden');
+        badge.className = 'step-chip done';
+      } else {
+        box.classList.add('hidden');
+        badge.className = 'step-chip';
+      }
+    });
+  }
+
+  function buildElevatorButtons() {
+    const grid = document.getElementById('elevatorGrid');
+    grid.innerHTML = '';
+    const floors = ['G/F', '3F', '7F', '9F', '11F', '12F', '14F', '15F', '18F'];
+    for (let i = floors.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [floors[i], floors[j]] = [floors[j], floors[i]];
+    }
+    floors.forEach(fl => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'elev-btn';
+      btn.textContent = fl;
+      btn.addEventListener('click', () => {
+        if (gameState !== 'phase3' || state.p3.step !== 1) return;
+        if (fl === '14F') {
+          SFX.pickup();
+          document.getElementById('p3Feedback').textContent = '';
+          document.getElementById('p3HostQuote').textContent = '🎤 貓仔主持：「去到門口喇！阿Sir 你係咪未嚟過呀？門鐘喺上面嗰格呀，使唔使我教埋你？」';
+          setP3StepUI(2);
+        } else {
+          SFX.hit();
+          state.p3.timer = Math.max(0.5, state.p3.timer - 1.5);
+          state.p3.wrongCount++;
+          document.getElementById('p3Feedback').textContent = `❌ 撳錯 ${fl}！主持笑爆：「唔係 14 樓咩？你真係熟路喎！」(-1.5s)`;
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  document.querySelectorAll('#bellPanel button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (gameState !== 'phase3' || state.p3.step !== 2) return;
+      if (btn.dataset.bell === 'correct') {
+        SFX.doorbell();
+        document.getElementById('p3Feedback').textContent = '';
+        document.getElementById('p3HostQuote').textContent = '🎤 梁主持：「叮噹～終於撳啱喇！職員話你哋冇 Book 場喎，點解而家突然返嚟開會？」';
+        setP3StepUI(3);
+      } else {
+        SFX.hit();
+        state.p3.timer = Math.max(0.5, state.p3.timer - 1.8);
+        state.p3.wrongCount++;
+        document.getElementById('p3Feedback').textContent = '❌ 撳錯制喇！上面嗰格白色細掣先係門鐘呀！(-1.8s)';
+      }
+    });
+  });
+
+  document.querySelectorAll('#p3Step3 button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (gameState !== 'phase3' || state.p3.step !== 3) return;
+      const choice = btn.dataset.excuse;
+      if (choice === 'good') {
+        state.score += 350;
+        SFX.win();
+        finishGame('patched_win');
+      } else if (choice === 'mid') {
+        state.evidence = Math.min(100, state.evidence + 15);
+        state.score += 120;
+        SFX.win();
+        finishGame('patched_win');
+      } else {
+        SFX.hit();
+        state.evidence = 100;
+        finishGame('p3_failed');
+      }
+    });
+  });
+
+  // ==================== ENDING & SETTLEMENT ====================
+  function finishGame(outcome) {
+    gameState = 'ended';
+    phase3Overlay.classList.add('hidden');
+    elLimpBanner.classList.add('hidden');
+    elContextPrompt.classList.add('hidden');
+
+    const visitedCount = Object.keys(state.visited).length;
+    const ev = Math.round(state.evidence);
+
+    if (outcome === 'patched_win') state.score += Math.round(state.p3.timer * 25);
+
+    if (state.score > bestScore) {
+      bestScore = state.score;
+      try { localStorage.setItem('fehd_snake_best', String(bestScore)); } catch (e) {}
+    }
+
+    let rank = 'F', title = '', desc = '', lawyerQuote = '', bannerColor = '#b91c1c';
+
+    if (outcome === 'patched_win' && visitedCount >= 3 && ev < 62) {
+      rank = 'S';
+      title = '奇跡補鑊王・下集繼續跟進';
+      desc = '你竟然喺雙女神前後夾擊下，飲完茶睇完戲仲趕得切撳啱 14 樓𨋢同「上面嗰格門鐘」衝入工會大廈！女職員目瞪口呆，區永權旁白嘆服：「呢位阿Sir 走位仲快過跑馬拉松！」';
+      lawyerQuote = '「雖然今次僥倖甩身，但閉路電視同八達通拍卡紀錄都仲喺度！身為公務員一定要跟足規矩，切忌貪一時之快，否則隨時『臨尾香』！」';
+      bannerColor = '#059669';
+      SFX.win();
+    } else if (outcome === 'patched_win') {
+      rank = 'A';
+      title = '慌失失翻兜補鑊・勉強過骨';
+      desc = '雖然被梁敏巧同貓仔主持串到口啞啞兼差啲唔識撳門鐘，總算喺收工前衝到入會址假裝開會。不過鏡頭已經影到你唔少證據，食環署署長已下令嚴查！';
+      lawyerQuote = '「借工會名義暫離崗位去處理私人事務，隨時構成公職人員行為失當（最高囚 7 年），唔好以為返轉頭補鑊就冇事！」';
+      bannerColor = '#0284c7';
+      SFX.win();
+    } else if (outcome === 'taxi_escape') {
+      rank = 'B';
+      title = '飛的閃人・「你認錯人！」';
+      desc = '見勢色唔對，你果斷揮手截紅的飛身逃離現場，臨關門前仲拋低一句金句「你認錯人！」。雖然走得甩，但片段播出街後全港熱議，署方隨即展開紀律調查。';
+      lawyerQuote = '「走得甩鏡頭都走唔甩拍卡紀錄同同事證供！若涉及串謀詐騙，最高刑罰可判監 14 年！」';
+      bannerColor = '#d97706';
+      SFX.octopus();
+    } else if (outcome === 'p3_failed' || outcome === 'timeout') {
+      rank = 'D';
+      title = '門外斷正・即時停職扣半薪';
+      desc = '趕到油麻地會址門口竟然唔熟路兼撳錯制，被雙女神堵住門口連環拷問！食環署署長袁旭健宣布啟動正式紀律處分程序，即時停職並扣起一半薪酬。';
+      lawyerQuote = '「臨時返去補鑊結果連門鐘都唔識按，反而更加此地無銀。停職扣半薪只係開始，後續紀律聆訊極為嚴峻！」';
+      bannerColor = '#c2410c';
+      SFX.lose();
+    } else {
+      rank = 'F';
+      title = '臨尾香・長俸清零・重案組拉人';
+      desc = '《東張》鐵證如山（飲茶、睇戲、拍卡紀錄全斷正），西九龍總區重案組以涉嫌「串謀詐騙」採取拘捕行動，連同 13 名涉事人員齊齊帶署調查！';
+      lawyerQuote = '「一旦罪成被革職，長俸同所有公務員福利就會全部冇晒，真係極之唔抵，俗稱『臨尾香』！奉勸各位千萬唔好偷懶蛇王！」';
+      bannerColor = '#991b1b';
+      SFX.lose();
+    }
+
+    document.getElementById('endBanner').style.background = bannerColor;
+    document.getElementById('endRank').textContent = rank;
+    document.getElementById('endTitle').textContent = title;
+    document.getElementById('endDesc').textContent = desc;
+    document.getElementById('endLawyerQuote').textContent = lawyerQuote;
+    document.getElementById('endScore').textContent = state.score;
+    document.getElementById('endMoney').textContent = `$${state.money.toLocaleString()}`;
+    document.getElementById('endSpots').textContent = `${visitedCount}/5`;
+    document.getElementById('endEvidence').textContent = `${ev}%`;
+    document.getElementById('endBest').textContent = bestScore;
+    document.getElementById('bestScoreStart').textContent = bestScore;
+
+    const tagContainer = document.getElementById('endSpotTags');
+    tagContainer.innerHTML = '';
+    BUILDINGS.filter(b => !b.isUnion).forEach(b => {
+      const done = !!state.visited[b.id];
+      const tag = document.createElement('span');
+      tag.className = 'spot-tag ' + (done ? 'done' : 'miss');
+      tag.textContent = `${b.icon} ${b.name}`;
+      tagContainer.appendChild(tag);
+    });
+
+    elPhaseBadge.textContent = `結局：${rank} 級`;
+    elPhaseBadge.style.background = bannerColor;
+    elPhaseBadge.style.color = '#ffffff';
+    endOverlay.classList.remove('hidden');
+    updateHUD();
+  }
+
+  // ==================== UPDATE LOOP ====================
+  function update(dt) {
+    if (!state) return;
+
+    if (gameState === 'phase3') {
+      state.p3.timer -= dt;
+      document.getElementById('p3Timer').textContent = `${Math.max(0, state.p3.timer).toFixed(1)}s`;
+      if (state.p3.timer <= 0) finishGame('p3_failed');
+      return;
+    }
+
+    if (gameState !== 'phase1' && gameState !== 'phase2') return;
+
+    const p = state.player;
+    state.elapsed += dt;
+    if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.8);
+    if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+
+    if (gameState === 'phase1' && state.elapsed >= 54) {
+      triggerPhase2('16:30 收到風《東張》突襲！');
+    }
+    if (state.elapsed >= state.maxDuration) {
+      finishGame('timeout');
+      return;
+    }
+
+    if (p.shieldTimer > 0) p.shieldTimer = Math.max(0, p.shieldTimer - dt);
+    if (p.maskTimer > 0) p.maskTimer = Math.max(0, p.maskTimer - dt);
+    if (p.slowTimer > 0) p.slowTimer = Math.max(0, p.slowTimer - dt);
+    if (p.skillCd > 0) p.skillCd = Math.max(0, p.skillCd - dt);
+    if (p.mtrCd > 0) p.mtrCd = Math.max(0, p.mtrCd - dt);
+    if (p.panicBoost > 0) p.panicBoost = Math.max(0, p.panicBoost - dt);
+
+    // Combine Keyboard + Joystick + Direct Canvas Drag
+    let ix = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + joyVec.x + dragVec.x;
+    let iy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0) + joyVec.y + dragVec.y;
+    const mag = Math.hypot(ix, iy);
+    const moving = mag > 0.1;
+    if (mag > 1) { ix /= mag; iy /= mag; }
+    if (moving) {
+      p.facingX = ix / (mag || 1);
+      p.facingY = iy / (mag || 1);
+      p.walkPhase += dt * 12;
+    }
+
+    p.limpActive = keys.interact && gameState === 'phase2';
+
+    let spd = state.char.speed;
+    const wantsSprint = keys.sprint && moving && p.stamina > 4 && !p.limpActive;
+    if (wantsSprint) {
+      spd *= state.char.sprintMult;
+      p.stamina = Math.max(0, p.stamina - dt * 38);
+    } else {
+      p.stamina = Math.min(p.maxStamina, p.stamina + dt * (moving ? 15 : 26));
+    }
+    if (p.panicBoost > 0) spd *= 1.25;
+    if (p.slowTimer > 0) spd *= 0.58;
+    if (p.limpActive) spd *= 0.45;
+
+    moveWithSlide(p, ix * spd * dt, iy * spd * dt);
+
+    // Smooth camera follow
+    cam.x += (p.x - cam.x) * Math.min(1, dt * 8);
+    cam.y += (p.y - cam.y) * Math.min(1, dt * 8);
+
+    // Building Zone Interactions
+    let inAnyZone = false;
+    let promptMsg = '';
+
+    for (const b of BUILDINGS) {
+      const z = b.zone;
+      const inside = p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h;
+      if (!inside) continue;
+      inAnyZone = true;
+
+      if (b.isUnion) {
+        if (gameState === 'phase2') {
+          startPhase3();
+          return;
+        } else {
+          promptMsg = '🏢 油麻地會址（平時冇 Book 場，等東張殺到先返嚟補鑊！）';
+        }
+      } else if (!state.visited[b.id]) {
+        if (!state.activeDwell || state.activeDwell.id !== b.id) {
+          state.activeDwell = { id: b.id, progress: 0, duration: b.dwell };
+        }
+        state.activeDwell.progress += dt;
+        promptMsg = `${b.icon} 正在 ${b.name} 蛇王打卡中...`;
+        if (state.activeDwell.progress >= b.dwell) {
+          state.visited[b.id] = true;
+          state.activeDwell = null;
+          let earnMoney = Math.round(b.money * state.char.moneyMult);
+          let earnScore = b.score;
+          if (b.isMystery && state.char.id === 'sir2') earnScore += 200;
+          if (b.gamble && Math.random() < 0.45) {
+            earnMoney = Math.round(earnMoney * 2.2);
+            earnScore += 220;
+            addFloat(p.x, p.y - 38, '🎰 六合彩中三獎！', '#fbbf24');
+          }
+          if (b.staminaBoost) {
+            p.maxStamina = 130;
+            p.stamina = 130;
+          }
+          state.money += earnMoney;
+          state.score += earnScore;
+          SFX.reward();
+          addFloat(p.x, p.y - 24, `+$${earnMoney}  +${earnScore}爽`, '#34d399');
+          setTicker(b.quote);
+          addEvidence(b.evidence, `行蹤鐵證 +${Math.round(b.evidence * state.char.evidenceMult)}%`);
+
+          if (gameState === 'phase1' && Object.keys(state.visited).length >= 5) {
+            triggerPhase2('五個蛇王點打爆晒！東張全軍出動！');
+          }
+        }
+      }
+    }
+    if (!inAnyZone) state.activeDwell = null;
+
+    // Context Prompt for MTR & Taxi
+    if (!promptMsg) {
+      for (const st of MTR_STATIONS) {
+        if (Math.hypot(p.x - st.x, p.y - st.y) < st.r + p.r + 16) {
+          promptMsg = p.mtrCd <= 0
+            ? `撳「互動掣 / E」搭港鐵去${st.id === 'mk' ? '美孚站' : '旺角站'}${state.char.mtrFree ? '（0%鐵證）' : '（+8%鐵證）'}`
+            : `🚇 港鐵班次冷卻中 (${p.mtrCd.toFixed(1)}s)`;
+        }
+      }
+    }
+    if (!promptMsg && gameState === 'phase2' && state.taxi.active) {
+      if (Math.hypot(p.x - state.taxi.x, p.y - state.taxi.y) < state.taxi.r + p.r + 22) {
+        promptMsg = state.money >= 1000
+          ? '🚕 撳「互動掣 / E」飛的閃人（保底 B 級結局！）'
+          : '🚕 飛的閃人至少要有 $1,000 公帑車費！';
+      }
+    }
+    if (promptMsg) {
+      elContextPrompt.textContent = promptMsg;
+      elContextPrompt.classList.remove('hidden');
+    } else {
+      elContextPrompt.classList.add('hidden');
+    }
+
+    // Pickups
+    state.pickupTimer -= dt;
+    if (state.pickupTimer <= 0) {
+      spawnPickup();
+      state.pickupTimer = 7.5;
+    }
+    for (let i = state.pickups.length - 1; i >= 0; i--) {
+      const pk = state.pickups[i];
+      pk.bob += dt * 4;
+      if (Math.hypot(p.x - pk.x, p.y - pk.y) < p.r + pk.r + 6) {
+        SFX.pickup();
+        if (pk.type === 'calendar') {
+          p.shieldTimer = 3.5;
+          addFloat(p.x, p.y - 22, '🗓️ 月曆遮面 3.5s！', '#38bdf8');
+          setTicker('執到份月曆遮住塊面！就算鏡頭隊埋嚟都影唔到個樣！');
+        } else if (pk.type === 'mask') {
+          p.maskTimer = 6.0;
+          addFloat(p.x, p.y - 22, '😷 戴上口罩・鐵證減半！', '#a78bfa');
+          setTicker('醒目戴返個口罩！陸大狀搜證難度即時減半！');
+        } else {
+          p.stamina = p.maxStamina;
+          state.score += 60;
+          addFloat(p.x, p.y - 22, '🧋 凍檸茶・體力全滿！', '#fbbf24');
+        }
+        state.pickups.splice(i, 1);
+      }
+    }
+
+    // CCTV Scan
+    CCTVS.forEach(c => {
+      const ang = c.baseAngle + Math.sin(state.elapsed * c.speed) * c.sweep;
+      c.currentAngle = ang;
+      if (p.shieldTimer <= 0 && inVisionCone(c.x, c.y, ang, c.range, c.halfFov, p.x, p.y)) {
+        addEvidence(dt * 12);
+        if (Math.random() < dt * 2.4) {
+          SFX.shutter();
+          addFloat(p.x, p.y - 20, '📹 CCTV 影到！', '#fb923c');
+        }
+      }
+    });
+
+    // Whistleblower
+    const wb = state.whistleblower;
+    wb.x += wb.dir * wb.speed * dt;
+    if (wb.x > 820) wb.dir = -1;
+    if (wb.x < 140) wb.dir = 1;
+    if (wb.alertCd > 0) wb.alertCd -= dt;
+    if (p.shieldTimer <= 0 && wb.alertCd <= 0 && Math.hypot(p.x - wb.x, p.y - wb.y) < 58) {
+      wb.alertCd = 4.0;
+      SFX.shutter();
+      addEvidence(9, '👀 同事認出你！');
+      setTicker('撞正食環同事！對方心諗：「唔係去開會咩？我要向《東張》報料！」');
+    }
+
+    // Cameramen Patrol
+    state.cameramen.forEach(camObj => {
+      const target = camObj.route[camObj.wp];
+      const dx = target.x - camObj.x;
+      const dy = target.y - camObj.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 6) {
+        camObj.wp = (camObj.wp + 1) % camObj.route.length;
+      } else {
+        camObj.x += (dx / dist) * camObj.speed * dt;
+        camObj.y += (dy / dist) * camObj.speed * dt;
+        camObj.angle = Math.atan2(dy, dx);
+      }
+      if (p.shieldTimer <= 0 && inVisionCone(camObj.x, camObj.y, camObj.angle, camObj.range, camObj.halfFov, p.x, p.y)) {
+        camObj.spotAccum += dt;
+        addEvidence(dt * 20);
+        if (camObj.spotAccum > 0.45) {
+          SFX.shutter();
+          camObj.spotAccum = 0;
+          addFloat(p.x, p.y - 24, '📸 攝製隊影到正！', '#f87171');
+          if (gameState === 'phase1') triggerPhase2('比東張攝製隊影到正！');
+        }
+      } else {
+        camObj.spotAccum = Math.max(0, camObj.spotAccum - dt);
+      }
+    });
+
+    // Phase 2 Chase
+    if (gameState === 'phase2') {
+      if (state.decoy) {
+        state.decoy.timer -= dt;
+        if (state.decoy.timer <= 0) state.decoy = null;
+      }
+
+      const chaseTarget = state.decoy || p;
+      state.goddesses.forEach(g => {
+        g.anim += dt * 10;
+        if (g.stunTimer > 0) { g.stunTimer -= dt; return; }
+        const dx = chaseTarget.x - g.x;
+        const dy = chaseTarget.y - g.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const stepX = (dx / dist) * g.speed * dt;
+        const stepY = (dy / dist) * g.speed * dt;
+
+        const prevX = g.x, prevY = g.y;
+        moveWithSlide(g, stepX, stepY);
+        if (Math.hypot(g.x - prevX, g.y - prevY) < g.speed * dt * 0.35) {
+          moveWithSlide(g, -stepY * 1.4, stepX * 1.4);
+        }
+
+        g.shootCd -= dt;
+        if (g.shootCd <= 0 && dist < 380 && dist > 60) {
+          g.shootCd = 2.6 + Math.random() * 1.1;
+          const q = GODDESS_QUOTES[Math.floor(Math.random() * GODDESS_QUOTES.length)];
+          state.bubbles.push({
+            x: g.x, y: g.y,
+            vx: (dx / dist) * 210, vy: (dy / dist) * 210,
+            text: q, life: 2.8, r: 16
+          });
+        }
+
+        if (p.shieldTimer <= 0 && Math.hypot(p.x - g.x, p.y - g.y) < p.r + g.r - 2) {
+          SFX.hit();
+          state.shakeTimer = 0.4;
+          if (state.evidence >= 70) {
+            finishGame('busted_caught');
+          } else {
+            addEvidence(25, `🎤 ${g.name} 截停質問！`);
+            g.stunTimer = 1.6;
+            p.slowTimer = 0.9;
+            setTicker(`🎤 ${g.name} 追到埋身靈魂拷問！快啲擺脫佢趕去油麻地會址！`);
+          }
+        }
+      });
+
+      for (let i = state.bubbles.length - 1; i >= 0; i--) {
+        const b = state.bubbles[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.life -= dt;
+        if (b.life <= 0 || b.x < 0 || b.x > W || b.y < 0 || b.y > H) {
+          state.bubbles.splice(i, 1);
+          continue;
+        }
+        if (Math.hypot(p.x - b.x, p.y - b.y) < p.r + b.r) {
+          state.bubbles.splice(i, 1);
+          if (p.shieldTimer > 0) {
+            addFloat(p.x, p.y - 24, '🗓️ 月曆擋住鏡頭！', '#38bdf8');
+          } else {
+            SFX.hit();
+            p.slowTimer = 1.1;
+            state.shakeTimer = 0.25;
+            addEvidence(10, '💬 靈魂拷問命中！');
+            setTicker(`被金句「${b.text}」窒到口啞啞！鐵證 +10%！`);
+          }
+        }
+      }
+
+      // Limp Check
+      const lc = state.limpCheck;
+      if (!lc.active) {
+        lc.nextIn -= dt;
+        if (lc.nextIn <= 0) {
+          lc.active = true;
+          lc.timer = 3.2;
+          lc.holdAccum = 0;
+          elLimpBanner.classList.remove('hidden');
+          SFX.alarm();
+          setTicker('🎤 梁主持大喝：「你唔係腳痛攞咗輕工紙嘅咩？」快啲長按「🩼 扮跛」！');
+        }
+      } else {
+        lc.timer -= dt;
+        elLimpCountdown.textContent = Math.max(0, lc.timer).toFixed(1);
+        if (p.limpActive) {
+          lc.holdAccum += dt;
+          if (lc.holdAccum >= 0.7) {
+            lc.active = false;
+            lc.nextIn = 11.5;
+            elLimpBanner.classList.add('hidden');
+            state.evidence = Math.max(0, state.evidence - 8);
+            state.score += 180;
+            SFX.reward();
+            addFloat(p.x, p.y - 28, '🩼 即場扮跛成功！鐵證 -8%', '#34d399');
+            setTicker('阿Sir即刻拐下拐下扮腳痛，影帝級演技成功減低懷疑度！');
+          }
+        }
+        if (lc.active && lc.timer <= 0) {
+          lc.active = false;
+          lc.nextIn = 10.5;
+          elLimpBanner.classList.add('hidden');
+          SFX.hit();
+          addEvidence(14, '🏃 健步如飛露餡 +14%');
+          setTicker('網民笑爆：「輕工紙變輕功子！」冇扮跛即時穿崩，鐵證 +14%！');
+        }
+      }
+    }
+
+    for (let i = state.floats.length - 1; i >= 0; i--) {
+      const f = state.floats[i];
+      f.y -= dt * 32;
+      f.life -= dt;
+      if (f.life <= 0) state.floats.splice(i, 1);
+    }
+
+    updateHUD();
+  }
+
+  // ==================== HUD UPDATE ====================
+  function updateHUD() {
+    if (!state) return;
+    const totalMins = Math.min(420, Math.floor((state.elapsed / state.maxDuration) * 420));
+    const hr = 12 + Math.floor(totalMins / 60);
+    const min = totalMins % 60;
+    elHudTime.textContent = `${String(hr).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+    elHudMoney.textContent = `$${state.money.toLocaleString()}`;
+    elHudScore.textContent = state.score;
+
+    const ev = Math.round(state.evidence);
+    elHudEvidenceText.textContent = `${ev}%`;
+    elHudEvidenceBar.style.width = `${ev}%`;
+    elHudEvidenceBar.style.background = ev >= 75 ? 'var(--error)' : ev >= 45 ? 'var(--warning)' : 'var(--success)';
+
+    const stamPct = Math.round((state.player.stamina / state.player.maxStamina) * 100);
+    elStaminaBar.style.width = `${stamPct}%`;
+
+    const skillBtn = document.getElementById('btnSkill');
+    if (state.player.skillCd > 0) {
+      elBtnSkillCd.textContent = `${state.player.skillCd.toFixed(1)}s`;
+      skillBtn.style.opacity = '0.62';
+    } else {
+      elBtnSkillCd.textContent = '就緒 (Q)';
+      skillBtn.style.opacity = '1';
+    }
+
+    if (state.limpCheck.active) {
+      elBtnInteractLabel.textContent = '🩼 快按住扮跛！';
+      elBtnInteract.classList.add('urgent');
+    } else {
+      elBtnInteractLabel.textContent = '🩼 扮跛/互動';
+      elBtnInteract.classList.remove('urgent');
+    }
+  }
+
+  // ==================== CANVAS RENDERER (Supports Full-Map & Mobile Follow-Zoom + Mini-Radar) ====================
+  let lastCanvasW = 0, lastCanvasH = 0;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const tw = Math.round(rect.width * dpr);
+    const th = Math.round(rect.height * dpr);
+    if (tw !== lastCanvasW || th !== lastCanvasH) {
+      lastCanvasW = tw;
+      lastCanvasH = th;
+      canvas.width = tw;
+      canvas.height = th;
+    }
+  }
+
+  function drawRoundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawMiniRadar(cw, ch) {
+    if (!state) return;
+    const rw = Math.min(130, cw * 0.28);
+    const rh = rw * (H / W);
+    const rx = cw - rw - 10;
+    const ry = 10;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    drawRoundedRect(rx, ry, rw, rh, 8);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    const sx = rw / W;
+    const sy = rh / H;
+
+    // Buildings dots
+    BUILDINGS.forEach(b => {
+      const bx = rx + (b.x + b.w / 2) * sx;
+      const by = ry + (b.y + b.h / 2) * sy;
+      if (b.isUnion) {
+        ctx.fillStyle = gameState === 'phase2' ? '#2dd4bf' : '#64748b';
+      } else if (state.visited[b.id]) {
+        ctx.fillStyle = '#10b981';
+      } else {
+        ctx.fillStyle = b.isMystery ? '#e879f9' : '#fbbf24';
+      }
+      ctx.fillRect(bx - 4, by - 3, 8, 6);
+    });
+
+    // Goddesses dots
+    state.goddesses.forEach(g => {
+      ctx.beginPath();
+      ctx.arc(rx + g.x * sx, ry + g.y * sy, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#ec4899';
+      ctx.fill();
+    });
+
+    // Player dot
+    ctx.beginPath();
+    ctx.arc(rx + state.player.x * sx, ry + state.player.y * sy, 3.8, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    resizeCanvas();
+    if (canvas.width < 10 || canvas.height < 10) return;
+
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const isChase = gameState === 'phase2' || gameState === 'phase3';
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = isChase ? '#1b2030' : '#334155';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Compute camera transform
+    let scaleX, scaleY, offsetX = 0, offsetY = 0;
+    const useFollow = followCamEnabled && state && (gameState === 'phase1' || gameState === 'phase2');
+    if (useFollow) {
+      const viewW = 540;
+      const scale = cw / viewW;
+      const viewH = ch / scale;
+      const clampedX = Math.max(viewW / 2, Math.min(W - viewW / 2, cam.x));
+      const clampedY = Math.max(viewH / 2, Math.min(H - viewH / 2, cam.y));
+      scaleX = scale;
+      scaleY = scale;
+      offsetX = cw / 2 - clampedX * scale;
+      offsetY = ch / 2 - clampedY * scale;
+    } else {
+      const scale = Math.min(cw / W, ch / H);
+      scaleX = scale;
+      scaleY = scale;
+      offsetX = (cw - W * scale) / 2;
+      offsetY = (ch - H * scale) / 2;
+    }
+
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scaleX, scaleY);
+
+    if (state && state.shakeTimer > 0) {
+      const mag = state.shakeTimer * 10;
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    // 1. Background Street
+    ctx.fillStyle = isChase ? '#24293d' : (themeIsLight ? '#3f4c60' : '#2f3a4d');
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = isChase ? '#475569' : '#64748b';
+    ctx.lineWidth = 12;
+    ctx.strokeRect(6, 6, W - 12, H - 12);
+
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.5)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([16, 14]);
+    ctx.beginPath();
+    ctx.moveTo(24, 288); ctx.lineTo(W - 24, 288);
+    ctx.moveTo(318, 24); ctx.lineTo(318, H - 24);
+    ctx.moveTo(642, 24); ctx.lineTo(642, H - 24);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.28)';
+    for (let z = 0; z < 5; z++) {
+      ctx.fillRect(365, 252 + z * 16, 22, 8);
+      ctx.fillRect(572, 252 + z * 16, 22, 8);
+    }
+
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.32)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(435, 250, 90, 76);
+    ctx.beginPath();
+    ctx.moveTo(435, 250); ctx.lineTo(525, 326);
+    ctx.moveTo(525, 250); ctx.lineTo(435, 326);
+    ctx.stroke();
+
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.42)';
+    ctx.textAlign = 'center';
+    ctx.fillText('彌敦道 NATHAN RD', 480, 240);
+    ctx.fillText('旺角街區', 160, 240);
+    ctx.fillText('新界快線', 800, 240);
+
+    // 2. MTR Stations
+    MTR_STATIONS.forEach(st => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#991b1b';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fca5a5';
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('MTR', st.x, st.y - 3);
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText(st.id === 'mk' ? '旺角' : '美孚', st.x, st.y + 10);
+      ctx.restore();
+    });
+
+    // 3. Buildings & Zones
+    const t = performance.now() / 1000;
+    BUILDINGS.forEach(b => {
+      const visited = state && state.visited[b.id];
+      const z = b.zone;
+
+      ctx.save();
+      if (b.isUnion) {
+        const glow = isChase ? 0.48 + Math.sin(t * 7) * 0.24 : 0.14;
+        ctx.fillStyle = isChase ? `rgba(45, 212, 191, ${glow})` : `rgba(148, 163, 184, ${glow})`;
+        ctx.strokeStyle = isChase ? '#2dd4bf' : '#64748b';
+      } else if (visited) {
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
+      } else {
+        const pulse = 0.24 + Math.sin(t * 4) * 0.1;
+        ctx.fillStyle = b.isMystery ? `rgba(217, 70, 239, ${pulse + 0.12})` : `rgba(251, 191, 36, ${pulse})`;
+        ctx.strokeStyle = b.neon;
+      }
+      ctx.lineWidth = 2;
+      drawRoundedRect(z.x, z.y, z.w, z.h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f8fafc';
+      if (b.isUnion) {
+        ctx.fillText(isChase ? '🚨 快衝入補鑊！' : '工會門口', z.x + z.w / 2, z.y + z.h / 2);
+      } else {
+        ctx.fillText(visited ? '✅ 已蛇王' : '👇 企入打卡', z.x + z.w / 2, z.y + z.h / 2);
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = b.color;
+      drawRoundedRect(b.x, b.y, b.w, b.h, 12);
+      ctx.fill();
+      ctx.strokeStyle = b.neon;
+      ctx.lineWidth = b.isMystery ? 3 : 2;
+      if (b.isMystery) {
+        ctx.shadowColor = '#e879f9';
+        ctx.shadowBlur = 14 + Math.sin(t * 6) * 5;
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = b.isMystery ? 'rgba(232, 121, 249, 0.28)' : 'rgba(255, 255, 255, 0.15)';
+      for (let wx = b.x + 18; wx < b.x + b.w - 28; wx += 36) {
+        ctx.fillRect(wx, b.y + 16, 22, 16);
+      }
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      drawRoundedRect(b.x + 14, b.y + 44, b.w - 28, 54, 8);
+      ctx.fill();
+      ctx.strokeStyle = b.neon;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '20px sans-serif';
+      ctx.fillText(b.icon, b.x + b.w / 2, b.y + 62);
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(b.sign, b.x + b.w / 2, b.y + 84);
+      ctx.restore();
+    });
+
+    if (!state) {
+      ctx.restore();
+      return;
+    }
+
+    // 4. CCTV Cones
+    CCTVS.forEach(c => {
+      const ang = c.currentAngle ?? c.baseAngle;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.arc(c.x, c.y, c.range, ang - c.halfFov, ang + c.halfFov);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(249, 115, 22, 0.18)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(249, 115, 22, 0.48)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#f97316';
+      ctx.fill();
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('📹', c.x, c.y - 14);
+      ctx.restore();
+    });
+
+    // 5. Pickups
+    state.pickups.forEach(pk => {
+      const by = pk.y + Math.sin(pk.bob) * 4;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pk.x, by, 17, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = pk.color;
+      ctx.stroke();
+      ctx.font = '17px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(pk.icon, pk.x, by);
+      ctx.restore();
+    });
+
+    // 6. Red HK Taxi
+    if (gameState === 'phase2' && state.taxi.active) {
+      const tx = state.taxi.x, ty = state.taxi.y;
+      ctx.save();
+      ctx.fillStyle = '#dc2626';
+      drawRoundedRect(tx - 24, ty - 14, 48, 28, 6);
+      ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      drawRoundedRect(tx - 11, ty - 11, 22, 22, 4);
+      ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(tx - 5, ty - 4, 10, 8);
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText('🚕 飛的閃人', tx, ty - 22);
+      ctx.restore();
+    }
+
+    // 7. Whistleblower
+    const wb = state.whistleblower;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.font = '14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('👀', wb.x, wb.y);
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText('報料同事', wb.x, wb.y - 20);
+    ctx.restore();
+
+    // 8. Cameramen
+    state.cameramen.forEach(camObj => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(camObj.x, camObj.y);
+      ctx.arc(camObj.x, camObj.y, camObj.range, camObj.angle - camObj.halfFov, camObj.angle + camObj.halfFov);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.2)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(camObj.x, camObj.y, camObj.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.font = '15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🎥', camObj.x, camObj.y);
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillText('東張偷拍隊', camObj.x, camObj.y - 22);
+      ctx.restore();
+    });
+
+    // 9. Decoy
+    if (state.decoy) {
+      const dc = state.decoy;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(dc.x, dc.y, dc.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#111827';
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.font = '15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('📱', dc.x, dc.y);
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText('黑衫同僚', dc.x, dc.y - 20);
+      ctx.restore();
+    }
+
+    // 10. Goddesses
+    state.goddesses.forEach(g => {
+      ctx.save();
+      const bounce = Math.sin(g.anim) * 2;
+      ctx.beginPath();
+      ctx.arc(g.x, g.y + bounce, g.r + 7, 0, Math.PI * 2);
+      ctx.fillStyle = g.stunTimer > 0 ? 'rgba(148,163,184,0.25)' : 'rgba(236, 72, 153, 0.28)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(g.x, g.y + bounce, g.r, 0, Math.PI * 2);
+      ctx.fillStyle = g.color;
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.font = '15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(g.stunTimer > 0 ? '😵' : '🎤', g.x, g.y + bounce);
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillStyle = '#fbcfe8';
+      ctx.fillText(g.name, g.x, g.y - 24);
+      ctx.restore();
+    });
+
+    // 11. Player
+    const p = state.player;
+    ctx.save();
+    const wob = p.limpActive ? Math.sin(t * 16) * 4 : Math.sin(p.walkPhase) * 1.5;
+
+    if (p.shieldTimer > 0) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r + 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 13, 14, 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y + wob, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = state.char.shirt;
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y - 5 + wob, 10, Math.PI, 0);
+    ctx.fillStyle = state.char.cap;
+    ctx.fill();
+
+    ctx.font = '15px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const face = p.shieldTimer > 0 ? '🗓️' : p.limpActive ? '🩼' : p.maskTimer > 0 ? '😷' : '😎';
+    ctx.fillText(face, p.x, p.y + 2 + wob);
+
+    if (state.activeDwell) {
+      const pct = Math.min(1, state.activeDwell.progress / state.activeDwell.duration);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r + 9, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillStyle = '#fef08a';
+    ctx.fillText(p.limpActive ? '扮跛中...' : state.char.name.split('・')[0], p.x, p.y - 24);
+    ctx.restore();
+
+    // 12. Phase 2 Direction Arrow to Union HQ
+    if (gameState === 'phase2') {
+      const u = BUILDINGS.find(b => b.isUnion);
+      const ux = u.zone.x + u.zone.w / 2;
+      const uy = u.zone.y + u.zone.h / 2;
+      const dx = ux - p.x;
+      const dy = uy - p.y;
+      if (Math.hypot(dx, dy) > 95) {
+        const ang = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.translate(p.x + Math.cos(ang) * 38, p.y + Math.sin(ang) * 38);
+        ctx.rotate(ang);
+        ctx.fillStyle = '#2dd4bf';
+        ctx.beginPath();
+        ctx.moveTo(11, 0);
+        ctx.lineTo(-6, -6);
+        ctx.lineTo(-6, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 13. Flying Question Bubbles
+    state.bubbles.forEach(b => {
+      ctx.save();
+      ctx.font = 'bold 12px sans-serif';
+      const tw = ctx.measureText(b.text).width + 16;
+      ctx.fillStyle = 'rgba(236, 72, 153, 0.94)';
+      drawRoundedRect(b.x - tw / 2, b.y - 13, tw, 26, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.text, b.x, b.y);
+      ctx.restore();
+    });
+
+    // 14. Floating Text
+    state.floats.forEach(f => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#000000';
+      ctx.fillText(f.text, f.x + 1, f.y + 1);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    });
+
+    // 15. Red Alert Flash
+    if (state.flashAlpha > 0) {
+      ctx.fillStyle = `rgba(239, 68, 68, ${state.flashAlpha * 0.45})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.restore();
+
+    // Mini-Radar overlay when zoomed on mobile!
+    if (useFollow) {
+      drawMiniRadar(cw, ch);
+    }
+  }
+
+  // ==================== LOOP ====================
+  function loop(ts) {
+    if (!lastTimestamp) lastTimestamp = ts;
+    const dt = Math.min(0.05, (ts - lastTimestamp) / 1000);
+    lastTimestamp = ts;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // ==================== KEYBOARD INPUT ====================
+  function setKeyFromCode(code, down) {
+    if (code === 'ArrowUp' || code === 'KeyW') keys.up = down;
+    if (code === 'ArrowDown' || code === 'KeyS') keys.down = down;
+    if (code === 'ArrowLeft' || code === 'KeyA') keys.left = down;
+    if (code === 'ArrowRight' || code === 'KeyD') keys.right = down;
+    if (code === 'Space' || code === 'ShiftLeft' || code === 'ShiftRight') keys.sprint = down;
+    if (code === 'KeyE') {
+      if (down && !keys.interact) tryContextAction();
+      keys.interact = down;
+    }
+    if (code === 'KeyQ' && down) triggerSkill();
+  }
+
+  window.addEventListener('keydown', e => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+      if (gameState === 'phase1' || gameState === 'phase2') e.preventDefault();
+    }
+    setKeyFromCode(e.code, true);
+  });
+  window.addEventListener('keyup', e => setKeyFromCode(e.code, false));
+
+  // ==================== MULTI-TOUCH VIRTUAL JOYSTICK ====================
+  const joyPad = document.getElementById('joyPad');
+  const joyKnob = document.getElementById('joyKnob');
+  let joyPointerId = null;
+
+  function updateJoy(clientX, clientY) {
+    const rect = joyPad.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.34;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) {
+      dx = (dx / dist) * maxR;
+      dy = (dy / dist) * maxR;
+    }
+    joyKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    const normX = dx / maxR;
+    const normY = dy / maxR;
+    joyVec.x = Math.abs(normX) < 0.12 ? 0 : normX;
+    joyVec.y = Math.abs(normY) < 0.12 ? 0 : normY;
+  }
+
+  function resetJoy() {
+    joyPointerId = null;
+    joyVec.x = 0;
+    joyVec.y = 0;
+    joyKnob.style.transform = 'translate(0px, 0px)';
+  }
+
+  joyPad.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    ensureAudio();
+    if (joyPointerId !== null) return;
+    joyPointerId = e.pointerId;
+    try { joyPad.setPointerCapture(e.pointerId); } catch (err) {}
+    updateJoy(e.clientX, e.clientY);
+  });
+  joyPad.addEventListener('pointermove', e => {
+    if (e.pointerId !== joyPointerId) return;
+    e.preventDefault();
+    updateJoy(e.clientX, e.clientY);
+  });
+  joyPad.addEventListener('pointerup', e => { if (e.pointerId === joyPointerId) resetJoy(); });
+  joyPad.addEventListener('pointercancel', e => { if (e.pointerId === joyPointerId) resetJoy(); });
+
+  // ==================== OPTIONAL DIRECT CANVAS DRAG (1-HAND MOBILE PLAY) ====================
+  let dragPointerId = null;
+  let dragOriginX = 0, dragOriginY = 0;
+
+  canvas.addEventListener('pointerdown', e => {
+    if (gameState !== 'phase1' && gameState !== 'phase2') return;
+    e.preventDefault();
+    ensureAudio();
+    dragPointerId = e.pointerId;
+    dragOriginX = e.clientX;
+    dragOriginY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerId !== dragPointerId) return;
+    e.preventDefault();
+    const dx = e.clientX - dragOriginX;
+    const dy = e.clientY - dragOriginY;
+    const d = Math.hypot(dx, dy);
+    if (d < 8) { dragVec.x = 0; dragVec.y = 0; }
+    else {
+      const scale = Math.min(1, d / 36);
+      dragVec.x = (dx / d) * scale;
+      dragVec.y = (dy / d) * scale;
+    }
+  });
+  function endCanvasDrag(e) {
+    if (e.pointerId !== dragPointerId) return;
+    dragPointerId = null;
+    dragVec.x = 0;
+    dragVec.y = 0;
+  }
+  canvas.addEventListener('pointerup', endCanvasDrag);
+  canvas.addEventListener('pointercancel', endCanvasDrag);
+
+  // ==================== MULTI-TOUCH RIGHT ACTION BUTTONS ====================
+  const btnSprint = document.getElementById('btnSprint');
+  let sprintPid = null;
+  btnSprint.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    ensureAudio();
+    sprintPid = e.pointerId;
+    try { btnSprint.setPointerCapture(e.pointerId); } catch (err) {}
+    keys.sprint = true;
+    btnSprint.classList.add('pressed');
+  });
+  function endSprint(e) {
+    if (e.pointerId !== sprintPid) return;
+    sprintPid = null;
+    keys.sprint = false;
+    btnSprint.classList.remove('pressed');
+  }
+  btnSprint.addEventListener('pointerup', endSprint);
+  btnSprint.addEventListener('pointercancel', endSprint);
+
+  let interactPid = null;
+  elBtnInteract.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    ensureAudio();
+    interactPid = e.pointerId;
+    try { elBtnInteract.setPointerCapture(e.pointerId); } catch (err) {}
+    tryContextAction();
+    keys.interact = true;
+    elBtnInteract.classList.add('pressed');
+  });
+  function endInteract(e) {
+    if (e.pointerId !== interactPid) return;
+    interactPid = null;
+    keys.interact = false;
+    elBtnInteract.classList.remove('pressed');
+  }
+  elBtnInteract.addEventListener('pointerup', endInteract);
+  elBtnInteract.addEventListener('pointercancel', endInteract);
+
+  document.getElementById('btnSkill').addEventListener('click', () => {
+    ensureAudio();
+    triggerSkill();
+  });
+
+  // ==================== TOP BAR & MODAL BUTTONS ====================
+  elZoomToggle.addEventListener('click', () => {
+    followCamEnabled = !followCamEnabled;
+    updateZoomBtnText();
+    SFX.pickup();
+  });
+
+  document.getElementById('startGameBtn').addEventListener('click', startGame);
+  document.getElementById('playAgainBtn').addEventListener('click', startGame);
+  document.getElementById('switchCharBtn').addEventListener('click', () => {
+    gameState = 'menu';
+    endOverlay.classList.add('hidden');
+    startOverlay.classList.remove('hidden');
+    elPhaseBadge.textContent = '待機中';
+    elPhaseBadge.style.background = 'var(--secondary)';
+    elPhaseBadge.style.color = 'var(--secondary-foreground)';
+  });
+  restartTopBtn.addEventListener('click', startGame);
+
+  soundToggle.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+    if (soundEnabled) SFX.pickup();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+  window.addEventListener('themechange', () => {
+    themeIsLight = document.documentElement.classList.contains('light');
+    draw();
+  });
+
+  resizeCanvas();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
