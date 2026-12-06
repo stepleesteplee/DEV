@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#130f0b" />
+  <title>Jungle &amp; Marbles — 神廟彈珠射擊</title>
+  <meta name="description" content="專為手機與桌機打造的古埃及神廟祖瑪彈珠射擊 HTML5 遊戲：大字體易讀介面、直屏專屬大視野、拖曳瞄準與防誤觸取消、單手拇指 5 鍵快捷列與 5 大關卡。" />
+  <style>
+    :root {
+      --bg-deep: #130f0b;
+      --bg-panel: #211912;
+      --bg-panel-hi: #2e2319;
+      --gold: #f0b94b;
+      --gold-bright: #ffe184;
+      --gold-dim: #9e7328;
+      --turquoise: #38e2dc;
+      --crimson: #e0463c;
+      --emerald: #44c767;
+      --text-main: #fbf3e4;
+      --text-soft: #e0d0b4;
+      --text-muted: #c7b494;
+      --border-stone: #57422d;
+      --shadow-heavy: rgba(0, 0, 0, 0.68);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      background:
+        radial-gradient(ellipse at 50% 35%, #2b2116 0%, #15100b 65%, #0c0906 100%);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      padding:
+        max(6px, env(safe-area-inset-top))
+        max(8px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom))
+        max(8px, env(safe-area-inset-left));
+      gap: 6px;
+    }
+
+    /* ===== TOP HUD (BIG, CRISP MOBILE TYPOGRAPHY) ===== */
+    .hud-bar {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, #2e2318 0%, #1d150f 100%);
+      border: 1.5px solid var(--gold-dim);
+      border-radius: 14px;
+      box-shadow:
+        0 6px 18px var(--shadow-heavy),
+        inset 0 1px 0 rgba(255, 225, 132, 0.22);
+      flex-shrink: 0;
+    }
+
+    .hud-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 9px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #f3bd49 0%, #bf7a15 100%);
+      color: #1c1207;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .level-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .score-box {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 4px 10px;
+      background: rgba(10, 7, 4, 0.62);
+      border: 1px solid rgba(240, 185, 75, 0.45);
+      border-radius: 10px;
+    }
+
+    .score-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .score-value {
+      font-size: 18px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold-bright);
+      line-height: 1.1;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-stone);
+      background: linear-gradient(180deg, #3a2c1f 0%, #221912 100%);
+      color: var(--gold-bright);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover { border-color: var(--gold); }
+    .icon-btn:active { transform: scale(0.92); }
+
+    .progress-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .progress-strip-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-soft);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 9px;
+      background: #100b07;
+      border-radius: 999px;
+      border: 1px solid rgba(240, 185, 75, 0.4);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #d18219 0%, #f7c752 55%, #55ebe3 100%);
+      transition: width 0.2s ease-out;
+      box-shadow: 0 0 8px rgba(245, 195, 77, 0.5);
+    }
+
+    .progress-pct {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold-bright);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    /* ===== STAGE / CANVAS ===== */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 920px;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #gameCanvas {
+      display: block;
+      border-radius: 16px;
+      border: 2px solid var(--gold-dim);
+      box-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(255, 224, 130, 0.15) inset;
+      cursor: crosshair;
+      touch-action: none;
+      background: #1c1610;
+    }
+
+    .armed-banner {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(13, 30, 38, 0.95);
+      border: 2px solid #66f7ff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.68);
+      color: #e6fdff;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      max-width: calc(100% - 16px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .armed-banner.bomb-mode {
+      background: rgba(50, 22, 10, 0.95);
+      border-color: #ff9c47;
+      color: #ffecdb;
+    }
+
+    .armed-banner.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(10px);
+    }
+
+    .armed-cancel-btn {
+      padding: 4px 12px;
+      min-height: 30px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ===== BOTTOM THUMB-FRIENDLY SKILL DOCK ===== */
+    .skill-dock {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 8px 10px;
+      background: linear-gradient(180deg, #271d14 0%, #19120d 100%);
+      border: 1.5px solid var(--gold-dim);
+      border-radius: 14px;
+      box-shadow:
+        0 6px 18px var(--shadow-heavy),
+        inset 0 1px 0 rgba(255, 225, 132, 0.16);
+      flex-shrink: 0;
+    }
+
+    .energy-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .energy-label-text {
+      font-size: 13px;
+      color: var(--turquoise);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .energy-bar {
+      flex: 1;
+      height: 8px;
+      background: #100b07;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 226, 220, 0.45);
+      overflow: hidden;
+    }
+
+    .energy-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1b9aaa, #4ff2eb, #fff2a6);
+      border-radius: 999px;
+      transition: width 0.2s ease-out;
+    }
+
+    .energy-pct {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #a9faf6;
+      min-width: 38px;
+      text-align: right;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      width: 100%;
+    }
+
+    .skill-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 54px;
+      padding: 7px 8px;
+      border-radius: 13px;
+      border: 1.5px solid #634b33;
+      background: linear-gradient(180deg, #382a1d 0%, #211810 100%);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .skill-btn:hover:not(:disabled) { border-color: var(--gold); }
+    .skill-btn:active:not(:disabled) { transform: scale(0.93); }
+    .skill-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .skill-btn.swap-btn { border-color: #c7963e; background: linear-gradient(180deg, #47331d 0%, #281c10 100%); }
+    .skill-btn.armed { border-color: #66f7ff; background: linear-gradient(180deg, #1b444d 0%, #10262c 100%); box-shadow: 0 0 16px rgba(82, 237, 255, 0.6); }
+    .skill-btn.armed-bomb { border-color: #ff9c47; background: linear-gradient(180deg, #542815 0%, #2d140a 100%); box-shadow: 0 0 16px rgba(255, 128, 48, 0.6); }
+    .skill-btn.armed-rainbow { border-color: #ffe37d; background: linear-gradient(135deg, #412252 0%, #1c404f 50%, #4d3914 100%); box-shadow: 0 0 16px rgba(255, 227, 125, 0.6); }
+
+    .skill-emoji { font-size: 22px; line-height: 1; flex-shrink: 0; }
+
+    .swap-orb-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #ffe494;
+      box-shadow: inset -3px -3px 5px rgba(0, 0, 0, 0.45), inset 2px 2px 4px rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+      background: #e8ad18;
+    }
+
+    .skill-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+    .skill-name { font-size: 14px; font-weight: 800; white-space: nowrap; color: var(--text-main); }
+    .skill-key { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    .skill-count {
+      position: absolute;
+      top: -7px;
+      right: -5px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #140e09;
+      border: 1.5px solid var(--gold-bright);
+      color: var(--gold-bright);
+      font-size: 13px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    /* ===== FULL-SCREEN OVERLAYS ===== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 7, 4, 0.84);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 50;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(14px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden { opacity: 0; pointer-events: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: linear-gradient(180deg, #2f2317 0%, #1a130d 100%);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 24px 22px 22px;
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 232, 160, 0.3);
+      text-align: center;
+    }
+
+    .modal-kicker { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--turquoise); font-weight: 800; margin-bottom: 6px; }
+    .modal-title { margin: 0 0 10px; font-size: 30px; font-weight: 900; letter-spacing: 0.03em; color: var(--gold-bright); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); line-height: 1.2; }
+    .modal-desc { margin: 0 0 18px; font-size: 15px; line-height: 1.6; color: var(--text-soft); }
+
+    .level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin-bottom: 18px; }
+
+    .level-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 88px;
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-stone);
+      background: linear-gradient(180deg, #35271a 0%, #201710 100%);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      gap: 4px;
+    }
+
+    .level-card:hover:not(:disabled) { border-color: var(--gold-bright); }
+    .level-card:active:not(:disabled) { transform: scale(0.95); }
+    .level-card.selected { border: 2px solid var(--gold-bright); background: linear-gradient(180deg, #523b20 0%, #2d1f11 100%); box-shadow: 0 0 18px rgba(240, 185, 75, 0.42); }
+    .level-card:disabled { opacity: 0.44; cursor: not-allowed; }
+    .level-card-num { font-size: 20px; font-weight: 900; color: var(--gold-bright); line-height: 1.1; }
+    .level-card-name { font-size: 14px; font-weight: 700; color: var(--text-main); line-height: 1.25; }
+    .level-stars { font-size: 15px; letter-spacing: 1px; color: #f7c948; line-height: 1.1; }
+
+    .guide-list { display: flex; flex-direction: column; gap: 8px; text-align: left; margin-bottom: 20px; }
+    .guide-item { padding: 10px 12px; border-radius: 12px; background: rgba(12, 8, 5, 0.56); border: 1px solid rgba(158, 115, 40, 0.36); font-size: 14px; color: var(--text-soft); line-height: 1.5; }
+    .guide-item strong { color: var(--gold-bright); }
+
+    .stars-display { font-size: 44px; letter-spacing: 8px; margin: 6px 0 12px; filter: drop-shadow(0 4px 10px rgba(240, 185, 75, 0.45)); }
+    .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 20px; }
+    .result-box { padding: 12px 8px; border-radius: 13px; background: rgba(12, 8, 5, 0.62); border: 1px solid rgba(158, 115, 40, 0.45); }
+    .result-box-label { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .result-box-val { font-size: 21px; font-weight: 900; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+
+    .btn-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .btn-primary {
+      min-height: 52px; padding: 12px 32px; border-radius: 14px; border: 2px solid #ffe494;
+      background: linear-gradient(180deg, #f3bd49 0%, #c47d17 100%); color: #1c1207;
+      font-size: 18px; font-weight: 900; letter-spacing: 0.04em; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(212, 136, 26, 0.45); transition: transform 0.12s ease;
+    }
+    .btn-primary:active { transform: scale(0.96); }
+    .btn-secondary {
+      min-height: 48px; padding: 11px 20px; border-radius: 13px; border: 1.5px solid var(--border-stone);
+      background: linear-gradient(180deg, #3a2b1e 0%, #221912 100%); color: var(--text-main);
+      font-size: 16px; font-weight: 700; cursor: pointer; transition: transform 0.12s ease;
+    }
+    .btn-secondary:active { transform: scale(0.96); }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+        gap: 5px;
+      }
+      .hud-bar { padding: 7px 10px; gap: 5px; border-radius: 13px; }
+      .level-badge { padding: 3px 8px; font-size: 13px; }
+      .level-name { font-size: 15px; }
+      .score-box { padding: 3px 8px; }
+      .score-label { display: none; }
+      .score-value { font-size: 17px; }
+      .icon-btn { width: 38px; height: 38px; font-size: 17px; }
+      .skill-dock { padding: 7px 8px; gap: 6px; border-radius: 13px; }
+      .skills-grid { gap: 6px; }
+      .skill-btn { flex-direction: column; gap: 3px; min-height: 60px; padding: 7px 2px 6px; }
+      .skill-text { align-items: center; }
+      .skill-name { font-size: 14px; }
+      .skill-key { display: none; }
+      .skill-emoji { font-size: 22px; }
+      .swap-orb-dot { width: 23px; height: 23px; }
+      .modal-card { padding: 20px 16px 18px; border-radius: 18px; }
+      .modal-title { font-size: 26px; }
+      .modal-desc { font-size: 15px; margin-bottom: 14px; }
+      .level-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+      .level-card { flex-direction: row; justify-content: space-between; min-height: 58px; padding: 8px 12px; text-align: left; }
+      .level-card-left { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+      .level-card-num { font-size: 13px; color: var(--gold); }
+      .level-card-name { font-size: 15px; }
+      .level-stars { font-size: 15px; }
+      .level-card:last-child { grid-column: 1 / -1; }
+      .guide-item { font-size: 14px; padding: 9px 11px; }
+      .btn-primary { width: 100%; font-size: 18px; }
+      .btn-secondary { flex: 1; font-size: 15px; }
+    }
+
+    @media (max-width: 360px) {
+      .skill-name { font-size: 13px; }
+      .level-name { font-size: 14px; }
+      .score-value { font-size: 16px; }
+      .icon-btn { width: 35px; height: 35px; font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-bar">
+      <div class="hud-main-row">
+        <div class="hud-left">
+          <span class="level-badge" id="hudLevelTag">Lv.1</span>
+          <span class="level-name" id="hudLevelName">神廟螺旋</span>
+        </div>
+        <div class="hud-right">
+          <div class="score-box" aria-label="目前分數">
+            <span class="score-label">分數</span>
+            <span class="score-value" id="hudScore">0</span>
+          </div>
+          <div class="hud-actions">
+            <button class="icon-btn" id="btnMute" title="開關音效 (M)" aria-label="開關音效">🔊</button>
+            <button class="icon-btn" id="btnPause" title="暫停 (Esc)" aria-label="暫停">⏸</button>
+            <button class="icon-btn" id="btnMenu" title="選關卡" aria-label="主選單">🗺️</button>
+          </div>
+        </div>
+      </div>
+      <div class="progress-strip" aria-label="神廟出珠進度">
+        <span class="progress-strip-label">神廟進度</span>
+        <div class="progress-track"><div class="progress-fill" id="hudProgressFill"></div></div>
+        <span class="progress-pct" id="hudProgressPct">0%</span>
+      </div>
+    </header>
+
+    <main class="stage-wrap" id="stageWrap">
+      <div class="canvas-frame">
+        <canvas id="gameCanvas" width="560" height="760"></canvas>
+        <div class="armed-banner hidden" id="armedBanner" role="status" aria-live="polite">
+          <span id="armedBannerText">⚡ 閃電就緒：瞄準並放開</span>
+          <button class="armed-cancel-btn" id="btnCancelArmed" type="button">取消</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="skill-dock">
+      <div class="energy-strip" title="消除彈珠累積神力，滿格自動補充道具">
+        <span class="energy-label-text">✦ 聖甲蟲充能</span>
+        <div class="energy-bar"><div class="energy-fill" id="hudEnergyFill"></div></div>
+        <span class="energy-pct" id="hudEnergyPct">0%</span>
+      </div>
+
+      <div class="skills-grid">
+        <button class="skill-btn swap-btn" id="btnSwapOrb" title="切換目前與備用彈珠 (右鍵 / Space)">
+          <span class="swap-orb-dot" id="swapOrbPreview" aria-hidden="true"></span>
+          <span class="skill-text"><span class="skill-name">換珠</span><span class="skill-key">Space</span></span>
+        </button>
+        <button class="skill-btn" id="skillLightning" title="閃電光束 (1)：貫穿消除路徑上所有彈珠">
+          <span class="skill-emoji">⚡</span>
+          <span class="skill-text"><span class="skill-name">閃電</span><span class="skill-key">鍵 1</span></span>
+          <span class="skill-count" id="cntLightning">1</span>
+        </button>
+        <button class="skill-btn" id="skillBomb" title="聖甲蟲炸彈 (2)：引爆清除範圍彈珠">
+          <span class="skill-emoji">💣</span>
+          <span class="skill-text"><span class="skill-name">炸彈</span><span class="skill-key">鍵 2</span></span>
+          <span class="skill-count" id="cntBomb">1</span>
+        </button>
+        <button class="skill-btn" id="skillRainbow" title="彩虹萬用珠 (3)：可匹配任意相鄰顏色">
+          <span class="skill-emoji">🌈</span>
+          <span class="skill-text"><span class="skill-name">彩虹</span><span class="skill-key">鍵 3</span></span>
+          <span class="skill-count" id="cntRainbow">1</span>
+        </button>
+        <button class="skill-btn" id="skillReverse" title="時光倒流 (4)：整串彈珠倒退並緩速">
+          <span class="skill-emoji">⏪</span>
+          <span class="skill-text"><span class="skill-name">倒流</span><span class="skill-key">鍵 4</span></span>
+          <span class="skill-count" id="cntReverse">1</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <section class="overlay" id="menuOverlay" aria-label="主選單">
+    <div class="modal-card">
+      <div class="modal-kicker">EGYPTIAN TEMPLE SHOOTER</div>
+      <h1 class="modal-title">Jungle &amp; Marbles</h1>
+      <p class="modal-desc">湊齊 3 顆同色彈珠消除並觸發磁吸連鎖，在彈珠墜入終點洞口前清空軌道！</p>
+      <div class="level-grid" id="levelGrid"></div>
+      <div class="guide-list" id="guideList">
+        <div class="guide-item"><strong>按住拖曳瞄準：</strong>滑動對準白點準星，放開即可發射</div>
+        <div class="guide-item"><strong>防誤觸取消：</strong>手指滑回中央聖甲蟲放開，可安全取消</div>
+        <div class="guide-item"><strong>一鍵換珠與技能：</strong>點擊下方大按鍵即時換珠或施放閃電／炸彈</div>
+      </div>
+      <div class="btn-row"><button class="btn-primary" id="btnStartGame">開始冒險</button></div>
+    </div>
+  </section>
+
+  <section class="overlay hidden" id="pauseOverlay" aria-label="遊戲暫停">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-kicker">PAUSED</div>
+      <h2 class="modal-title">遊戲暫停</h2>
+      <p class="modal-desc">稍作喘息，準備好再繼續守護神廟。</p>
+      <div class="btn-row">
+        <button class="btn-primary" id="btnResume">繼續遊戲</button>
+        <button class="btn-secondary" id="btnRestartPause">重新本關</button>
+        <button class="btn-secondary" id="btnBackMenuPause">返回選關</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="overlay hidden" id="resultOverlay" aria-label="結算畫面">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-kicker" id="resultKicker">LEVEL CLEAR</div>
+      <h2 class="modal-title" id="resultTitle">神廟守護成功！</h2>
+      <div class="stars-display" id="resultStars">★★★</div>
+      <p class="modal-desc" id="resultDesc"></p>
+      <div class="result-stats">
+        <div class="result-box"><div class="result-box-label">總得分</div><div class="result-box-val" id="resScore">0</div></div>
+        <div class="result-box"><div class="result-box-label">最高連鎖</div><div class="result-box-val" id="resCombo">x1</div></div>
+        <div class="result-box"><div class="result-box-label">清除彈珠</div><div class="result-box-val" id="resCleared">0</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btnNextLevel">下一關</button>
+        <button class="btn-secondary" id="btnRetryResult">再玩一次</button>
+        <button class="btn-secondary" id="btnMenuResult">返回選關</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const LAYOUTS = {
+      landscape: { w: 900, h: 680, marbleR: 18, speedScale: 1.0, shootSpeed: 940 },
+      portrait:  { w: 560, h: 760, marbleR: 20, speedScale: 0.86, shootSpeed: 880 }
+    };
+    const STORAGE_KEY = 'jungle_marbles_save_v1';
+    const MARBLE_PALETTE = [
+      { name: 'crimson',  base: '#d92626', light: '#ff7a6b', dark: '#6e0808', glyph: '#ffd966', glow: 'rgba(255, 78, 66, 0.78)' },
+      { name: 'gold',     base: '#e8ad18', light: '#fff08a', dark: '#754b02', glyph: '#fff6c2', glow: 'rgba(255, 206, 61, 0.78)' },
+      { name: 'emerald',  base: '#21a843', light: '#82ff96', dark: '#094a18', glyph: '#d9ff8c', glow: 'rgba(72, 232, 108, 0.78)' },
+      { name: 'sapphire', base: '#1982d4', light: '#7ce2ff', dark: '#073569', glyph: '#ffe47a', glow: 'rgba(61, 194, 255, 0.78)' },
+      { name: 'amethyst', base: '#8a34d4', light: '#de9eff', dark: '#390b66', glyph: '#ffd86b', glow: 'rgba(187, 102, 255, 0.78)' }
+    ];
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y); ctx.lineTo(x + w - rr, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h - rr); ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      ctx.lineTo(x + rr, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+      ctx.lineTo(x, y + rr); ctx.quadraticCurveTo(x, y, x + rr, y); ctx.closePath();
+    }
+
+    class SoundFX {
+      constructor() { this.ctx = null; this.muted = false; }
+      vibrate(pattern) { if (this.muted) return; try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(pattern); } catch {} }
+      ensure() {
+        if (this.muted) return null;
+        if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx;
+      }
+      tone(freq, endFreq, duration, type = 'sine', gainVal = 0.16, delay = 0) {
+        const ctx = this.ensure(); if (!ctx) return;
+        const now = ctx.currentTime + delay, osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, now);
+        if (endFreq && endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + duration + 0.02);
+      }
+      noise(duration, filterFreq = 1200, gainVal = 0.18, delay = 0) {
+        const ctx = this.ensure(); if (!ctx) return;
+        const now = ctx.currentTime + delay, bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate), data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.5);
+        const src = ctx.createBufferSource(); src.buffer = buffer;
+        const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(filterFreq, now); filter.Q.setValueAtTime(1.2, now);
+        const gain = ctx.createGain(); gain.gain.setValueAtTime(gainVal, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        src.connect(filter); filter.connect(gain); gain.connect(ctx.destination); src.start(now);
+      }
+      shoot() { this.tone(420, 170, 0.09, 'triangle', 0.16); this.tone(840, 520, 0.05, 'sine', 0.07); }
+      insert() { this.tone(240, 120, 0.06, 'sine', 0.14); this.noise(0.04, 1800, 0.08); }
+      swap() { this.tone(360, 580, 0.07, 'sine', 0.10); this.vibrate(8); }
+      clack() { this.tone(300, 160, 0.055, 'triangle', 0.15); this.noise(0.03, 2400, 0.1); }
+      pop(combo = 1) {
+        const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5];
+        const base = pentatonic[Math.min(pentatonic.length - 1, Math.max(0, combo - 1))];
+        this.tone(base, base * 1.15, 0.16, 'sine', 0.18, 0);
+        this.tone(base * 1.25, base * 1.5, 0.18, 'triangle', 0.12, 0.035);
+        if (combo >= 2) { this.tone(base * 1.5, base * 2.0, 0.22, 'sine', 0.11, 0.07); this.vibrate([14, 24, 20]); } else this.vibrate(12);
+      }
+      lightning() { this.noise(0.36, 2600, 0.28, 0); this.noise(0.28, 700, 0.22, 0.04); this.tone(1100, 140, 0.25, 'sawtooth', 0.13, 0); this.tone(1600, 220, 0.18, 'square', 0.07, 0.05); this.vibrate([30, 25, 35]); }
+      bomb() { this.tone(150, 32, 0.42, 'sine', 0.30, 0); this.noise(0.38, 420, 0.32, 0); this.vibrate(45); }
+      reverse() { this.tone(720, 320, 0.26, 'sine', 0.15, 0); this.tone(540, 880, 0.30, 'triangle', 0.12, 0.12); this.vibrate([12, 20, 12]); }
+      chargeReady() { this.tone(660, 990, 0.14, 'triangle', 0.13, 0); this.tone(880, 1320, 0.18, 'sine', 0.13, 0.08); }
+      warning() { this.tone(190, 150, 0.12, 'sine', 0.09); }
+      win() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, f * 1.01, 0.32, 'triangle', 0.16, i * 0.09)); this.vibrate([20, 30, 20, 30, 45]); }
+      lose() { [330, 293.66, 246.94, 185].forEach((f, i) => this.tone(f, f * 0.94, 0.28, 'sawtooth', 0.11, i * 0.12)); this.vibrate([60, 40, 80]); }
+    }
+    const sfx = new SoundFX();
+
+    class PathEngine {
+      constructor(points, tunnels = []) { this.controlPoints = points; this.tunnels = tunnels; this.lut = []; this.totalLength = 0; this._buildLUT(); }
+      _catmullRom(p0, p1, p2, p3, t) {
+        const t2 = t * t, t3 = t2 * t;
+        return {
+          x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+          y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)
+        };
+      }
+      _buildLUT() {
+        const pts = this.controlPoints, dense = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+          for (let j = 0; j < 48; j++) dense.push(this._catmullRom(p0, p1, p2, p3, j / 48));
+        }
+        dense.push({ ...pts[pts.length - 1] });
+        const cum = [0];
+        for (let i = 1; i < dense.length; i++) cum.push(cum[i - 1] + Math.hypot(dense[i].x - dense[i - 1].x, dense[i].y - dense[i - 1].y));
+        this.totalLength = cum[cum.length - 1];
+        const totalSamples = Math.floor(this.totalLength);
+        this.lut = new Array(totalSamples + 1);
+        let dIdx = 0;
+        for (let s = 0; s <= totalSamples; s++) {
+          while (dIdx < cum.length - 2 && cum[dIdx + 1] < s) dIdx++;
+          const segLen = cum[dIdx + 1] - cum[dIdx] || 1, frac = Math.max(0, Math.min(1, (s - cum[dIdx]) / segLen));
+          this.lut[s] = { x: dense[dIdx].x + (dense[dIdx + 1].x - dense[dIdx].x) * frac, y: dense[dIdx].y + (dense[dIdx + 1].y - dense[dIdx].y) * frac, angle: 0 };
+        }
+        for (let s = 0; s <= totalSamples; s++) {
+          const a = this.lut[Math.max(0, s - 2)], b = this.lut[Math.min(totalSamples, s + 2)];
+          this.lut[s].angle = Math.atan2(b.y - a.y, b.x - a.x);
+        }
+      }
+      getPoint(s) {
+        if (s <= 0) { const p0 = this.lut[0]; return { x: p0.x + Math.cos(p0.angle) * s, y: p0.y + Math.sin(p0.angle) * s, angle: p0.angle }; }
+        const maxS = this.lut.length - 1; if (s >= maxS) return { ...this.lut[maxS] };
+        const i = Math.floor(s), f = s - i, a = this.lut[i], b = this.lut[i + 1];
+        return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, angle: a.angle };
+      }
+      isInTunnel(s) { for (const t of this.tunnels) if (s >= t.startS && s <= t.endS) return true; return false; }
+    }
+
+    function buildSpiralPoints(cx, cy, rxStart, ryStart, rxEnd, ryEnd, startAngle, turns, count) {
+      const pts = [];
+      for (let i = 0; i <= count; i++) {
+        const u = i / count, ang = startAngle + turns * Math.PI * 2 * u;
+        pts.push({ x: cx + Math.cos(ang) * (rxStart + (rxEnd - rxStart) * u), y: cy + Math.sin(ang) * (ryStart + (ryEnd - ryStart) * u) });
+      }
+      return pts;
+    }
+
+    function buildSuperellipseLabyrinth(cx, cy, rxStart, ryStart, rxEnd, ryEnd, laps) {
+      const pts = [];
+      for (let i = 0; i <= 68; i++) {
+        const u = i / 68, ang = -Math.PI * 0.85 + laps * Math.PI * 2 * u, ca = Math.cos(ang), sa = Math.sin(ang);
+        pts.push({
+          x: cx + (ca >= 0 ? 1 : -1) * Math.pow(Math.abs(ca), 0.72) * (rxStart + (rxEnd - rxStart) * u),
+          y: cy + (sa >= 0 ? 1 : -1) * Math.pow(Math.abs(sa), 0.72) * (ryStart + (ryEnd - ryStart) * u)
+        });
+      }
+      return pts;
+    }
+
+    const LEVELS = [
+      {
+        id: 1, name: '神廟螺旋', colors: 4, totalMarbles: 42, speed: 44, starScores: [4500, 7500, 11000],
+        theme: { floorA: '#3b2e22', floorB: '#211912', leafTint: '#2b7a3d' },
+        landscape: { turret: { x: 450, y: 340 }, points: buildSpiralPoints(450, 340, 380, 278, 128, 116, -Math.PI * 0.78, 2.08, 60), tunnelFractions: [] },
+        portrait:  { turret: { x: 280, y: 380 }, points: buildSpiralPoints(280, 380, 236, 326, 106, 118, -Math.PI * 0.82, 1.92, 56), tunnelFractions: [] }
+      },
+      {
+        id: 2, name: '叢林蛇行', colors: 4, totalMarbles: 54, speed: 52, starScores: [6000, 9500, 14000],
+        theme: { floorA: '#333624', floorB: '#1b1d12', leafTint: '#368f45' },
+        landscape: { turret: { x: 450, y: 350 }, points: [{ x: 52, y: 92 }, { x: 240, y: 74 }, { x: 520, y: 74 }, { x: 760, y: 95 }, { x: 830, y: 175 }, { x: 760, y: 245 }, { x: 560, y: 215 }, { x: 310, y: 200 }, { x: 145, y: 235 }, { x: 88, y: 340 }, { x: 150, y: 455 }, { x: 295, y: 505 }, { x: 460, y: 515 }, { x: 650, y: 495 }, { x: 790, y: 425 }, { x: 818, y: 535 }, { x: 730, y: 608 }, { x: 460, y: 615 }, { x: 185, y: 598 }], tunnelFractions: [] },
+        portrait:  { turret: { x: 280, y: 385 }, points: [{ x: 56, y: 66 }, { x: 280, y: 56 }, { x: 472, y: 76 }, { x: 498, y: 152 }, { x: 425, y: 212 }, { x: 230, y: 196 }, { x: 96, y: 216 }, { x: 62, y: 300 }, { x: 72, y: 425 }, { x: 132, y: 528 }, { x: 280, y: 552 }, { x: 446, y: 520 }, { x: 498, y: 595 }, { x: 432, y: 684 }, { x: 265, y: 698 }, { x: 105, y: 678 }], tunnelFractions: [] }
+      },
+      {
+        id: 3, name: '法老雙環', colors: 5, totalMarbles: 64, speed: 56, starScores: [7500, 12000, 17500],
+        theme: { floorA: '#423121', floorB: '#241910', leafTint: '#2b7044' },
+        landscape: { turret: { x: 450, y: 340 }, points: [{ x: 55, y: 130 }, { x: 185, y: 75 }, { x: 360, y: 105 }, { x: 450, y: 185 }, { x: 565, y: 110 }, { x: 730, y: 88 }, { x: 832, y: 190 }, { x: 832, y: 365 }, { x: 750, y: 515 }, { x: 605, y: 565 }, { x: 465, y: 495 }, { x: 325, y: 560 }, { x: 170, y: 545 }, { x: 85, y: 425 }, { x: 96, y: 270 }, { x: 215, y: 195 }, { x: 345, y: 205 }, { x: 450, y: 185 }, { x: 585, y: 205 }, { x: 710, y: 285 }, { x: 695, y: 410 }, { x: 580, y: 455 }], tunnelFractions: [{ start: 0.785, end: 0.875 }] },
+        portrait:  { turret: { x: 280, y: 380 }, points: [{ x: 68, y: 78 }, { x: 255, y: 56 }, { x: 452, y: 82 }, { x: 498, y: 182 }, { x: 446, y: 258 }, { x: 325, y: 248 }, { x: 215, y: 248 }, { x: 98, y: 290 }, { x: 62, y: 420 }, { x: 84, y: 578 }, { x: 185, y: 684 }, { x: 355, y: 692 }, { x: 478, y: 604 }, { x: 496, y: 452 }, { x: 425, y: 372 }, { x: 392, y: 492 }, { x: 325, y: 596 }, { x: 205, y: 584 }, { x: 148, y: 472 }, { x: 162, y: 352 }, { x: 240, y: 248 }, { x: 315, y: 162 }, { x: 405, y: 164 }], tunnelFractions: [{ start: 0.905, end: 0.96 }] }
+      },
+      {
+        id: 4, name: '聖甲蟲祭壇', colors: 5, totalMarbles: 74, speed: 60, starScores: [9000, 14500, 21000],
+        theme: { floorA: '#362a26', floorB: '#1c1513', leafTint: '#247548' },
+        landscape: { turret: { x: 450, y: 340 }, points: [{ x: 450, y: 58 }, { x: 675, y: 72 }, { x: 822, y: 170 }, { x: 826, y: 340 }, { x: 816, y: 515 }, { x: 675, y: 608 }, { x: 450, y: 618 }, { x: 220, y: 608 }, { x: 82, y: 512 }, { x: 76, y: 340 }, { x: 86, y: 168 }, { x: 225, y: 85 }, { x: 375, y: 138 }, { x: 525, y: 142 }, { x: 682, y: 198 }, { x: 718, y: 340 }, { x: 680, y: 480 }, { x: 525, y: 535 }, { x: 355, y: 535 }, { x: 210, y: 472 }, { x: 185, y: 340 }, { x: 225, y: 228 }, { x: 340, y: 215 }], tunnelFractions: [] },
+        portrait:  { turret: { x: 280, y: 380 }, points: [{ x: 280, y: 56 }, { x: 448, y: 78 }, { x: 500, y: 210 }, { x: 502, y: 380 }, { x: 496, y: 560 }, { x: 432, y: 686 }, { x: 280, y: 702 }, { x: 126, y: 686 }, { x: 62, y: 558 }, { x: 58, y: 380 }, { x: 64, y: 205 }, { x: 148, y: 108 }, { x: 280, y: 146 }, { x: 404, y: 202 }, { x: 418, y: 380 }, { x: 402, y: 552 }, { x: 280, y: 608 }, { x: 158, y: 550 }, { x: 144, y: 380 }, { x: 168, y: 245 }, { x: 265, y: 232 }], tunnelFractions: [] }
+      },
+      {
+        id: 5, name: '黃金迷宮', colors: 5, totalMarbles: 88, speed: 65, starScores: [11000, 18000, 26000],
+        theme: { floorA: '#45341c', floorB: '#22180c', leafTint: '#2d7d3f' },
+        landscape: { turret: { x: 450, y: 340 }, points: buildSuperellipseLabyrinth(450, 340, 385, 282, 130, 106, 2.25), tunnelFractions: [] },
+        portrait:  { turret: { x: 280, y: 380 }, points: buildSuperellipseLabyrinth(280, 380, 238, 328, 106, 118, 1.96), tunnelFractions: [] }
+      }
+    ];
+
+    const marbleSpriteCache = new Map();
+    function createMarbleSprite(colorIdx, r) {
+      const size = r * 2 + 6, c = document.createElement('canvas'); c.width = size; c.height = size;
+      const g = c.getContext('2d'), cx = size / 2, cy = size / 2;
+      if (colorIdx === 'rainbow') {
+        const grad = typeof g.createConicGradient === 'function' ? g.createConicGradient(0, cx, cy) : g.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#ff4b5c'); grad.addColorStop(0.2, '#ffd94a'); grad.addColorStop(0.4, '#41e06c');
+        grad.addColorStop(0.6, '#36c5ff'); grad.addColorStop(0.8, '#bd5cff'); grad.addColorStop(1, '#ff4b5c');
+        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = grad; g.fill();
+        const core = g.createRadialGradient(cx - r * 0.25, cy - r * 0.28, 2, cx, cy, r);
+        core.addColorStop(0, 'rgba(255,255,255,0.92)'); core.addColorStop(0.45, 'rgba(255,255,255,0.18)'); core.addColorStop(0.82, 'rgba(0,0,0,0.22)'); core.addColorStop(1, 'rgba(0,0,0,0.55)');
+        g.fillStyle = core; g.fill();
+        g.strokeStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = 2; g.beginPath();
+        for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, rad = i % 2 === 0 ? r * 0.52 : r * 0.22; if (i === 0) g.moveTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); else g.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); }
+        g.closePath(); g.stroke(); return c;
+      }
+      if (colorIdx === 'bomb') {
+        const grad = g.createRadialGradient(cx - 5, cy - 5, 2, cx, cy, r);
+        grad.addColorStop(0, '#6a5b53'); grad.addColorStop(0.45, '#2b2421'); grad.addColorStop(1, '#0e0b0a');
+        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = grad; g.fill();
+        g.strokeStyle = '#ff8b33'; g.lineWidth = 2.4; g.beginPath(); g.arc(cx, cy, r - 2.5, 0, Math.PI * 2); g.stroke();
+        const core = g.createRadialGradient(cx, cy, 1, cx, cy, r * 0.55);
+        core.addColorStop(0, '#fff7a8'); core.addColorStop(0.5, '#ff6a1a'); core.addColorStop(1, 'rgba(255,60,0,0)');
+        g.fillStyle = core; g.beginPath(); g.arc(cx, cy, r * 0.55, 0, Math.PI * 2); g.fill(); return c;
+      }
+      const p = MARBLE_PALETTE[colorIdx];
+      const grad = g.createRadialGradient(cx - r * 0.34, cy - r * 0.36, r * 0.08, cx, cy, r);
+      grad.addColorStop(0, p.light); grad.addColorStop(0.48, p.base); grad.addColorStop(0.88, p.dark); grad.addColorStop(1, '#0d0907');
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = grad; g.fill();
+      g.strokeStyle = 'rgba(18, 12, 8, 0.72)'; g.lineWidth = 1.5; g.stroke();
+      g.save(); g.beginPath(); g.ellipse(cx - r * 0.3, cy - r * 0.36, r * 0.34, r * 0.2, -0.65, 0, Math.PI * 2); g.fillStyle = 'rgba(255, 255, 255, 0.45)'; g.fill(); g.restore();
+      return c;
+    }
+
+    function getMarbleSprite(colorIdx, r) {
+      const key = `${colorIdx}_${r}`;
+      if (!marbleSpriteCache.has(key)) marbleSpriteCache.set(key, createMarbleSprite(colorIdx, r));
+      return marbleSpriteCache.get(key);
+    }
+
+    function drawMarbleGlyph(ctx, colorIdx, rollAngle, r) {
+      if (colorIdx === 'rainbow' || colorIdx === 'bomb') return;
+      const p = MARBLE_PALETTE[colorIdx];
+      ctx.save(); ctx.rotate(rollAngle); ctx.strokeStyle = p.glyph; ctx.fillStyle = p.glyph; ctx.globalAlpha = 0.82;
+      ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      switch (colorIdx) {
+        case 0: ctx.beginPath(); ctx.moveTo(-r * 0.45, -r * 0.25); ctx.lineTo(0, r * 0.2); ctx.lineTo(r * 0.45, -r * 0.25); ctx.moveTo(-r * 0.35, -r * 0.55); ctx.lineTo(0, -r * 0.16); ctx.lineTo(r * 0.35, -r * 0.55); ctx.stroke(); break;
+        case 1: ctx.beginPath(); ctx.arc(0, 0, r * 0.36, 0.3, Math.PI * 2 - 0.3); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 2.8, 0, Math.PI * 2); ctx.fill(); break;
+        case 2: ctx.beginPath(); ctx.moveTo(-r * 0.36, -r * 0.42); ctx.lineTo(-r * 0.36, r * 0.42); ctx.moveTo(r * 0.36, -r * 0.42); ctx.lineTo(r * 0.36, r * 0.42); ctx.moveTo(-r * 0.36, 0); ctx.lineTo(r * 0.36, 0); ctx.stroke(); break;
+        case 3: ctx.beginPath(); ctx.moveTo(0, -r * 0.52); ctx.lineTo(r * 0.44, 0); ctx.lineTo(0, r * 0.52); ctx.lineTo(-r * 0.44, 0); ctx.closePath(); ctx.stroke(); break;
+        case 4: ctx.beginPath(); ctx.moveTo(-r * 0.46, r * 0.26); ctx.lineTo(-r * 0.22, -r * 0.32); ctx.lineTo(0, r * 0.14); ctx.lineTo(r * 0.22, -r * 0.32); ctx.lineTo(r * 0.46, r * 0.26); ctx.stroke(); break;
+      }
+      ctx.restore();
+    }
+
+    function renderTempleBackground(level, turret, path, logicalW, logicalH, marbleR) {
+      const bg = document.createElement('canvas'); bg.width = logicalW; bg.height = logicalH;
+      const ctx = bg.getContext('2d'), trackScale = marbleR / 18;
+      const floorGrad = ctx.createRadialGradient(turret.x, turret.y, 40, logicalW / 2, logicalH / 2, Math.max(logicalW, logicalH) * 0.65);
+      floorGrad.addColorStop(0, level.theme.floorA); floorGrad.addColorStop(0.7, level.theme.floorB); floorGrad.addColorStop(1, '#120d09');
+      ctx.fillStyle = floorGrad; ctx.fillRect(0, 0, logicalW, logicalH);
+
+      ctx.save(); ctx.strokeStyle = 'rgba(0, 0, 0, 0.16)'; ctx.lineWidth = 1;
+      for (let x = 0; x < logicalW; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, logicalH); ctx.stroke(); }
+      for (let y = 0; y < logicalH; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(logicalW, y); ctx.stroke(); }
+      let seed = level.id * 9301 + 49297;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      for (let i = 0; i < 340; i++) {
+        ctx.fillStyle = rand() > 0.5 ? 'rgba(255, 224, 175, 0.045)' : 'rgba(0, 0, 0, 0.12)';
+        const sz = 1 + rand() * 2.4; ctx.fillRect(rand() * logicalW, rand() * logicalH, sz, sz);
+      }
+      ctx.restore();
+
+      ctx.save();
+      const daisGrad = ctx.createRadialGradient(turret.x, turret.y, 20, turret.x, turret.y, 92 * trackScale);
+      daisGrad.addColorStop(0, 'rgba(130, 102, 72, 0.45)'); daisGrad.addColorStop(0.7, 'rgba(65, 50, 36, 0.25)'); daisGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = daisGrad; ctx.beginPath(); ctx.arc(turret.x, turret.y, 92 * trackScale, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(220, 175, 92, 0.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(turret.x, turret.y, 66 * trackScale, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      const traceSpline = () => {
+        ctx.beginPath();
+        for (let s = 0; s < path.lut.length; s += 4) { const p = path.lut[s]; if (s === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); }
+        const last = path.lut[path.lut.length - 1]; ctx.lineTo(last.x, last.y);
+      };
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      traceSpline(); ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)'; ctx.lineWidth = 56 * trackScale; ctx.stroke();
+      traceSpline(); ctx.strokeStyle = '#6b5a49'; ctx.lineWidth = 50 * trackScale; ctx.stroke();
+      traceSpline(); ctx.strokeStyle = '#8d7a64'; ctx.lineWidth = 46 * trackScale; ctx.stroke();
+      traceSpline(); ctx.strokeStyle = '#2d231a'; ctx.lineWidth = 40 * trackScale; ctx.stroke();
+      traceSpline(); ctx.strokeStyle = '#1d1610'; ctx.lineWidth = 34 * trackScale; ctx.stroke();
+      traceSpline(); ctx.strokeStyle = 'rgba(180, 145, 95, 0.12)'; ctx.lineWidth = 3; ctx.stroke();
+      for (let s = 55; s < path.totalLength - 65; s += 78) {
+        const p = path.getPoint(s); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+        ctx.strokeStyle = 'rgba(218, 178, 112, 0.14)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-6, -7); ctx.lineTo(4, 0); ctx.lineTo(-6, 7); ctx.stroke(); ctx.restore();
+      }
+      ctx.restore();
+
+      const startP = path.getPoint(0);
+      ctx.save(); ctx.translate(startP.x, startP.y); ctx.rotate(startP.angle);
+      ctx.fillStyle = '#5c4b3a'; ctx.strokeStyle = '#241a11'; ctx.lineWidth = 2.5;
+      drawRoundedRectPath(ctx, -18, -28 * trackScale, 22, 56 * trackScale, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f0b08'; ctx.beginPath(); ctx.arc(-4, 0, 16 * trackScale, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+
+      const drawLeaf = (x, y, rot, len, wid, tint) => {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+        ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+        const lg = ctx.createLinearGradient(0, 0, len, 0);
+        lg.addColorStop(0, '#184220'); lg.addColorStop(0.55, tint); lg.addColorStop(1, '#58b852');
+        ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(len * 0.45, -wid, len, 0); ctx.quadraticCurveTo(len * 0.45, wid, 0, 0); ctx.fill();
+        ctx.shadowColor = 'transparent'; ctx.strokeStyle = 'rgba(180, 245, 130, 0.35)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(len * 0.88, 0); ctx.stroke(); ctx.restore();
+      };
+      const tint = level.theme.leafTint, leafScale = logicalW < 700 ? 0.78 : 1.0;
+      drawLeaf(logicalW + 6, -6, 2.35, 112 * leafScale, 32 * leafScale, tint);
+      drawLeaf(logicalW - 20, -8, 1.95, 88 * leafScale, 24 * leafScale, tint);
+      drawLeaf(-6, -4, 0.72, 92 * leafScale, 26 * leafScale, tint);
+      drawLeaf(-6, logicalH + 6, -0.78, 102 * leafScale, 28 * leafScale, tint);
+      drawLeaf(logicalW + 6, logicalH + 6, -2.38, 100 * leafScale, 28 * leafScale, tint);
+      return bg;
+    }
+
+    function renderTunnelOverlay(path, logicalW, logicalH, marbleR) {
+      if (!path.tunnels.length) return null;
+      const ov = document.createElement('canvas'); ov.width = logicalW; ov.height = logicalH;
+      const ctx = ov.getContext('2d'), trackScale = marbleR / 18;
+      for (const t of path.tunnels) {
+        ctx.save(); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+        const trace = () => {
+          ctx.beginPath();
+          for (let s = Math.floor(t.startS); s <= Math.ceil(t.endS); s += 3) { const p = path.getPoint(s); if (s === Math.floor(t.startS)) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); }
+        };
+        trace(); ctx.strokeStyle = 'rgba(0, 0, 0, 0.65)'; ctx.lineWidth = 58 * trackScale; ctx.stroke();
+        trace(); ctx.strokeStyle = '#75624f'; ctx.lineWidth = 48 * trackScale; ctx.stroke();
+        trace(); ctx.strokeStyle = '#9b866e'; ctx.lineWidth = 40 * trackScale; ctx.stroke();
+        trace(); ctx.strokeStyle = 'rgba(240, 185, 75, 0.5)'; ctx.setLineDash([8, 8]); ctx.lineWidth = 3; ctx.stroke();
+        ctx.restore();
+      }
+      return ov;
+    }
+
+    function loadProgress() {
+      const fallback = { unlockedLevel: 1, stars: {}, bestScores: {} };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return { unlockedLevel: Math.max(1, Math.min(LEVELS.length, parsed.unlockedLevel || 1)), stars: parsed.stars || {}, bestScores: parsed.bestScores || {} };
+      } catch { return fallback; }
+    }
+    function saveProgress(data) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {} }
+
+    class JungleMarbleGame {
+      constructor(canvas) {
+        this.canvas = canvas; this.ctx = canvas.getContext('2d');
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.progress = loadProgress();
+        this.selectedLevelIdx = Math.min(this.progress.unlockedLevel - 1, LEVELS.length - 1);
+        this._bindDOM();
+        this.orientation = this._detectOrientation();
+        this._applyLayoutMode(this.orientation);
+        this.turret = { x: this.logicalW / 2, y: this.logicalH / 2 };
+
+        this.state = 'menu'; this.level = LEVELS[0]; this.path = null; this.bgCanvas = null; this.tunnelCanvas = null;
+        this.marbles = []; this.projectiles = []; this.particles = []; this.floatingTexts = []; this.lightningBeams = []; this.shockwaves = [];
+        this.nextMarbleId = 1; this.spawnedCount = 0; this.clearedCount = 0; this.score = 0; this.maxCombo = 1; this.introRush = true;
+        this.aimAngle = -Math.PI / 2; this.activePointerId = null; this.isTouchAiming = false; this.touchCanceling = false;
+        this.currentOrb = 0; this.nextOrb = 1; this.recoil = 0; this.swapAnim = 0; this.fireCooldown = 0;
+        this.skills = { lightning: 1, bomb: 1, rainbow: 1, reverse: 1 }; this.armedSkill = null;
+        this.energy = 0; this.energyMax = 14; this.reverseTimer = 0; this.slowTimer = 0;
+        this.screenShake = 0; this.warningPulse = 0; this.lastWarnBeep = 0; this.elapsed = 0; this.winTrailS = 0;
+
+        this._bindInput(); this._adaptGuideText(); this._loadLevelPreview(this.selectedLevelIdx);
+        this._resize(); this._renderLevelGrid(); this._updateSwapPreview();
+
+        if (typeof ResizeObserver === 'function' && this.el.stageWrap) {
+          this.resizeObserver = new ResizeObserver(() => this._handleViewportChange());
+          this.resizeObserver.observe(this.el.stageWrap);
+        }
+        this.lastTime = performance.now();
+        requestAnimationFrame((t) => this._loop(t));
+      }
+
+      _detectOrientation() {
+        const wrap = this.el && this.el.stageWrap;
+        const w = (wrap && wrap.clientWidth > 60) ? wrap.clientWidth : (window.innerWidth || 900);
+        const h = (wrap && wrap.clientHeight > 60) ? wrap.clientHeight : (window.innerHeight || 680);
+        return h > w * 1.02 ? 'portrait' : 'landscape';
+      }
+
+      _applyLayoutMode(mode) {
+        this.orientation = mode; const cfg = LAYOUTS[mode];
+        this.logicalW = cfg.w; this.logicalH = cfg.h; this.marbleR = cfg.marbleR; this.marbleD = cfg.marbleR * 2;
+        this.shootSpeed = cfg.shootSpeed; this.speedScale = cfg.speedScale;
+      }
+
+      _handleViewportChange() {
+        const detected = this._detectOrientation();
+        if ((this.state === 'menu' || this.state === 'result') && detected !== this.orientation) {
+          this._applyLayoutMode(detected); this._loadLevelPreview(this.selectedLevelIdx);
+        }
+        this._resize();
+      }
+
+      _adaptGuideText() {
+        const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        const list = document.getElementById('guideList'); if (!list) return;
+        list.innerHTML = isCoarse ? `
+          <div class="guide-item"><strong>按住拖曳瞄準：</strong>滑動對準白色準星，放開即可精準發射</div>
+          <div class="guide-item"><strong>防誤觸取消：</strong>手指滑回中央聖甲蟲放開，可安全取消</div>
+          <div class="guide-item"><strong>一鍵換珠與技能：</strong>點左下「換珠」或右側閃電／炸彈／彩虹／倒流</div>
+        ` : `
+          <div class="guide-item"><strong>滑鼠 / 觸控瞄準：</strong>移動或拖曳對準目標，點擊或放開即發射</div>
+          <div class="guide-item"><strong>快速換珠：</strong>按右鍵、空白鍵，或點擊左下「換珠」鈕</div>
+          <div class="guide-item"><strong>神廟技能：</strong>按 1~4 鍵或點擊下方技能列施放閃電、炸彈、彩虹與倒流</div>
+        `;
+      }
+
+      _bindDOM() {
+        this.el = {
+          stageWrap: document.getElementById('stageWrap'), hudLevelTag: document.getElementById('hudLevelTag'),
+          hudLevelName: document.getElementById('hudLevelName'), hudProgressPct: document.getElementById('hudProgressPct'),
+          hudProgressFill: document.getElementById('hudProgressFill'), hudScore: document.getElementById('hudScore'),
+          hudEnergyPct: document.getElementById('hudEnergyPct'), hudEnergyFill: document.getElementById('hudEnergyFill'),
+          armedBanner: document.getElementById('armedBanner'), armedBannerText: document.getElementById('armedBannerText'),
+          btnCancelArmed: document.getElementById('btnCancelArmed'), btnMute: document.getElementById('btnMute'),
+          btnPause: document.getElementById('btnPause'), btnMenu: document.getElementById('btnMenu'),
+          btnSwapOrb: document.getElementById('btnSwapOrb'), swapOrbPreview: document.getElementById('swapOrbPreview'),
+          skillLightning: document.getElementById('skillLightning'), skillBomb: document.getElementById('skillBomb'),
+          skillRainbow: document.getElementById('skillRainbow'), skillReverse: document.getElementById('skillReverse'),
+          cntLightning: document.getElementById('cntLightning'), cntBomb: document.getElementById('cntBomb'),
+          cntRainbow: document.getElementById('cntRainbow'), cntReverse: document.getElementById('cntReverse'),
+          menuOverlay: document.getElementById('menuOverlay'), pauseOverlay: document.getElementById('pauseOverlay'),
+          resultOverlay: document.getElementById('resultOverlay'), levelGrid: document.getElementById('levelGrid'),
+          btnStartGame: document.getElementById('btnStartGame'), btnResume: document.getElementById('btnResume'),
+          btnRestartPause: document.getElementById('btnRestartPause'), btnBackMenuPause: document.getElementById('btnBackMenuPause'),
+          resultKicker: document.getElementById('resultKicker'), resultTitle: document.getElementById('resultTitle'),
+          resultStars: document.getElementById('resultStars'), resultDesc: document.getElementById('resultDesc'),
+          resScore: document.getElementById('resScore'), resCombo: document.getElementById('resCombo'),
+          resCleared: document.getElementById('resCleared'), btnNextLevel: document.getElementById('btnNextLevel'),
+          btnRetryResult: document.getElementById('btnRetryResult'), btnMenuResult: document.getElementById('btnMenuResult')
+        };
+        this.el.btnStartGame.addEventListener('click', () => { sfx.ensure(); this.startLevel(this.selectedLevelIdx); });
+        this.el.btnMute.addEventListener('click', () => { sfx.muted = !sfx.muted; this.el.btnMute.textContent = sfx.muted ? '🔇' : '🔊'; });
+        this.el.btnPause.addEventListener('click', () => this.togglePause());
+        this.el.btnMenu.addEventListener('click', () => this.openMenu());
+        this.el.btnResume.addEventListener('click', () => this.togglePause());
+        this.el.btnRestartPause.addEventListener('click', () => this.startLevel(this.selectedLevelIdx));
+        this.el.btnBackMenuPause.addEventListener('click', () => this.openMenu());
+        this.el.btnNextLevel.addEventListener('click', () => { const next = Math.min(LEVELS.length - 1, this.selectedLevelIdx + 1); this.selectedLevelIdx = next; this.startLevel(next); });
+        this.el.btnRetryResult.addEventListener('click', () => this.startLevel(this.selectedLevelIdx));
+        this.el.btnMenuResult.addEventListener('click', () => this.openMenu());
+        this.el.btnSwapOrb.addEventListener('click', () => { if (this.state !== 'playing') return; sfx.ensure(); this.swapOrbs(); });
+        this.el.btnCancelArmed.addEventListener('click', () => { this.armedSkill = null; this._updateHUD(); });
+        this.el.skillLightning.addEventListener('click', () => this.activateSkill('lightning'));
+        this.el.skillBomb.addEventListener('click', () => this.activateSkill('bomb'));
+        this.el.skillRainbow.addEventListener('click', () => this.activateSkill('rainbow'));
+        this.el.skillReverse.addEventListener('click', () => this.activateSkill('reverse'));
+      }
+
+      _bindInput() {
+        const toLogical = (clientX, clientY) => {
+          const rect = this.canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return { x: this.turret.x, y: this.turret.y - 100 };
+          return { x: ((clientX - rect.left) / rect.width) * this.logicalW, y: ((clientY - rect.top) / rect.height) * this.logicalH };
+        };
+        const updateAim = (clientX, clientY) => {
+          const pt = toLogical(clientX, clientY), dx = pt.x - this.turret.x, dy = pt.y - this.turret.y, dist = Math.hypot(dx, dy);
+          if (dist > 6) this.aimAngle = Math.atan2(dy, dx);
+          return { pt, dist };
+        };
+
+        let startedOnTurret = false, draggedOut = false;
+        this.canvas.addEventListener('pointerdown', (e) => {
+          if (this.state !== 'playing') return;
+          sfx.ensure();
+          if (e.pointerType === 'mouse' && e.button === 2) { this.swapOrbs(); return; }
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (this.activePointerId !== null) return;
+          const { dist } = updateAim(e.clientX, e.clientY);
+          if (e.pointerType === 'mouse') { if (dist <= 46 && !this.armedSkill) { this.swapOrbs(); return; } this.fire(); return; }
+          e.preventDefault();
+          this.activePointerId = e.pointerId;
+          try { this.canvas.setPointerCapture(e.pointerId); } catch {}
+          draggedOut = false;
+          if (dist <= 50 && !this.armedSkill) { startedOnTurret = true; this.isTouchAiming = false; this.touchCanceling = false; }
+          else { startedOnTurret = false; this.isTouchAiming = true; this.touchCanceling = dist <= 50; }
+        });
+
+        this.canvas.addEventListener('pointermove', (e) => {
+          if (this.state !== 'playing') return;
+          if (e.pointerType === 'mouse') { if (this.activePointerId === null) updateAim(e.clientX, e.clientY); return; }
+          if (e.pointerId !== this.activePointerId) return;
+          e.preventDefault();
+          const { dist } = updateAim(e.clientX, e.clientY);
+          if (startedOnTurret && dist > 58) { startedOnTurret = false; draggedOut = true; this.isTouchAiming = true; }
+          if (this.isTouchAiming) this.touchCanceling = dist <= 50;
+        });
+
+        const endPointer = (e, canceled = false) => {
+          if (e.pointerId !== this.activePointerId) return;
+          try { this.canvas.releasePointerCapture(e.pointerId); } catch {}
+          if (!canceled && this.state === 'playing') {
+            if (startedOnTurret && !draggedOut) this.swapOrbs();
+            else if (this.isTouchAiming && !this.touchCanceling) this.fire();
+          }
+          this.activePointerId = null; this.isTouchAiming = false; this.touchCanceling = false; startedOnTurret = false; draggedOut = false;
+        };
+        this.canvas.addEventListener('pointerup', (e) => endPointer(e, false));
+        this.canvas.addEventListener('pointercancel', (e) => endPointer(e, true));
+        this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        window.addEventListener('keydown', (e) => {
+          if (e.code === 'Escape') { if (this.state === 'playing' || this.state === 'paused') this.togglePause(); }
+          else if (e.code === 'KeyM') { sfx.muted = !sfx.muted; this.el.btnMute.textContent = sfx.muted ? '🔇' : '🔊'; }
+          else if (this.state === 'playing') {
+            if (e.code === 'Space') { e.preventDefault(); this.swapOrbs(); }
+            else if (e.key === '1') this.activateSkill('lightning');
+            else if (e.key === '2') this.activateSkill('bomb');
+            else if (e.key === '3') this.activateSkill('rainbow');
+            else if (e.key === '4') this.activateSkill('reverse');
+          }
+        });
+        window.addEventListener('resize', () => this._handleViewportChange());
+      }
+
+      _resetPointerState() { this.activePointerId = null; this.isTouchAiming = false; this.touchCanceling = false; }
+
+      _resize() {
+        const wrap = this.el.stageWrap, availW = Math.max(240, wrap.clientWidth), availH = Math.max(200, wrap.clientHeight);
+        const aspect = this.logicalW / this.logicalH;
+        let dispW = availW, dispH = dispW / aspect;
+        if (dispH > availH) { dispH = availH; dispW = dispH * aspect; }
+        this.canvas.style.width = `${Math.floor(dispW)}px`; this.canvas.style.height = `${Math.floor(dispH)}px`;
+        this.canvas.width = Math.round(this.logicalW * this.dpr); this.canvas.height = Math.round(this.logicalH * this.dpr);
+      }
+
+      _loadLevelPreview(levelIdx) {
+        const lvl = LEVELS[levelIdx], cfg = lvl[this.orientation];
+        this.level = lvl; this.turret = { ...cfg.turret };
+        const rawPath = new PathEngine(cfg.points, []);
+        const tunnels = (cfg.tunnelFractions || []).map((tf) => ({ startS: tf.start * rawPath.totalLength, endS: tf.end * rawPath.totalLength }));
+        this.path = new PathEngine(cfg.points, tunnels);
+        this.bgCanvas = renderTempleBackground(lvl, this.turret, this.path, this.logicalW, this.logicalH, this.marbleR);
+        this.tunnelCanvas = renderTunnelOverlay(this.path, this.logicalW, this.logicalH, this.marbleR);
+        this.el.hudLevelTag.textContent = `Lv.${lvl.id}`; this.el.hudLevelName.textContent = lvl.name;
+      }
+
+      _renderLevelGrid() {
+        this.el.levelGrid.innerHTML = '';
+        LEVELS.forEach((lvl, idx) => {
+          const unlocked = lvl.id <= this.progress.unlockedLevel, stars = this.progress.stars[lvl.id] || 0;
+          const btn = document.createElement('button');
+          btn.className = 'level-card' + (idx === this.selectedLevelIdx ? ' selected' : '');
+          btn.disabled = !unlocked;
+          btn.innerHTML = `
+            <span class="level-card-left">
+              <span class="level-card-num">${unlocked ? `第 ${lvl.id} 關` : '🔒 未解鎖'}</span>
+              <span class="level-card-name">${lvl.name}</span>
+            </span>
+            <span class="level-stars">${unlocked ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '—'}</span>
+          `;
+          btn.addEventListener('click', () => { this.selectedLevelIdx = idx; this._loadLevelPreview(idx); this._renderLevelGrid(); });
+          this.el.levelGrid.appendChild(btn);
+        });
+      }
+
+      openMenu() {
+        this.state = 'menu'; this.armedSkill = null; this._resetPointerState();
+        const detected = this._detectOrientation();
+        if (detected !== this.orientation) { this._applyLayoutMode(detected); this._loadLevelPreview(this.selectedLevelIdx); this._resize(); }
+        this._renderLevelGrid();
+        this.el.menuOverlay.classList.remove('hidden'); this.el.pauseOverlay.classList.add('hidden'); this.el.resultOverlay.classList.add('hidden');
+        this._updateHUD();
+      }
+
+      togglePause() {
+        if (this.state === 'playing') { this.state = 'paused'; this._resetPointerState(); this.el.pauseOverlay.classList.remove('hidden'); }
+        else if (this.state === 'paused') { this.state = 'playing'; this.el.pauseOverlay.classList.add('hidden'); this.lastTime = performance.now(); }
+      }
+
+      startLevel(levelIdx) {
+        const detected = this._detectOrientation();
+        if (detected !== this.orientation) this._applyLayoutMode(detected);
+        this.selectedLevelIdx = levelIdx; this._loadLevelPreview(levelIdx); this._resize();
+        this.state = 'playing';
+        this.marbles = []; this.projectiles = []; this.particles = []; this.floatingTexts = []; this.lightningBeams = []; this.shockwaves = [];
+        this.spawnedCount = 0; this.clearedCount = 0; this.score = 0; this.maxCombo = 1; this.introRush = true;
+        this.skills = { lightning: 1, bomb: 1, rainbow: 1, reverse: 1 }; this.armedSkill = null;
+        this.energy = 0; this.reverseTimer = 0; this.slowTimer = 0; this.screenShake = 0; this.fireCooldown = 0.18; this._resetPointerState();
+        this.currentOrb = Math.floor(Math.random() * this.level.colors); this.nextOrb = Math.floor(Math.random() * this.level.colors);
+        this.el.menuOverlay.classList.add('hidden'); this.el.pauseOverlay.classList.add('hidden'); this.el.resultOverlay.classList.add('hidden');
+        this._updateHUD();
+      }
+
+      _getActiveColors() {
+        const set = new Set();
+        for (const m of this.marbles) if (typeof m.color === 'number') set.add(m.color);
+        if (set.size === 0) for (let i = 0; i < this.level.colors; i++) set.add(i);
+        return Array.from(set);
+      }
+      _pickShooterColor() { const active = this._getActiveColors(); return active[Math.floor(Math.random() * active.length)]; }
+      _sanitizeShooterOrbs() {
+        if (this.spawnedCount < this.level.totalMarbles) return;
+        const active = this._getActiveColors();
+        if (typeof this.currentOrb === 'number' && !active.includes(this.currentOrb)) this.currentOrb = active[Math.floor(Math.random() * active.length)];
+        if (typeof this.nextOrb === 'number' && !active.includes(this.nextOrb)) this.nextOrb = active[Math.floor(Math.random() * active.length)];
+      }
+      _updateSwapPreview() {
+        const dot = this.el.swapOrbPreview; if (!dot) return;
+        if (this.nextOrb === 'rainbow') dot.style.background = 'conic-gradient(#ff4b5c, #ffd94a, #41e06c, #36c5ff, #bd5cff, #ff4b5c)';
+        else if (typeof this.nextOrb === 'number') { const p = MARBLE_PALETTE[this.nextOrb]; dot.style.background = `radial-gradient(circle at 32% 30%, ${p.light}, ${p.base} 55%, ${p.dark} 100%)`; }
+      }
+      swapOrbs() {
+        if (this.armedSkill === 'lightning' || this.armedSkill === 'bomb') this.armedSkill = null;
+        const tmp = this.currentOrb; this.currentOrb = this.nextOrb; this.nextOrb = tmp;
+        this.swapAnim = 1; sfx.swap(); this._updateHUD();
+      }
+      activateSkill(name) {
+        if (this.state !== 'playing') return; sfx.ensure();
+        if (name === 'lightning' || name === 'bomb') {
+          if (this.armedSkill === name) { this.armedSkill = null; this._updateHUD(); return; }
+          if (this.skills[name] <= 0) return;
+          this.armedSkill = name; sfx.vibrate(10); this._updateHUD(); return;
+        }
+        if (name === 'rainbow') {
+          if (this.skills.rainbow <= 0 || this.currentOrb === 'rainbow') return;
+          this.skills.rainbow--; this.armedSkill = null; this.currentOrb = 'rainbow'; this.swapAnim = 1;
+          sfx.chargeReady(); this._spawnFloatingText(this.turret.x, this.turret.y - 58, '🌈 彩虹萬用珠！', '#ffe678', 24); this._updateHUD(); return;
+        }
+        if (name === 'reverse') {
+          if (this.skills.reverse <= 0) return;
+          this.skills.reverse--; this.armedSkill = null; this.reverseTimer = 2.5; this.slowTimer = 5.5;
+          sfx.reverse(); this._addShockwave(this.turret.x, this.turret.y, '#4ff2eb', 240);
+          this._spawnFloatingText(this.turret.x, this.turret.y - 60, '⏪ 時光倒流！', '#6ef7ff', 26); this._updateHUD();
+        }
+      }
+      _gainEnergy(amount) {
+        this.energy += amount;
+        while (this.energy >= this.energyMax) {
+          this.energy -= this.energyMax;
+          const pool = ['lightning', 'bomb', 'rainbow', 'reverse'].sort((a, b) => this.skills[a] - this.skills[b]);
+          const pick = Math.random() < 0.65 ? pool[0] : pool[Math.floor(Math.random() * pool.length)];
+          this.skills[pick]++;
+          const labels = { lightning: '⚡ +1 閃電充能', bomb: '💣 +1 炸彈充能', rainbow: '🌈 +1 彩虹充能', reverse: '⏪ +1 倒流充能' };
+          sfx.chargeReady(); this._spawnFloatingText(this.turret.x, this.turret.y - 68, labels[pick], '#73f7ff', 23);
+        }
+      }
+      fire() {
+        if (this.state !== 'playing' || this.fireCooldown > 0) return;
+        const tx = this.turret.x, ty = this.turret.y, angle = this.aimAngle;
+        if (this.armedSkill === 'lightning' && this.skills.lightning > 0) {
+          this.skills.lightning--; this.armedSkill = null; this.recoil = 1.3; this.fireCooldown = 0.28;
+          this._fireLightningBeam(tx, ty, angle); this._updateHUD(); return;
+        }
+        if (this.armedSkill === 'bomb' && this.skills.bomb > 0) {
+          this.skills.bomb--; this.armedSkill = null; this.recoil = 1.1; this.fireCooldown = 0.22;
+          this.projectiles.push({ x: tx + Math.cos(angle) * 38, y: ty + Math.sin(angle) * 38, vx: Math.cos(angle) * (this.shootSpeed * 0.92), vy: Math.sin(angle) * (this.shootSpeed * 0.92), color: 'bomb', isBomb: true });
+          sfx.shoot(); this._updateHUD(); return;
+        }
+        this.projectiles.push({ x: tx + Math.cos(angle) * 36, y: ty + Math.sin(angle) * 36, vx: Math.cos(angle) * this.shootSpeed, vy: Math.sin(angle) * this.shootSpeed, color: this.currentOrb, isBomb: false });
+        this.currentOrb = this.nextOrb; this.nextOrb = this._pickShooterColor();
+        this.recoil = 1; this.fireCooldown = 0.14; sfx.shoot(); this._updateHUD();
+      }
+      _fireLightningBeam(ox, oy, angle) {
+        const dx = Math.cos(angle), dy = Math.sin(angle), maxLen = Math.hypot(this.logicalW, this.logicalH);
+        this.lightningBeams.push({ x1: ox + dx * 32, y1: oy + dy * 32, x2: ox + dx * maxLen, y2: oy + dy * maxLen, life: 0.42, maxLife: 0.42 });
+        sfx.lightning(); this.screenShake = 11;
+        const hitIndices = [];
+        for (let i = 0; i < this.marbles.length; i++) {
+          const m = this.marbles[i]; if (this.path.isInTunnel(m.s)) continue;
+          const p = this.path.getPoint(m.s), vx = p.x - ox, vy = p.y - oy;
+          if (vx * dx + vy * dy < 20) continue;
+          if (Math.abs(vx * -dy + vy * dx) <= this.marbleR + 16) hitIndices.push(i);
+        }
+        if (hitIndices.length > 0) {
+          for (let k = hitIndices.length - 1; k >= 0; k--) {
+            const idx = hitIndices[k], m = this.marbles[idx], p = this.path.getPoint(m.s);
+            this._burstMarble(p.x, p.y, m.color, '#7cf7ff'); this._triggerOnTrackPowerup(m, p); this.marbles.splice(idx, 1);
+          }
+          const pts = hitIndices.length * 160; this.score += pts; this.clearedCount += hitIndices.length;
+          this._spawnFloatingText(ox + dx * 140, oy + dy * 140, `⚡ 閃電 x${hitIndices.length} +${pts}`, '#80f7ff', 26);
+          this._markAllMagneticGaps(1); this._sanitizeShooterOrbs();
+        } else this._spawnFloatingText(ox + dx * 120, oy + dy * 120, '⚡ 閃電釋放！', '#80f7ff', 24);
+      }
+      _detonateBomb(bx, by) {
+        const radius = this.marbleR * 6.4; sfx.bomb(); this.screenShake = 13;
+        this._addShockwave(bx, by, '#ff8e3c', radius); this._addShockwave(bx, by, '#ffe885', radius * 0.65);
+        for (let i = 0; i < 36; i++) {
+          const a = Math.random() * Math.PI * 2, sp = 80 + Math.random() * 250;
+          this.particles.push({ x: bx, y: by, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 3 + Math.random() * 6, color: Math.random() < 0.5 ? '#ff7b29' : '#ffe478', life: 0.45 + Math.random() * 0.3, maxLife: 0.75 });
+        }
+        const hitIndices = [];
+        for (let i = 0; i < this.marbles.length; i++) {
+          const m = this.marbles[i]; if (this.path.isInTunnel(m.s)) continue;
+          const p = this.path.getPoint(m.s);
+          if (Math.hypot(p.x - bx, p.y - by) <= radius + this.marbleR * 0.6) hitIndices.push(i);
+        }
+        if (hitIndices.length > 0) {
+          for (let k = hitIndices.length - 1; k >= 0; k--) {
+            const idx = hitIndices[k], m = this.marbles[idx], p = this.path.getPoint(m.s);
+            this._burstMarble(p.x, p.y, m.color, '#ff9d42'); this._triggerOnTrackPowerup(m, p); this.marbles.splice(idx, 1);
+          }
+          const pts = hitIndices.length * 140; this.score += pts; this.clearedCount += hitIndices.length;
+          this._spawnFloatingText(bx, by - 16, `💣 爆破 x${hitIndices.length} +${pts}`, '#ffb15c', 26);
+          this._markAllMagneticGaps(1); this._sanitizeShooterOrbs();
+        }
+      }
+      _colorsMatch(m1, m2) { if (!m1 || !m2) return false; return m1.color === 'rainbow' || m2.color === 'rainbow' || m1.color === m2.color; }
+      _markAllMagneticGaps(combo) {
+        for (let i = 1; i < this.marbles.length; i++) {
+          if (this.marbles[i].s - this.marbles[i - 1].s > this.marbleD + 1.5 && this._colorsMatch(this.marbles[i - 1], this.marbles[i])) {
+            this.marbles[i].pendingCombo = Math.max(this.marbles[i].pendingCombo || 0, combo);
+          }
+        }
+      }
+      _spawnTrackMarble() {
+        const c0 = this.marbles.length > 0 ? this.marbles[0].color : null, c1 = this.marbles.length > 1 ? this.marbles[1].color : null;
+        let color;
+        if (typeof c0 === 'number' && c0 >= 0 && c0 !== c1 && Math.random() < 0.38) color = c0;
+        else { const forbidden = (typeof c0 === 'number' && c0 >= 0 && c0 === c1) ? c0 : -1; do { color = Math.floor(Math.random() * this.level.colors); } while (color === forbidden); }
+        let rune = null;
+        if (this.spawnedCount > 6 && this.spawnedCount % 17 === 0) { const runes = ['bomb', 'slow', 'reverse', 'lightning']; rune = runes[Math.floor(Math.random() * runes.length)]; }
+        const startS = this.marbles.length > 0 ? (this.marbles[0].s - this.marbleD) : 0;
+        this.marbles.unshift({ id: this.nextMarbleId++, color, s: startS, vxOff: 0, vyOff: 0, pullSpeed: 0, pendingCombo: 0, rune });
+        this.spawnedCount++;
+      }
+      _insertProjectile(proj, hitIdx) {
+        const hitM = this.marbles[hitIdx], hitP = this.path.getPoint(hitM.s);
+        const dot = (proj.x - hitP.x) * Math.cos(hitP.angle) + (proj.y - hitP.y) * Math.sin(hitP.angle);
+        const insertIdx = dot >= 0 ? hitIdx + 1 : hitIdx;
+        let slotS = dot >= 0 ? hitM.s + this.marbleD : Math.max(0, hitM.s - this.marbleD);
+        if (dot < 0 && hitIdx > 0 && slotS < this.marbles[hitIdx - 1].s + this.marbleD) slotS = this.marbles[hitIdx - 1].s + this.marbleD;
+        const slotPos = this.path.getPoint(slotS);
+        this.marbles.splice(insertIdx, 0, { id: this.nextMarbleId++, color: proj.color, s: slotS, vxOff: proj.x - slotPos.x, vyOff: proj.y - slotPos.y, pullSpeed: 0, pendingCombo: 0, rune: null });
+        for (let i = Math.max(1, insertIdx); i < this.marbles.length; i++) {
+          const minS = this.marbles[i - 1].s + this.marbleD;
+          if (this.marbles[i].s < minS) {
+            const oldP = this.path.getPoint(this.marbles[i].s); this.marbles[i].s = minS; const newP = this.path.getPoint(minS);
+            this.marbles[i].vxOff += (oldP.x - newP.x) * 0.45; this.marbles[i].vyOff += (oldP.y - newP.y) * 0.45;
+          }
+        }
+        sfx.insert(); this._checkMatchAt(insertIdx, 1);
+      }
+      _findMatchRange(idx, targetColor) {
+        let L = idx, R = idx;
+        while (L > 0 && this.marbles[L].s - this.marbles[L - 1].s <= this.marbleD + 2 && (this.marbles[L - 1].color === targetColor || this.marbles[L - 1].color === 'rainbow')) L--;
+        while (R < this.marbles.length - 1 && this.marbles[R + 1].s - this.marbles[R].s <= this.marbleD + 2 && (this.marbles[R + 1].color === targetColor || this.marbles[R + 1].color === 'rainbow')) R++;
+        return { L, R, count: R - L + 1 };
+      }
+      _checkMatchAt(idx, combo) {
+        if (idx < 0 || idx >= this.marbles.length) return false;
+        const center = this.marbles[idx]; let popL = -1, popR = -1;
+        if (center.color === 'rainbow') {
+          const lc = idx > 0 ? this.marbles[idx - 1].color : null, rc = idx < this.marbles.length - 1 ? this.marbles[idx + 1].color : null;
+          const lr = typeof lc === 'number' ? this._findMatchRange(idx, lc) : { L: idx, R: idx, count: 1 };
+          const rr = typeof rc === 'number' ? this._findMatchRange(idx, rc) : { L: idx, R: idx, count: 1 };
+          if (lr.count >= 3 && rr.count >= 3) { popL = lr.L; popR = rr.R; }
+          else if (lr.count >= 3) { popL = lr.L; popR = lr.R; }
+          else if (rr.count >= 3) { popL = rr.L; popR = rr.R; }
+        } else { const range = this._findMatchRange(idx, center.color); if (range.count >= 3) { popL = range.L; popR = range.R; } }
+        if (popL === -1) return false;
+        const count = popR - popL + 1, midPos = this.path.getPoint(this.marbles[Math.floor((popL + popR) / 2)].s);
+        const popped = this.marbles.splice(popL, count);
+        for (const m of popped) { const p = this.path.getPoint(m.s); this._burstMarble(p.x, p.y, m.color); this._triggerOnTrackPowerup(m, p); }
+        const pts = Math.round(count * 100 * (combo === 1 ? 1 : 1 + (combo - 1) * 0.75));
+        this.score += pts; this.clearedCount += count; if (combo > this.maxCombo) this.maxCombo = combo;
+        this._gainEnergy(count + (combo > 1 ? combo * 1.5 : 0)); sfx.pop(combo);
+        if (combo >= 2) { this.screenShake = Math.min(10, 3 + combo * 2); this._addShockwave(midPos.x, midPos.y, '#ffe478', 75 + combo * 16); this._spawnFloatingText(midPos.x, midPos.y - 20, `CHAIN x${combo}! +${pts}`, '#ffe478', 30); }
+        else if (count >= 4) this._spawnFloatingText(midPos.x, midPos.y - 16, `GREAT x${count}! +${pts}`, '#7af7a8', 26);
+        else this._spawnFloatingText(midPos.x, midPos.y - 12, `+${pts}`, '#fff3c4', 24);
+        if (popL > 0 && popL < this.marbles.length && this._colorsMatch(this.marbles[popL - 1], this.marbles[popL])) {
+          this.marbles[popL].pendingCombo = combo; this.marbles[popL].pullSpeed = 90;
+        }
+        this._sanitizeShooterOrbs(); this._updateHUD(); return true;
+      }
+      _triggerOnTrackPowerup(m, pos) {
+        if (!m.rune) return;
+        if (m.rune === 'slow') { this.slowTimer = Math.max(this.slowTimer, 5.0); sfx.reverse(); this._spawnFloatingText(pos.x, pos.y - 26, '❄ 緩速神力！', '#8be8ff', 24); }
+        else if (m.rune === 'reverse') { this.reverseTimer = Math.max(this.reverseTimer, 2.2); sfx.reverse(); this._spawnFloatingText(pos.x, pos.y - 26, '⏪ 軌道倒退！', '#7affea', 24); }
+        else if (m.rune === 'bomb') { this.skills.bomb++; sfx.chargeReady(); this._spawnFloatingText(pos.x, pos.y - 26, '💣 +1 炸彈！', '#ffae5c', 24); }
+        else if (m.rune === 'lightning') { this.skills.lightning++; sfx.chargeReady(); this._spawnFloatingText(pos.x, pos.y - 26, '⚡ +1 閃電！', '#78f5ff', 24); }
+      }
+      _update(dt) {
+        this.elapsed += dt;
+        if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - dt * 6.5);
+        if (this.swapAnim > 0) this.swapAnim = Math.max(0, this.swapAnim - dt * 5.5);
+        if (this.fireCooldown > 0) this.fireCooldown = Math.max(0, this.fireCooldown - dt);
+        if (this.screenShake > 0) this.screenShake = Math.max(0, this.screenShake - dt * 28);
+        this._updateEffects(dt);
+        if (this.state === 'dying') { this._updateDying(dt); return; }
+        if (this.state === 'winning') { this._updateWinning(dt); return; }
+        if (this.state !== 'playing') return;
+
+        for (const m of this.marbles) {
+          if (Math.abs(m.vxOff) > 0.1 || Math.abs(m.vyOff) > 0.1) { const decay = Math.exp(-dt * 24); m.vxOff *= decay; m.vyOff *= decay; }
+          else { m.vxOff = 0; m.vyOff = 0; }
+        }
+        if (this.reverseTimer > 0) this.reverseTimer = Math.max(0, this.reverseTimer - dt);
+        if (this.slowTimer > 0) this.slowTimer = Math.max(0, this.slowTimer - dt);
+        if (this.marbles.length === 0 && this.spawnedCount < this.level.totalMarbles) this.introRush = true;
+        if (this.introRush) {
+          const headS = this.marbles.length ? this.marbles[this.marbles.length - 1].s : 0;
+          if (headS >= this.path.totalLength * 0.2 || this.spawnedCount >= this.level.totalMarbles) this.introRush = false;
+        }
+        if (this.spawnedCount < this.level.totalMarbles) {
+          while (this.spawnedCount < this.level.totalMarbles && (this.marbles.length === 0 || this.marbles[0].s >= this.marbleD)) this._spawnTrackMarble();
+        }
+        if (this.marbles.length > 0) {
+          const segments = []; let segStart = 0;
+          for (let i = 1; i < this.marbles.length; i++) {
+            if (this.marbles[i].s - this.marbles[i - 1].s > this.marbleD + 1.0) { segments.push({ start: segStart, end: i - 1 }); segStart = i; }
+          }
+          segments.push({ start: segStart, end: this.marbles.length - 1 });
+          const baseSpeed = this.level.speed * this.speedScale;
+          if (this.reverseTimer > 0) {
+            const revSpeed = baseSpeed * 2.15;
+            for (const m of this.marbles) { m.s = Math.max(0, m.s - revSpeed * dt); m.pullSpeed = 0; }
+          } else {
+            let fwdSpeed = baseSpeed;
+            if (this.introRush) fwdSpeed *= 4.4;
+            else if (this.slowTimer > 0) fwdSpeed *= 0.38;
+            for (let i = segments[0].start; i <= segments[0].end; i++) this.marbles[i].s += fwdSpeed * dt;
+            const closedSlams = [];
+            for (let sIdx = 1; sIdx < segments.length; sIdx++) {
+              const seg = segments[sIdx], leader = this.marbles[seg.start], prev = this.marbles[seg.start - 1];
+              if (this._colorsMatch(prev, leader)) {
+                leader.pullSpeed = Math.min(540, (leader.pullSpeed || 60) + 920 * dt);
+                const moveBack = leader.pullSpeed * dt, gap = leader.s - prev.s - this.marbleD;
+                if (moveBack >= gap) {
+                  for (let i = seg.start; i <= seg.end; i++) this.marbles[i].s -= gap;
+                  const comboToTrigger = leader.pendingCombo > 0 ? (leader.pendingCombo + 1) : 1;
+                  leader.pullSpeed = 0; leader.pendingCombo = 0;
+                  closedSlams.push({ marbleId: leader.id, combo: comboToTrigger });
+                } else for (let i = seg.start; i <= seg.end; i++) this.marbles[i].s -= moveBack;
+              } else { leader.pullSpeed = 0; leader.pendingCombo = 0; }
+            }
+            for (let i = 1; i < this.marbles.length; i++) { const minS = this.marbles[i - 1].s + this.marbleD; if (this.marbles[i].s < minS) this.marbles[i].s = minS; }
+            for (const slam of closedSlams) { const idx = this.marbles.findIndex((m) => m.id === slam.marbleId); if (idx !== -1) { sfx.clack(); this._checkMatchAt(idx, slam.combo); } }
+          }
+          if (this.marbles.length > 0) {
+            this.marbles[0].s = Math.max(0, this.marbles[0].s);
+            for (let i = 1; i < this.marbles.length; i++) { const minS = this.marbles[i - 1].s + this.marbleD; if (this.marbles[i].s < minS) this.marbles[i].s = minS; }
+          }
+        }
+        for (let pi = this.projectiles.length - 1; pi >= 0; pi--) {
+          const p = this.projectiles[pi], steps = Math.max(1, Math.ceil(Math.hypot(p.vx * dt, p.vy * dt) / 7)), subDt = dt / steps;
+          let hit = false;
+          for (let st = 0; st < steps; st++) {
+            p.x += p.vx * subDt; p.y += p.vy * subDt;
+            if (p.x < -40 || p.x > this.logicalW + 40 || p.y < -40 || p.y > this.logicalH + 40) { this.projectiles.splice(pi, 1); hit = true; break; }
+            let bestIdx = -1, bestDist = this.marbleD * 0.92;
+            for (let mi = 0; mi < this.marbles.length; mi++) {
+              const m = this.marbles[mi]; if (this.path.isInTunnel(m.s)) continue;
+              const mp = this.path.getPoint(m.s), d = Math.hypot(p.x - mp.x, p.y - mp.y);
+              if (d < bestDist) { bestDist = d; bestIdx = mi; }
+            }
+            if (bestIdx !== -1) {
+              this.projectiles.splice(pi, 1);
+              if (p.isBomb) this._detonateBomb(p.x, p.y); else this._insertProjectile(p, bestIdx);
+              hit = true; break;
+            }
+          }
+          if (hit) continue;
+        }
+        if (this.marbles.length > 0) {
+          const headRatio = this.marbles[this.marbles.length - 1].s / this.path.totalLength;
+          if (headRatio >= 0.78) {
+            this.warningPulse = (headRatio - 0.78) / 0.22;
+            if (this.elapsed - this.lastWarnBeep > Math.max(0.28, 0.75 - this.warningPulse * 0.45)) { sfx.warning(); this.lastWarnBeep = this.elapsed; }
+          } else this.warningPulse = 0;
+          if (this.marbles[this.marbles.length - 1].s >= this.path.totalLength) {
+            this.state = 'dying'; this.armedSkill = null; this._resetPointerState(); sfx.lose(); this._updateHUD(); return;
+          }
+        } else {
+          this.warningPulse = 0;
+          if (this.spawnedCount >= this.level.totalMarbles) {
+            this.state = 'winning'; this.armedSkill = null; this._resetPointerState(); this.projectiles = []; this.winTrailS = 0; sfx.win(); this._updateHUD(); return;
+          }
+        }
+        this._updateHUD();
+      }
+      _updateDying(dt) {
+        const endP = this.path.getPoint(this.path.totalLength);
+        for (let i = this.marbles.length - 1; i >= 0; i--) {
+          this.marbles[i].s += 980 * dt;
+          if (this.marbles[i].s >= this.path.totalLength) { this._burstMarble(endP.x, endP.y, this.marbles[i].color, '#ff4040'); this.marbles.splice(i, 1); }
+        }
+        if (this.marbles.length === 0) this._showResult(false);
+      }
+      _updateWinning(dt) {
+        this.winTrailS += 1350 * dt;
+        const p = this.path.getPoint(Math.min(this.path.totalLength, this.winTrailS));
+        for (let i = 0; i < 3; i++) this.particles.push({ x: p.x + (Math.random() - 0.5) * 16, y: p.y + (Math.random() - 0.5) * 16, vx: (Math.random() - 0.5) * 100, vy: (Math.random() - 0.5) * 100, r: 2.5 + Math.random() * 4, color: Math.random() < 0.5 ? '#ffe87c' : '#6af7f0', life: 0.45, maxLife: 0.45 });
+        if (this.winTrailS >= this.path.totalLength) { this.score += 1200; this._showResult(true); }
+      }
+      _showResult(won) {
+        this.state = 'result'; this.el.resultOverlay.classList.remove('hidden');
+        let stars = 0;
+        if (won) {
+          stars = 1; if (this.score >= this.level.starScores[1]) stars = 2; if (this.score >= this.level.starScores[2]) stars = 3;
+          this.progress.stars[this.level.id] = Math.max(this.progress.stars[this.level.id] || 0, stars);
+          this.progress.bestScores[this.level.id] = Math.max(this.progress.bestScores[this.level.id] || 0, this.score);
+          if (this.level.id >= this.progress.unlockedLevel && this.level.id < LEVELS.length) this.progress.unlockedLevel = this.level.id + 1;
+          saveProgress(this.progress);
+        }
+        this.el.resultKicker.textContent = won ? 'LEVEL CLEAR' : 'TEMPLE BREACHED';
+        this.el.resultTitle.textContent = won ? (this.level.id === LEVELS.length ? '🏆 全神廟制霸！' : '神廟守護成功！') : '彈珠墜入深淵...';
+        this.el.resultStars.textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '☆☆☆';
+        this.el.resultDesc.textContent = won ? `你成功守住了「${this.level.name}」，獲得額外通關獎勵 +1,200 分！` : `在「${this.level.name}」差一點就守住了！善用換珠與閃電光束再挑戰一次吧。`;
+        this.el.resScore.textContent = this.score.toLocaleString(); this.el.resCombo.textContent = `x${this.maxCombo}`; this.el.resCleared.textContent = this.clearedCount;
+        this.el.btnNextLevel.style.display = (won && this.selectedLevelIdx < LEVELS.length - 1) ? 'inline-block' : 'none';
+        this._updateHUD();
+      }
+      _burstMarble(x, y, colorIdx, overrideColor = null) {
+        const baseColor = overrideColor || (typeof colorIdx === 'number' ? MARBLE_PALETTE[colorIdx].light : '#ffe88a');
+        for (let i = 0; i < 12; i++) {
+          const a = Math.random() * Math.PI * 2, sp = 55 + Math.random() * 190;
+          this.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2.5 + Math.random() * 4.5, color: i % 3 === 0 ? '#fff9d6' : baseColor, life: 0.32 + Math.random() * 0.25, maxLife: 0.57 });
+        }
+      }
+      _addShockwave(x, y, color, maxR) { this.shockwaves.push({ x, y, color, r: 10, maxR, life: 0.38, maxLife: 0.38 }); }
+      _spawnFloatingText(x, y, text, color, size = 24) {
+        this.floatingTexts.push({ x: Math.max(96, Math.min(this.logicalW - 96, x)), y: Math.max(52, Math.min(this.logicalH - 42, y)), text, color, size, life: 1.05, maxLife: 1.05 });
+      }
+      _updateEffects(dt) {
+        for (let i = this.particles.length - 1; i >= 0; i--) { const p = this.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-dt * 4); p.vy *= Math.exp(-dt * 4); p.life -= dt; if (p.life <= 0) this.particles.splice(i, 1); }
+        for (let i = this.shockwaves.length - 1; i >= 0; i--) { const sw = this.shockwaves[i]; sw.life -= dt; sw.r = 12 + (sw.maxR - 12) * (1 - Math.pow(1 - (1 - Math.max(0, sw.life / sw.maxLife)), 3)); if (sw.life <= 0) this.shockwaves.splice(i, 1); }
+        for (let i = this.lightningBeams.length - 1; i >= 0; i--) { this.lightningBeams[i].life -= dt; if (this.lightningBeams[i].life <= 0) this.lightningBeams.splice(i, 1); }
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) { this.floatingTexts[i].y -= 44 * dt; this.floatingTexts[i].life -= dt; if (this.floatingTexts[i].life <= 0) this.floatingTexts.splice(i, 1); }
+      }
+      _updateHUD() {
+        this.el.hudScore.textContent = this.score.toLocaleString();
+        const pct = Math.min(100, Math.round((this.spawnedCount / this.level.totalMarbles) * 100));
+        this.el.hudProgressPct.textContent = `${pct}%`; this.el.hudProgressFill.style.width = `${pct}%`;
+        const enPct = Math.min(100, Math.round((this.energy / this.energyMax) * 100));
+        this.el.hudEnergyPct.textContent = `${enPct}%`; this.el.hudEnergyFill.style.width = `${enPct}%`;
+        this.el.cntLightning.textContent = this.skills.lightning; this.el.cntBomb.textContent = this.skills.bomb;
+        this.el.cntRainbow.textContent = this.skills.rainbow; this.el.cntReverse.textContent = this.skills.reverse;
+        this.el.skillLightning.disabled = this.skills.lightning <= 0; this.el.skillBomb.disabled = this.skills.bomb <= 0;
+        this.el.skillRainbow.disabled = this.skills.rainbow <= 0 || this.currentOrb === 'rainbow'; this.el.skillReverse.disabled = this.skills.reverse <= 0;
+        this.el.skillLightning.classList.toggle('armed', this.armedSkill === 'lightning');
+        this.el.skillBomb.classList.toggle('armed-bomb', this.armedSkill === 'bomb');
+        this.el.skillRainbow.classList.toggle('armed-rainbow', this.currentOrb === 'rainbow');
+        this._updateSwapPreview();
+        if (this.state === 'playing' && (this.armedSkill === 'lightning' || this.armedSkill === 'bomb')) {
+          this.el.armedBanner.classList.remove('hidden'); this.el.armedBanner.classList.toggle('bomb-mode', this.armedSkill === 'bomb');
+          this.el.armedBannerText.textContent = this.armedSkill === 'lightning' ? '⚡ 閃電就緒：瞄準並放開' : '💣 炸彈就緒：瞄準並放開';
+        } else this.el.armedBanner.classList.add('hidden');
+      }
+      _draw() {
+        const ctx = this.ctx; ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        if (this.screenShake > 0.2) ctx.translate((Math.random() - 0.5) * this.screenShake, (Math.random() - 0.5) * this.screenShake);
+        if (this.bgCanvas) ctx.drawImage(this.bgCanvas, 0, 0);
+        this._drawExitPit(ctx);
+        if (this.state === 'playing') this._drawAimGuide(ctx);
+        if (this.tunnelCanvas) { this._drawTrackMarbles(ctx, true); ctx.drawImage(this.tunnelCanvas, 0, 0); }
+        this._drawTrackMarbles(ctx, false); this._drawProjectiles(ctx); this._drawScarabTurret(ctx);
+        this._drawLightningBeams(ctx); this._drawShockwaves(ctx); this._drawParticles(ctx); this._drawFloatingTexts(ctx);
+        if (this.isTouchAiming && this.touchCanceling) {
+          ctx.save(); ctx.translate(this.turret.x, this.turret.y);
+          ctx.fillStyle = 'rgba(20, 10, 8, 0.84)'; ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.font = '900 22px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#ffe5e5'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('放開取消', 0, 0); ctx.restore();
+        }
+        if (this.reverseTimer > 0) {
+          ctx.save(); ctx.strokeStyle = `rgba(92, 245, 255, ${0.35 + Math.sin(this.elapsed * 14) * 0.15})`; ctx.lineWidth = 8; ctx.strokeRect(4, 4, this.logicalW - 8, this.logicalH - 8); ctx.restore();
+        } else if (this.warningPulse > 0.05) {
+          ctx.save(); const alpha = (0.14 + this.warningPulse * 0.28) * (0.55 + 0.45 * Math.sin(this.elapsed * 12));
+          ctx.strokeStyle = `rgba(255, 48, 38, ${alpha})`; ctx.lineWidth = 10; ctx.strokeRect(5, 5, this.logicalW - 10, this.logicalH - 10); ctx.restore();
+        }
+        ctx.restore();
+      }
+      _drawExitPit(ctx) {
+        const endP = this.path.getPoint(this.path.totalLength), pulse = 0.5 + 0.5 * Math.sin(this.elapsed * (4 + this.warningPulse * 10)), sc = this.marbleR / 18;
+        ctx.save(); ctx.translate(endP.x, endP.y);
+        const haloR = (30 + this.warningPulse * 16 + pulse * 5) * sc, halo = ctx.createRadialGradient(0, 0, 12, 0, 0, haloR);
+        halo.addColorStop(0, this.warningPulse > 0.05 ? `rgba(255, 45, 35, ${0.45 + this.warningPulse * 0.4})` : 'rgba(240, 185, 75, 0.25)'); halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, haloR, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#5c462e'; ctx.strokeStyle = this.warningPulse > 0.05 ? '#ff5544' : '#c9973e'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, 26 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const pitGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, 22 * sc);
+        pitGrad.addColorStop(0, '#000000'); pitGrad.addColorStop(0.7, '#1a0c09'); pitGrad.addColorStop(1, '#3b1d12');
+        ctx.fillStyle = pitGrad; ctx.beginPath(); ctx.arc(0, 0, 21 * sc, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(this.elapsed * (1.2 + this.warningPulse * 4));
+        ctx.strokeStyle = this.warningPulse > 0.05 ? `rgba(255, 95, 70, ${0.55 + pulse * 0.4})` : 'rgba(240, 195, 95, 0.4)'; ctx.lineWidth = 2;
+        for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.arc(0, 0, 13 * sc, 0.15, 1.05); ctx.stroke(); }
+        ctx.restore();
+      }
+      _drawAimGuide(ctx) {
+        if (this.isTouchAiming && this.touchCanceling) return;
+        const tx = this.turret.x, ty = this.turret.y, dx = Math.cos(this.aimAngle), dy = Math.sin(this.aimAngle);
+        let hitDist = Math.hypot(this.logicalW, this.logicalH), hitMarblePos = null;
+        if (this.armedSkill !== 'lightning') {
+          for (const m of this.marbles) {
+            if (this.path.isInTunnel(m.s)) continue;
+            const mp = this.path.getPoint(m.s), vx = mp.x - tx, vy = mp.y - ty, proj = vx * dx + vy * dy;
+            if (proj < 38 || proj > hitDist) continue;
+            const perp = Math.abs(vx * -dy + vy * dx);
+            if (perp <= this.marbleR * 1.55) {
+              const dist = proj - Math.sqrt(Math.max(0, (this.marbleR * 1.55) ** 2 - perp * perp));
+              if (dist < hitDist && dist > 38) { hitDist = dist; hitMarblePos = { x: tx + dx * dist, y: ty + dy * dist }; }
+            }
+          }
+        }
+        ctx.save();
+        const startX = tx + dx * 44, startY = ty + dy * 44, endX = tx + dx * hitDist, endY = ty + dy * hitDist, boost = this.isTouchAiming ? 1.4 : 1.0;
+        if (this.armedSkill === 'lightning') {
+          ctx.strokeStyle = 'rgba(110, 245, 255, 0.88)'; ctx.lineWidth = 4.5 * boost; ctx.setLineDash([12, 8]); ctx.lineDashOffset = -this.elapsed * 95;
+          ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(endX, endY); ctx.stroke();
+        } else {
+          const aimColor = this.armedSkill === 'bomb' ? 'rgba(255, 148, 66, 0.85)' : (typeof this.currentOrb === 'number' ? MARBLE_PALETTE[this.currentOrb].glow : 'rgba(255, 232, 130, 0.88)');
+          ctx.strokeStyle = aimColor; ctx.lineWidth = 3 * boost; ctx.setLineDash([7, 9]); ctx.lineDashOffset = -this.elapsed * 50;
+          ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(endX, endY); ctx.stroke();
+          if (hitMarblePos) {
+            ctx.setLineDash([]); ctx.strokeStyle = aimColor; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(hitMarblePos.x, hitMarblePos.y, this.armedSkill === 'bomb' ? this.marbleR * 6.2 : this.marbleR * 0.78, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(hitMarblePos.x, hitMarblePos.y, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+      _drawTrackMarbles(ctx, tunnelOnly = false) {
+        const r = this.marbleR, spriteHalf = (r * 2 + 6) / 2;
+        ctx.save(); ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+        for (const m of this.marbles) { if (this.path.isInTunnel(m.s) !== tunnelOnly) continue; const p = this.path.getPoint(m.s); ctx.beginPath(); ctx.arc(p.x + m.vxOff + 3, p.y + m.vyOff + 5, r * 0.96, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+        for (const m of this.marbles) {
+          if (this.path.isInTunnel(m.s) !== tunnelOnly) continue;
+          const p = this.path.getPoint(m.s), x = p.x + m.vxOff, y = p.y + m.vyOff;
+          ctx.drawImage(getMarbleSprite(m.color, r), x - spriteHalf, y - spriteHalf);
+          ctx.save(); ctx.translate(x, y); drawMarbleGlyph(ctx, m.color, m.s / r, r);
+          if (m.rune) {
+            ctx.strokeStyle = `rgba(255, 245, 165, ${0.7 + 0.3 * Math.sin(this.elapsed * 9)})`; ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, Math.PI * 2); ctx.stroke();
+            ctx.font = `bold ${Math.round(r * 0.9)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText({ bomb: '💣', slow: '❄', reverse: '⏪', lightning: '⚡' }[m.rune] || '✦', 0, 1);
+          }
+          ctx.restore();
+        }
+      }
+      _drawProjectiles(ctx) {
+        const r = this.marbleR, spriteHalf = (r * 2 + 6) / 2;
+        for (const p of this.projectiles) { ctx.save(); ctx.shadowColor = p.isBomb ? 'rgba(255, 120, 40, 0.85)' : 'rgba(0, 0, 0, 0.5)'; ctx.shadowBlur = p.isBomb ? 14 : 6; ctx.drawImage(getMarbleSprite(p.color, r), p.x - spriteHalf, p.y - spriteHalf); ctx.restore(); }
+      }
+      _drawScarabTurret(ctx) {
+        const tx = this.turret.x, ty = this.turret.y, sc = this.marbleR / 18, r = this.marbleR, spriteHalf = (r * 2 + 6) / 2;
+        ctx.save(); ctx.translate(tx, ty);
+        ctx.save(); ctx.fillStyle = '#1b140e'; ctx.strokeStyle = '#9c7837'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 48 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 224, 130, 0.25)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 41 * sc, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        if (this.armedSkill === 'lightning') { const g = ctx.createRadialGradient(0, 0, 16, 0, 0, 66 * sc); g.addColorStop(0, 'rgba(130, 248, 255, 0.65)'); g.addColorStop(1, 'rgba(30, 180, 255, 0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 66 * sc, 0, Math.PI * 2); ctx.fill(); }
+        else if (this.armedSkill === 'bomb') { const g = ctx.createRadialGradient(0, 0, 16, 0, 0, 62 * sc); g.addColorStop(0, 'rgba(255, 145, 50, 0.6)'); g.addColorStop(1, 'rgba(255, 60, 0, 0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 62 * sc, 0, Math.PI * 2); ctx.fill(); }
+        ctx.rotate(this.aimAngle); ctx.translate(-this.recoil * 7, 0); ctx.scale(sc, sc);
+        ctx.save(); ctx.fillStyle = 'rgba(0, 0, 0, 0.48)'; ctx.beginPath(); ctx.ellipse(-2, 6, 36, 44, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        const drawWing = (sign) => {
+          ctx.save(); ctx.scale(1, sign);
+          const wg = ctx.createLinearGradient(-16, 10, 18, 56); wg.addColorStop(0, '#f7ca59'); wg.addColorStop(0.55, '#d68b1c'); wg.addColorStop(1, '#8c4c08');
+          ctx.fillStyle = wg; ctx.strokeStyle = '#3d2204'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-14, 14); ctx.quadraticCurveTo(6, 22, 26, 48); ctx.quadraticCurveTo(4, 56, -12, 42); ctx.quadraticCurveTo(-24, 30, -18, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#2cd4d9'; ctx.beginPath(); ctx.ellipse(2, 34, 8, 3.2, 0.6, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(-6, 28, 6.5, 2.8, 0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff0a6'; ctx.beginPath(); ctx.arc(14, 42, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        };
+        drawWing(1); drawWing(-1);
+        ctx.fillStyle = '#f0b63a'; ctx.strokeStyle = '#472806'; ctx.lineWidth = 1.8;
+        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(14, s * 11); ctx.quadraticCurveTo(32, s * 22, 44, s * 12); ctx.quadraticCurveTo(35, s * 14, 20, s * 7); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        const activeOrbColor = this.armedSkill === 'bomb' ? 'bomb' : this.currentOrb, orbScale = (1 - this.swapAnim * 0.2) / sc;
+        ctx.save(); ctx.translate(27, 0); ctx.scale(orbScale, orbScale);
+        if (this.armedSkill === 'lightning') { const lg = ctx.createRadialGradient(0, 0, 2, 0, 0, r); lg.addColorStop(0, '#ffffff'); lg.addColorStop(0.5, '#72f5ff'); lg.addColorStop(1, '#1284e8'); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.drawImage(getMarbleSprite(activeOrbColor, r), -spriteHalf, -spriteHalf); drawMarbleGlyph(ctx, activeOrbColor, 0, r); }
+        ctx.restore();
+        const bodyGrad = ctx.createLinearGradient(-34, -22, 20, 22); bodyGrad.addColorStop(0, '#a65c0a'); bodyGrad.addColorStop(0.45, '#f5c34c'); bodyGrad.addColorStop(0.75, '#ffe794'); bodyGrad.addColorStop(1, '#c97b12');
+        ctx.fillStyle = bodyGrad; ctx.strokeStyle = '#3d2204'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(-6, 0, 28, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(72, 38, 4, 0.55)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(4, -18); ctx.quadraticCurveTo(10, 0, 4, 18); ctx.stroke();
+        ctx.save(); ctx.translate(-12, 0); ctx.fillStyle = '#24160a'; ctx.strokeStyle = '#ffe184'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 13.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const nextScale = (0.62 + this.swapAnim * 0.14) / sc; ctx.scale(nextScale, nextScale); ctx.drawImage(getMarbleSprite(this.nextOrb, r), -spriteHalf, -spriteHalf); ctx.restore();
+        ctx.fillStyle = '#2de0e0'; ctx.beginPath(); ctx.arc(13, 0, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      _drawLightningBeams(ctx) {
+        for (const b of this.lightningBeams) {
+          const alpha = Math.max(0, b.life / b.maxLife), dx = b.x2 - b.x1, dy = b.y2 - b.y1, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = `rgba(62, 224, 255, ${alpha * 0.55})`; ctx.lineWidth = 22 * alpha; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+          for (let bolt = 0; bolt < 3; bolt++) {
+            ctx.beginPath(); ctx.moveTo(b.x1, b.y1);
+            for (let i = 1; i < 22; i++) { const t = i / 22, jitter = (Math.random() - 0.5) * (bolt === 0 ? 22 : 38); ctx.lineTo(b.x1 + dx * t + nx * jitter, b.y1 + dy * t + ny * jitter); }
+            ctx.lineTo(b.x2, b.y2); ctx.strokeStyle = bolt === 0 ? `rgba(255, 255, 255, ${alpha})` : `rgba(115, 240, 255, ${alpha * 0.85})`; ctx.lineWidth = bolt === 0 ? 4.2 : 2.2; ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+      _drawShockwaves(ctx) { for (const sw of this.shockwaves) { const alpha = Math.max(0, sw.life / sw.maxLife); ctx.save(); ctx.strokeStyle = sw.color; ctx.globalAlpha = alpha * 0.85; ctx.lineWidth = 4 * alpha + 1; ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } }
+      _drawParticles(ctx) { for (const p of this.particles) { const alpha = Math.max(0, p.life / p.maxLife); ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.4 + 0.6 * alpha), 0, Math.PI * 2); ctx.fill(); ctx.restore(); } }
+      _drawFloatingTexts(ctx) {
+        for (const ft of this.floatingTexts) {
+          const alpha = Math.min(1, (ft.life / ft.maxLife) * 1.6);
+          ctx.save(); ctx.globalAlpha = Math.max(0, alpha); ctx.font = `900 ${ft.size}px "Noto Sans TC", system-ui, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(18, 11, 5, 0.92)';
+          ctx.strokeText(ft.text, ft.x, ft.y); ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
+        }
+      }
+      _loop(now) { const dt = Math.min(0.05, Math.max(0, (now - this.lastTime) / 1000)); this.lastTime = now; this._update(dt); this._draw(); requestAnimationFrame((t) => this._loop(t)); }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { window.jungleMarbleGame = new JungleMarbleGame(document.getElementById('gameCanvas')); });
+  })();
+  </script>
+</body>
+</html>
