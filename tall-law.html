@@ -1,0 +1,3539 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#040712" />
+  <title>TALL-LAW｜爆旋霓虹競技場</title>
+  <meta name="description" content="熱血動漫霓虹電競風爆旋陀螺 HTML5 物理對戰遊戲，專為手機單手／雙手觸控與桌面瀏覽器最佳化。" />
+  <style>
+    :root {
+      --bg-void: #040712;
+      --bg-panel: rgba(10, 16, 34, 0.88);
+      --bg-card: rgba(16, 25, 52, 0.82);
+      --border-subtle: rgba(120, 175, 255, 0.18);
+      --border-strong: rgba(0, 240, 255, 0.42);
+      --text-main: #f2f7ff;
+      --text-muted: #93a9d1;
+      --cyan: #00f0ff;
+      --orange: #ff6a00;
+      --gold: #ffd000;
+      --crimson: #ff2157;
+      --emerald: #00e676;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --font-display: 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: radial-gradient(circle at 50% 45%, #0d1736 0%, #060b1c 56%, #02040a 100%);
+      color: var(--text-main);
+      font-family: var(--font-display);
+      touch-action: none;
+    }
+
+    button {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+
+    /* ============================================================
+       TOP BROADCAST HUD (DESKTOP 3-COL / MOBILE COMPACT 2-ROW)
+    ============================================================ */
+    .hud-top {
+      position: relative;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: calc(8px + var(--safe-top)) 12px 6px;
+      background: linear-gradient(180deg, rgba(4, 7, 18, 0.94) 0%, rgba(4, 7, 18, 0.52) 85%, transparent 100%);
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .hud-top > * { pointer-events: auto; }
+
+    .fighter-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 11px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    }
+
+    .fighter-card.enemy { text-align: right; }
+
+    .fighter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .fighter-card.enemy .fighter-header { flex-direction: row-reverse; }
+
+    .fighter-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .fighter-card.enemy .fighter-name-wrap { flex-direction: row-reverse; }
+
+    .type-badge {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      color: #040712;
+      line-height: 1.15;
+    }
+
+    .fighter-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rpm-readout {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--cyan);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .fighter-card.enemy .rpm-readout { color: var(--crimson); }
+
+    .bar-track {
+      position: relative;
+      height: 10px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 5px;
+      transition: width 0.06s linear;
+    }
+
+    .fighter-card.enemy .bar-fill { margin-left: auto; }
+
+    .sub-bars {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fighter-card.enemy .sub-bars { flex-direction: row-reverse; }
+
+    .burst-pips {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .burst-pip {
+      width: 14px;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.14);
+      transition: background 0.2s;
+    }
+
+    .burst-pip.active {
+      background: var(--gold);
+      box-shadow: 0 0 7px rgba(255, 208, 0, 0.7);
+    }
+
+    .ult-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .fighter-card.enemy .ult-wrap { flex-direction: row-reverse; }
+
+    .ult-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .ult-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .ult-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff6a00, #ffd000);
+      transition: width 0.08s linear;
+    }
+
+    .ult-fill.ready {
+      background: linear-gradient(90deg, #00f0ff, #ffffff, #ffd000);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.9);
+      animation: pulseUlt 0.55s infinite alternate;
+    }
+
+    @keyframes pulseUlt {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.45); }
+    }
+
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(10px);
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .stage-pill.boss {
+      border-color: rgba(255, 33, 87, 0.65);
+      color: #ff6b8d;
+      box-shadow: 0 0 16px rgba(255, 33, 87, 0.28);
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: rgba(10, 16, 34, 0.85);
+      border: 1px solid var(--border-subtle);
+      font-size: 14px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .chip.coins { color: var(--gold); }
+    .chip.streak { color: var(--orange); }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 36px;
+      min-width: 38px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      background: rgba(16, 28, 56, 0.92);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      background: rgba(26, 44, 86, 0.95);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+
+    .notify-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      display: none;
+    }
+
+    .notify-dot.show { display: block; }
+
+    /* ============================================================
+       MAIN ARENA
+    ============================================================ */
+    .arena-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #arenaCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* ANIME CUT-IN BANNER */
+    .cutin-banner {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 46%;
+      transform: translateY(-50%) skewY(-3deg) scaleY(0);
+      z-index: 35;
+      pointer-events: none;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(90deg, transparent 0%, rgba(4, 10, 26, 0.92) 10%, rgba(4, 10, 26, 0.96) 50%, rgba(4, 10, 26, 0.92) 90%, transparent 100%);
+      border-top: 3px solid var(--cyan);
+      border-bottom: 3px solid var(--cyan);
+      opacity: 0;
+      transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.25, 1.15), opacity 0.18s ease;
+    }
+
+    .cutin-banner.show {
+      transform: translateY(-50%) skewY(-3deg) scaleY(1);
+      opacity: 1;
+    }
+
+    .cutin-sub {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .cutin-main {
+      font-size: clamp(28px, 8vw, 44px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    /* LAUNCH PANEL (THUMB-FRIENDLY BOTTOM DOCK OVER ACTION BAR) */
+    .launch-ui {
+      position: fixed;
+      bottom: calc(10px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(420px, calc(100vw - 20px));
+      background: rgba(8, 13, 28, 0.96);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      border-radius: 16px;
+      padding: 14px 16px;
+      backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.8);
+      z-index: 32;
+      pointer-events: auto;
+    }
+
+    .launch-ui.visible { display: flex; }
+
+    .launch-head-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .launch-title {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .launch-tip {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .launch-bar-outer {
+      position: relative;
+      width: 100%;
+      height: 28px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+
+    .launch-perfect-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 72%;
+      width: 18%;
+      background: linear-gradient(90deg, rgba(255, 208, 0, 0.24), rgba(255, 208, 0, 0.82), rgba(255, 208, 0, 0.24));
+      border-left: 2px solid var(--gold);
+      border-right: 2px solid var(--gold);
+      z-index: 2;
+    }
+
+    .launch-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #0088ff, #00f0ff, #ffd000, #ff2157);
+      border-radius: 14px;
+      z-index: 1;
+    }
+
+    .launch-needle {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 5px;
+      left: 0%;
+      background: #ffffff;
+      box-shadow: 0 0 12px #ffffff;
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+
+    .launch-btn {
+      width: 100%;
+      min-height: 56px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #00d4ff, #0077ff);
+      color: #030712;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 200, 255, 0.35);
+      transition: transform 0.08s;
+    }
+
+    .launch-btn:active, .launch-btn.charging {
+      transform: scale(0.97);
+      background: linear-gradient(135deg, #ffd000, #ff6a00);
+      box-shadow: 0 6px 24px rgba(255, 160, 0, 0.55);
+    }
+
+    /* ============================================================
+       BOTTOM THUMB ACTION DOCK
+    ============================================================ */
+    .hud-bottom {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 12px calc(10px + var(--safe-bottom));
+      background: linear-gradient(0deg, rgba(4, 7, 18, 0.96) 0%, rgba(4, 7, 18, 0.55) 85%, transparent 100%);
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .hud-bottom > * { pointer-events: auto; }
+
+    .controls-hint {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hint-touch { display: none; }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-main);
+      margin-right: 4px;
+    }
+
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .skill-btn {
+      position: relative;
+      min-height: 52px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(16, 26, 52, 0.92);
+      color: var(--text-muted);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .skill-btn:active { transform: scale(0.95); }
+
+    .skill-btn.dash-ready {
+      color: #030a18;
+      background: linear-gradient(135deg, #00e5ff, #0099ff);
+      border-color: #9bf6ff;
+      box-shadow: 0 4px 18px rgba(0, 229, 255, 0.35);
+    }
+
+    .skill-btn .btn-charge-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(255, 106, 0, 0.38), rgba(255, 208, 0, 0.5));
+      pointer-events: none;
+      transition: width 0.08s linear;
+    }
+
+    .skill-btn .btn-text {
+      position: relative;
+      z-index: 1;
+    }
+
+    .skill-btn.ult-ready {
+      background: linear-gradient(135deg, #ff6a00, #ffd000);
+      color: #040712;
+      border-color: #fff3b0;
+      box-shadow: 0 0 24px rgba(255, 190, 0, 0.72);
+      animation: ultBtnPulse 0.7s infinite alternate;
+    }
+
+    .skill-btn.ult-ready .btn-charge-bar { display: none; }
+
+    @keyframes ultBtnPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    /* ============================================================
+       OVERLAYS & MODALS (MOBILE-LEGIBLE TYPOGRAPHY)
+    ============================================================ */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
+      background: rgba(3, 6, 16, 0.78);
+      backdrop-filter: blur(8px);
+    }
+
+    .overlay.visible { display: flex; }
+
+    .modal {
+      width: min(520px, 100%);
+      max-height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      background: linear-gradient(180deg, #0d1630 0%, #070c1c 100%);
+      border: 1px solid rgba(120, 175, 255, 0.26);
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal.wide {
+      width: min(760px, 100%);
+      padding: 0;
+      overflow: hidden;
+      gap: 0;
+    }
+
+    .title-logo {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .title-kicker {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .title-main {
+      font-size: clamp(30px, 8.5vw, 44px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      line-height: 1.12;
+      color: #ffffff;
+      text-shadow: 0 0 24px rgba(0, 240, 255, 0.35);
+    }
+
+    .title-desc {
+      font-size: 15px;
+      color: #c2d3f0;
+      line-height: 1.6;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 145px;
+      min-height: 54px;
+      padding: 13px 20px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #00e5ff, #0088ff);
+      color: #030712;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 200, 255, 0.38);
+      transition: transform 0.1s, filter 0.15s;
+    }
+
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      flex: 1;
+      min-width: 135px;
+      min-height: 54px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(120, 175, 255, 0.34);
+      background: rgba(18, 29, 58, 0.92);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+      position: relative;
+    }
+
+    .btn-secondary:active { transform: scale(0.97); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #ffd000, #ff7b00);
+      color: #050814;
+      box-shadow: 0 8px 24px rgba(255, 165, 0, 0.38);
+    }
+
+    .feature-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .feature-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 11px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .feature-box strong { font-size: 15px; }
+    .feature-box span { font-size: 13px; color: #b2c5e6; line-height: 1.4; }
+
+    /* RESULT MODAL */
+    .result-badge {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .result-title {
+      text-align: center;
+      font-size: clamp(30px, 8vw, 42px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+    }
+
+    .result-title.win { color: var(--cyan); text-shadow: 0 0 24px rgba(0, 240, 255, 0.45); }
+    .result-title.lose { color: var(--crimson); text-shadow: 0 0 24px rgba(255, 33, 87, 0.45); }
+
+    .reward-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .reward-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .reward-cell .label { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; font-weight: 700; }
+    .reward-cell .val { font-family: var(--font-mono); font-size: 22px; font-weight: 900; }
+    .reward-cell .val.gold { color: var(--gold); }
+    .reward-cell .val.cyan { color: var(--cyan); }
+    .reward-cell .val.orange { color: var(--orange); }
+
+    /* GARAGE STRUCTURED SHEET */
+    .garage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(8, 13, 28, 0.94);
+      flex-shrink: 0;
+    }
+
+    .garage-head h2 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .garage-tabs {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 14px 0;
+      flex-shrink: 0;
+    }
+
+    .garage-tab {
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(16, 25, 52, 0.78);
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .garage-tab.active {
+      background: rgba(0, 240, 255, 0.16);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .garage-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .garage-layout {
+      display: grid;
+      grid-template-columns: 225px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .preview-box {
+      background: radial-gradient(circle at 50% 42%, #132147 0%, #070d20 75%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #previewCanvas {
+      width: 156px;
+      height: 156px;
+      display: block;
+    }
+
+    .stat-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stat-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #b2c5e6;
+      font-weight: 700;
+    }
+
+    .stat-row-top span:last-child {
+      font-family: var(--font-mono);
+      color: var(--text-main);
+    }
+
+    .stat-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .stat-bar > div {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.25s ease;
+    }
+
+    .garage-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #b2c5e6;
+      margin-bottom: 8px;
+    }
+
+    .beast-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .beast-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      text-align: left;
+    }
+
+    .beast-card:active { transform: scale(0.98); }
+
+    .beast-card.selected {
+      background: rgba(0, 240, 255, 0.12);
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
+    }
+
+    .beast-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .beast-name { font-size: 16px; font-weight: 900; }
+    .beast-skill { font-size: 13px; color: #b8cae8; line-height: 1.45; }
+
+    .parts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .part-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .part-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .part-name {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .part-lv {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(0, 240, 255, 0.16);
+      color: var(--cyan);
+    }
+
+    .part-desc { font-size: 13px; color: #b8cae8; line-height: 1.4; }
+
+    .upgrade-btn {
+      min-height: 46px;
+      min-width: 96px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #ffd000, #ff7b00);
+      color: #050814;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.1s;
+    }
+
+    .upgrade-btn:disabled {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .upgrade-btn:not(:disabled):active { transform: scale(0.95); }
+
+    .garage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px calc(12px + var(--safe-bottom));
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(8, 13, 28, 0.96);
+      flex-shrink: 0;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 8px 4px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* ============================================================
+       TOUCH-DEVICE & MOBILE SCREEN RESPONSIVE POLISH
+    ============================================================ */
+    @media (hover: none) and (pointer: coarse) {
+      .hint-desktop { display: none; }
+      .hint-touch { display: inline; }
+    }
+
+    @media (max-width: 680px) {
+      .hud-top {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+        padding: calc(8px + var(--safe-top)) 10px 4px;
+        gap: 7px;
+      }
+
+      .hud-center {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        flex-direction: row;
+        justify-content: space-between;
+        width: 100%;
+        gap: 6px;
+      }
+
+      .stage-pill {
+        padding: 5px 11px;
+        font-size: 13px;
+      }
+
+      .chip {
+        padding: 4px 8px;
+        font-size: 13px;
+      }
+
+      .icon-btn {
+        min-height: 36px;
+        padding: 4px 10px;
+        font-size: 13px;
+      }
+
+      .fighter-card {
+        padding: 7px 9px;
+        border-radius: 11px;
+        gap: 5px;
+      }
+
+      .fighter-name { font-size: 14px; }
+      .rpm-readout { font-size: 13px; }
+      .type-badge { font-size: 11px; padding: 2px 5px; }
+      .bar-track { height: 8px; }
+      .burst-pip { width: 11px; height: 5px; }
+      .ult-label { display: none; }
+
+      .hud-bottom {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 7px;
+        padding: 4px 10px calc(10px + var(--safe-bottom));
+      }
+
+      .controls-hint {
+        justify-content: center;
+        font-size: 13px;
+        gap: 8px;
+      }
+
+      .action-buttons {
+        width: 100%;
+        margin-left: 0;
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 10px;
+      }
+
+      .skill-btn {
+        min-height: 54px;
+        font-size: 16px;
+        padding: 11px 12px;
+      }
+
+      .launch-ui {
+        bottom: calc(8px + var(--safe-bottom));
+        padding: 13px 14px;
+        gap: 9px;
+      }
+
+      .feature-strip {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .feature-box {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        gap: 10px;
+        padding: 11px 12px;
+      }
+
+      .feature-box strong { white-space: nowrap; font-size: 15px; }
+      .feature-box span { font-size: 13px; text-align: right; }
+
+      /* Garage becomes a clean full-height mobile bottom sheet with tabs */
+      #garageOverlay {
+        align-items: flex-end;
+        padding: calc(14px + var(--safe-top)) 0 0;
+      }
+
+      #garageOverlay .modal.wide {
+        width: 100%;
+        height: 92dvh;
+        max-height: 92dvh;
+        border-radius: 22px 22px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+      }
+
+      .garage-tabs { display: grid; }
+
+      .garage-body { padding: 12px 14px 14px; }
+
+      .garage-layout {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .preview-box {
+        flex-direction: row;
+        align-items: center;
+        padding: 10px 12px;
+        gap: 12px;
+      }
+
+      #previewCanvas {
+        width: 96px;
+        height: 96px;
+        flex-shrink: 0;
+      }
+
+      .stat-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px 12px;
+      }
+
+      .garage-section { display: none; }
+      .garage-section.mobile-active { display: block; }
+
+      .beast-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .modal {
+        padding: 20px 16px;
+        gap: 14px;
+      }
+    }
+
+    /* Extra small height phones (e.g., iPhone SE / 360x640) */
+    @media (max-height: 670px) and (max-width: 680px) {
+      .controls-hint { display: none; }
+      .skill-btn { min-height: 48px; font-size: 15px; }
+      .launch-btn { min-height: 50px; font-size: 16px; }
+      .hud-bottom { padding-bottom: calc(6px + var(--safe-bottom)); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- TOP BROADCAST HUD -->
+    <header class="hud-top">
+      <div class="fighter-card player" id="playerHud">
+        <div class="fighter-header">
+          <div class="fighter-name-wrap">
+            <span class="type-badge" id="pTypeBadge" style="background: var(--cyan);">ATK</span>
+            <span class="fighter-name" id="pName">蒼龍 DRAGOON</span>
+          </div>
+          <span class="rpm-readout" id="pRpmText">0</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="pRpmBar" style="background: linear-gradient(90deg, #0077ff, #00f0ff);"></div>
+        </div>
+        <div class="sub-bars">
+          <div class="burst-pips" id="pBurstPips" title="爆裂護盾">
+            <div class="burst-pip active"></div>
+            <div class="burst-pip active"></div>
+            <div class="burst-pip active"></div>
+          </div>
+          <div class="ult-wrap">
+            <span class="ult-label">必殺</span>
+            <div class="ult-track"><div class="ult-fill" id="pUltBar"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="stage-pill" id="stagePill">STAGE 01</div>
+        <div class="meta-row">
+          <span class="chip coins" id="coinsChip">⚡ 0</span>
+          <span class="chip streak" id="streakChip">🔥 0</span>
+          <button class="icon-btn" id="openGarageBtn" title="整備改裝室">
+            ⚙ 改裝
+            <span class="notify-dot" id="garageNotify"></span>
+          </button>
+          <button class="icon-btn" id="muteBtn" title="音效開關">🔊</button>
+        </div>
+      </div>
+
+      <div class="fighter-card enemy" id="enemyHud">
+        <div class="fighter-header">
+          <div class="fighter-name-wrap">
+            <span class="type-badge" id="eTypeBadge" style="background: var(--crimson);">ATK</span>
+            <span class="fighter-name" id="eName">疾風新星</span>
+          </div>
+          <span class="rpm-readout" id="eRpmText">0</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="eRpmBar" style="background: linear-gradient(90deg, #ff2157, #ff6a00);"></div>
+        </div>
+        <div class="sub-bars">
+          <div class="burst-pips" id="eBurstPips" title="對手護盾">
+            <div class="burst-pip active"></div>
+            <div class="burst-pip active"></div>
+            <div class="burst-pip active"></div>
+          </div>
+          <div class="ult-wrap">
+            <span class="ult-label">必殺</span>
+            <div class="ult-track"><div class="ult-fill" id="eUltBar"></div></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN ARENA -->
+    <main class="arena-wrap">
+      <canvas id="arenaCanvas"></canvas>
+
+      <div class="cutin-banner" id="cutinBanner">
+        <div class="cutin-sub" id="cutinSub">BIT-BEAST BURST</div>
+        <div class="cutin-main" id="cutinMain">蒼龍龍捲衝!!</div>
+      </div>
+
+      <div class="launch-ui" id="launchUi">
+        <div class="launch-head-row">
+          <div class="launch-title" id="launchTitle">3 · 2 · 1 · GO SHOOT!</div>
+          <div class="launch-tip">放開於 <strong style="color:var(--gold)">黃金區</strong></div>
+        </div>
+        <div class="launch-bar-outer">
+          <div class="launch-fill" id="launchFill"></div>
+          <div class="launch-perfect-zone"></div>
+          <div class="launch-needle" id="launchNeedle"></div>
+        </div>
+        <button class="launch-btn" id="launchBtn">按住蓄力 ・ 放開發射</button>
+      </div>
+    </main>
+
+    <!-- BOTTOM THUMB ACTION DOCK -->
+    <footer class="hud-bottom">
+      <div class="controls-hint">
+        <span class="hint-desktop"><span class="kbd">滑鼠</span>瞄準走位</span>
+        <span class="hint-desktop"><span class="kbd">左鍵</span>爆旋衝擊</span>
+        <span class="hint-desktop"><span class="kbd">空白鍵 / 右鍵</span>聖獸必殺</span>
+        <span class="hint-touch">👆 滑動／點擊盤面衝撞 ・ 拖曳微調方向</span>
+      </div>
+      <div class="action-buttons">
+        <button class="skill-btn dash-ready" id="dashBtn">
+          <span class="btn-text">⚡ 爆旋衝擊</span>
+        </button>
+        <button class="skill-btn" id="ultBtn">
+          <span class="btn-charge-bar" id="ultBtnBar"></span>
+          <span class="btn-text" id="ultBtnText">🐉 必殺 0%</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- TITLE OVERLAY -->
+    <div class="overlay visible" id="titleOverlay">
+      <div class="modal">
+        <div class="title-logo">
+          <div class="title-kicker">TALL-LAW // NEON BEYBLADE</div>
+          <h1 class="title-main">爆旋霓虹競技場</h1>
+          <p class="title-desc">
+            單手就能玩！蓄力完美發射、滑動或點擊把對手轟出紅色缺口，或高速重擊直接爆裂解體！
+          </p>
+        </div>
+
+        <div class="feature-strip">
+          <div class="feature-box">
+            <strong style="color:var(--gold)">⚡ 黃金發射</strong>
+            <span>按住蓄力，黃金區放開爆發極速</span>
+          </div>
+          <div class="feature-box">
+            <strong style="color:var(--crimson)">💥 三重決勝</strong>
+            <span>擊飛出場・爆裂擊碎・持久制勝</span>
+          </div>
+          <div class="feature-box">
+            <strong style="color:var(--cyan)">⚙ 四聖獸改裝</strong>
+            <span>升級零件即時改變外觀與物理手感</span>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button class="btn-primary" id="startGameBtn">▶ 開始對戰</button>
+          <button class="btn-secondary" id="titleGarageBtn">⚙ 整備改裝室</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT OVERLAY -->
+    <div class="overlay" id="resultOverlay">
+      <div class="modal">
+        <div class="result-badge" id="resultFinishType">RING OUT FINISH</div>
+        <div class="result-title win" id="resultTitle">擊飛勝利!!</div>
+        <p class="title-desc" id="resultFlavor" style="text-align:center;">
+          一記致命的爆旋衝擊將對手轟出競技盤！
+        </p>
+
+        <div class="reward-grid">
+          <div class="reward-cell">
+            <div class="label">電能幣</div>
+            <div class="val gold" id="rewardCoins">+45</div>
+          </div>
+          <div class="reward-cell">
+            <div class="label">目前連勝</div>
+            <div class="val orange" id="rewardStreak">1</div>
+          </div>
+          <div class="reward-cell">
+            <div class="label">最高紀錄</div>
+            <div class="val cyan" id="rewardBest">1</div>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button class="btn-primary" id="nextBattleBtn">▶ 下一關對決</button>
+          <button class="btn-secondary" id="resultGarageBtn">
+            ⚙ 改裝強化
+            <span class="notify-dot" id="resultGarageNotify"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GARAGE OVERLAY (MOBILE TABBED BOTTOM SHEET / DESKTOP 2-COL) -->
+    <div class="overlay" id="garageOverlay">
+      <div class="modal wide">
+        <div class="garage-head">
+          <h2>⚙ 聖獸整備改裝室</h2>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="chip coins" id="garageCoins">⚡ 0</span>
+            <button class="icon-btn" id="closeGarageBtn">✕</button>
+          </div>
+        </div>
+
+        <div class="garage-tabs" id="garageTabs">
+          <button class="garage-tab active" data-tab="parts">🔧 零件強化</button>
+          <button class="garage-tab" data-tab="beasts">🐉 聖獸核心</button>
+        </div>
+
+        <div class="garage-body">
+          <div class="garage-layout">
+            <div class="preview-box">
+              <canvas id="previewCanvas" width="220" height="220"></canvas>
+              <div class="stat-list" id="garageStats"></div>
+            </div>
+
+            <div class="garage-right">
+              <div class="garage-section mobile-active" id="secParts">
+                <div class="section-title">強化核心零件（改變外觀與物理數值）</div>
+                <div class="parts-list" id="partsList"></div>
+              </div>
+
+              <div class="garage-section" id="secBeasts">
+                <div class="section-title">選擇聖獸核心（決定屬性與必殺技）</div>
+                <div class="beast-grid" id="beastGrid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="garage-footer">
+          <button class="reset-link" id="resetSaveBtn">重設存檔</button>
+          <button class="btn-primary btn-gold" id="garageFightBtn" style="flex:0 0 auto;min-width:160px;">▶ 立即出戰</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // DATA DEFINITIONS
+      // ============================================================
+      const BEASTS = [
+        {
+          id: 'dragoon',
+          name: '蒼龍 DRAGOON',
+          shortName: '蒼龍',
+          type: 'ATK',
+          typeName: '攻擊型',
+          color: '#00f0ff',
+          accent: '#38bdf8',
+          unlockCost: 0,
+          baseAtk: 1.24,
+          baseDef: 0.92,
+          baseSta: 0.90,
+          baseSpd: 1.18,
+          bladeStyle: 'dragon',
+          ultName: '蒼龍龍捲衝!!',
+          ultSub: 'DRAGON STORM',
+          ultDesc: '鎖定對手超高速突進，附帶巨額擊飛與爆裂衝擊'
+        },
+        {
+          id: 'dranzer',
+          name: '烈凰 DRANZER',
+          shortName: '烈凰',
+          type: 'STA',
+          typeName: '持久型',
+          color: '#ff6a00',
+          accent: '#ffb703',
+          unlockCost: 90,
+          baseAtk: 1.00,
+          baseDef: 0.96,
+          baseSta: 1.32,
+          baseSpd: 1.04,
+          bladeStyle: 'phoenix',
+          ultName: '紅蓮烈焰震!!',
+          ultSub: 'FLAME NOVA',
+          ultDesc: '釋放高溫衝擊波震退敵人，並回復 28% 轉速'
+        },
+        {
+          id: 'draciel',
+          name: '玄武 DRACIEL',
+          shortName: '玄武',
+          type: 'DEF',
+          typeName: '防禦型',
+          color: '#00e676',
+          accent: '#69f0ae',
+          unlockCost: 130,
+          baseAtk: 0.95,
+          baseDef: 1.38,
+          baseSta: 1.12,
+          baseSpd: 0.88,
+          bladeStyle: 'turtle',
+          ultName: '玄武金剛壁!!',
+          ultSub: 'AEGIS COUNTER',
+          ultDesc: '3.5 秒絕對反彈護盾，撞擊反震 2 倍並吸收轉速'
+        },
+        {
+          id: 'driger',
+          name: '白虎 DRIGER',
+          shortName: '白虎',
+          type: 'BAL',
+          typeName: '平衡型',
+          color: '#ffd000',
+          accent: '#fff176',
+          unlockCost: 170,
+          baseAtk: 1.14,
+          baseDef: 1.12,
+          baseSta: 1.10,
+          baseSpd: 1.16,
+          bladeStyle: 'tiger',
+          ultName: '虎牙三連閃!!',
+          ultSub: 'TIGER FANG',
+          ultDesc: '連續發動 3 次高爆發追尾猛擊，打亂對手重心'
+        }
+      ];
+
+      const PARTS = [
+        { key: 'ring', name: '攻擊環 Attack Ring', desc: '提升擊飛力與爆裂率，增加外刃鋒利度', baseCost: 35, growth: 1.48, maxLv: 10 },
+        { key: 'disk', name: '重力環 Weight Disk', desc: '提升重量、抗擊飛與護盾耐久', baseCost: 35, growth: 1.48, maxLv: 10 },
+        { key: 'tip', name: '核心軸心 Spin Tip', desc: '提升最大轉速、持久力並降低衝擊耗能', baseCost: 35, growth: 1.48, maxLv: 10 }
+      ];
+
+      const RIVAL_POOL = [
+        { name: '疾風新星', type: 'BAL', color: '#ff3b6b', accent: '#ff8fa3', style: 'tiger', ai: 'balanced', ult: '音速衝鋒!!' },
+        { name: '緋紅戰狼', type: 'ATK', color: '#ff2157', accent: '#ff758f', style: 'dragon', ai: 'rusher', ult: '血狼裂爪!!' },
+        { name: '鋼鐵壁壘', type: 'DEF', color: '#2ec4b6', accent: '#80ffdb', style: 'turtle', ai: 'tank', ult: '絕對防線!!' },
+        { name: '烈日飛隼', type: 'STA', color: '#ff9f1c', accent: '#ffbf69', style: 'phoenix', ai: 'orbiter', ult: '日蝕旋風!!' },
+        { name: '冰霜毒蠍', type: 'ATK', color: '#3a86ff', accent: '#90e0ef', style: 'dragon', ai: 'sniper', ult: '零度穿刺!!' },
+        { name: '黃金聖甲', type: 'DEF', color: '#e9c46a', accent: '#fefae0', style: 'turtle', ai: 'tank', ult: '霸王重壓!!' },
+        { name: '雷光獵豹', type: 'BAL', color: '#f72585', accent: '#ff99c8', style: 'tiger', ai: 'rusher', ult: '雷霆連突!!' }
+      ];
+
+      const BOSS_POOL = [
+        { name: '黑炎魔龍', type: 'ATK', color: '#ff1744', accent: '#ff8a80', style: 'dragon', ai: 'boss_rush', ult: '黑炎滅世破!!' },
+        { name: '雷神麒麟', type: 'BAL', color: '#ffea00', accent: '#ffff8d', style: 'tiger', ai: 'boss_combo', ult: '天雷審判閃!!' },
+        { name: '深淵泰坦', type: 'DEF', color: '#00e5ff', accent: '#84ffff', style: 'turtle', ai: 'boss_tank', ult: '重力崩塌震!!' },
+        { name: '終焉鳳凰', type: 'STA', color: '#ff5722', accent: '#ffcc80', style: 'phoenix', ai: 'boss_nova', ult: '超新星焚天!!' }
+      ];
+
+      // ============================================================
+      // SAVE STATE & HELPERS
+      // ============================================================
+      const SAVE_KEY = 'tall_law_beyblade_v1';
+      const defaultSave = () => ({
+        coins: 40,
+        stage: 1,
+        streak: 0,
+        bestStreak: 0,
+        selectedBeast: 'dragoon',
+        unlockedBeasts: ['dragoon'],
+        parts: { ring: 1, disk: 1, tip: 1 },
+        muted: false
+      });
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return defaultSave();
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultSave(),
+            ...parsed,
+            parts: { ring: 1, disk: 1, tip: 1, ...(parsed.parts || {}) },
+            unlockedBeasts: Array.isArray(parsed.unlockedBeasts) && parsed.unlockedBeasts.length
+              ? parsed.unlockedBeasts
+              : ['dragoon']
+          };
+        } catch {
+          return defaultSave();
+        }
+      }
+
+      let save = loadSave();
+      function persistSave() {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+      }
+
+      function haptic(pattern) {
+        try {
+          if (navigator.vibrate) navigator.vibrate(pattern);
+        } catch {}
+      }
+
+      function getPartCost(partKey) {
+        const def = PARTS.find(p => p.key === partKey);
+        const lv = save.parts[partKey];
+        if (lv >= def.maxLv) return Infinity;
+        return Math.round(def.baseCost * Math.pow(def.growth, lv - 1));
+      }
+
+      function canAffordAnyUpgrade() {
+        for (const p of PARTS) {
+          if (save.coins >= getPartCost(p.key)) return true;
+        }
+        for (const b of BEASTS) {
+          if (!save.unlockedBeasts.includes(b.id) && save.coins >= b.unlockCost) return true;
+        }
+        return false;
+      }
+
+      function getSelectedBeast() {
+        return BEASTS.find(b => b.id === save.selectedBeast) || BEASTS[0];
+      }
+
+      function computePlayerStats() {
+        const b = getSelectedBeast();
+        const r = save.parts.ring;
+        const d = save.parts.disk;
+        const t = save.parts.tip;
+        return {
+          atk: (18 + r * 4.4) * b.baseAtk,
+          mass: (1.05 + d * 0.14) * b.baseDef,
+          burstHp: Math.round((85 + d * 18) * b.baseDef),
+          maxRpm: Math.round((6800 + t * 520) * b.baseSta),
+          drainRate: (185 / (1 + (t - 1) * 0.11)) / b.baseSta,
+          speed: (1.0 + (t - 1) * 0.045) * b.baseSpd,
+          dashCostRatio: Math.max(0.036, 0.072 - (t - 1) * 0.0038),
+          ringLv: r,
+          diskLv: d,
+          tipLv: t
+        };
+      }
+
+      // ============================================================
+      // WEB AUDIO ENGINE
+      // ============================================================
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.humOsc = null;
+          this.humGain = null;
+        }
+
+        ensure() {
+          if (save.muted) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        updateHum(rpmRatio, active) {
+          if (save.muted || !active) {
+            if (this.humGain && this.ctx) {
+              this.humGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+            }
+            return;
+          }
+          const ctx = this.ensure();
+          if (!ctx) return;
+          if (!this.humOsc) {
+            this.humOsc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 260;
+            filter.Q.value = 3;
+            this.humGain = ctx.createGain();
+            this.humGain.gain.value = 0;
+            this.humOsc.type = 'sawtooth';
+            this.humOsc.connect(filter);
+            filter.connect(this.humGain);
+            this.humGain.connect(ctx.destination);
+            this.humOsc.start();
+          }
+          const targetFreq = 75 + rpmRatio * 145;
+          const targetGain = Math.min(0.032, 0.008 + rpmRatio * 0.022);
+          this.humOsc.frequency.setTargetAtTime(targetFreq, ctx.currentTime, 0.06);
+          this.humGain.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.08);
+        }
+
+        playClash(intensity = 0.6) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const v = Math.min(1, Math.max(0.15, intensity));
+
+          const freqs = [920 + Math.random() * 320, 1680 + Math.random() * 480, 2650 + Math.random() * 600];
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = idx === 0 ? 'triangle' : 'square';
+            osc.frequency.setValueAtTime(f, now);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.55, now + 0.14 + v * 0.08);
+            gain.gain.setValueAtTime((0.12 / (idx + 1)) * v, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14 + v * 0.1);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          });
+
+          if (v > 0.45) {
+            const sub = ctx.createOscillator();
+            const sg = ctx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(160, now);
+            sub.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+            sg.gain.setValueAtTime(0.24 * v, now);
+            sg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            sub.connect(sg);
+            sg.connect(ctx.destination);
+            sub.start(now);
+            sub.stop(now + 0.15);
+          }
+        }
+
+        playWallHit(intensity = 0.4) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280 + intensity * 180, now);
+          osc.frequency.exponentialRampToValueAtTime(80, now + 0.08);
+          gain.gain.setValueAtTime(0.11 * Math.min(1, intensity), now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+
+        playDash() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.16);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        }
+
+        playLaunch(isPerfect) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = isPerfect ? [440, 660, 880, 1320] : [300, 450, 600];
+          notes.forEach((n, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = isPerfect ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(n, now + i * 0.045);
+            gain.gain.setValueAtTime(isPerfect ? 0.14 : 0.1, now + i * 0.045);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.045);
+            osc.stop(now + i * 0.045 + 0.26);
+          });
+        }
+
+        playUltimate() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = [330, 440, 554, 659, 880];
+          notes.forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(f, now + i * 0.04);
+            g.gain.setValueAtTime(0.09, now + i * 0.04);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.32);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + i * 0.04);
+            osc.stop(now + i * 0.04 + 0.34);
+          });
+        }
+
+        playBurstExplode() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const bufferSize = ctx.sampleRate * 0.35;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1200, now);
+          filter.frequency.exponentialRampToValueAtTime(180, now + 0.32);
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(0.32, now);
+          ng.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          noise.connect(filter);
+          filter.connect(ng);
+          ng.connect(ctx.destination);
+          noise.start(now);
+
+          const sub = ctx.createOscillator();
+          const sg = ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(180, now);
+          sub.frequency.exponentialRampToValueAtTime(30, now + 0.38);
+          sg.gain.setValueAtTime(0.32, now);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          sub.connect(sg);
+          sg.connect(ctx.destination);
+          sub.start(now);
+          sub.stop(now + 0.42);
+        }
+
+        playWin(victory) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const seq = victory ? [523, 659, 784, 1046] : [392, 349, 311, 261];
+          seq.forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + i * 0.085);
+            g.gain.setValueAtTime(0.13, now + i * 0.085);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.085 + 0.32);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + i * 0.085);
+            osc.stop(now + i * 0.085 + 0.35);
+          });
+        }
+
+        playUpgrade() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [587, 880].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + i * 0.06);
+            g.gain.setValueAtTime(0.12, now + i * 0.06);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.18);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.2);
+          });
+        }
+      }
+
+      const sfx = new SoundEngine();
+
+      // ============================================================
+      // RESPONSIVE CANVAS & STADIUM GEOMETRY
+      // ============================================================
+      const canvas = document.getElementById('arenaCanvas');
+      const ctx = canvas.getContext('2d');
+      const previewCanvas = document.getElementById('previewCanvas');
+      const previewCtx = previewCanvas.getContext('2d');
+
+      const STADIUM_R = 235;
+      const POCKET_ANGLES = [
+        -Math.PI / 2,
+        -Math.PI / 2 + (2 * Math.PI) / 3,
+        -Math.PI / 2 + (4 * Math.PI) / 3
+      ];
+      const POCKET_HALF_ARC = 0.32;
+
+      let gameState = 'title';
+      let player = null;
+      let enemy = null;
+
+      let viewW = 800;
+      let viewH = 600;
+      let scale = 1;
+      let centerX = 400;
+      let centerY = 300;
+      let isNarrowScreen = window.innerWidth <= 680;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = rect.width;
+        viewH = rect.height;
+        isNarrowScreen = window.innerWidth <= 680;
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const minDim = Math.min(viewW, viewH);
+        // Use more of the narrow mobile screen width so the stadium is huge and easy to read
+        const fillRatio = viewW < viewH ? 0.455 : 0.445;
+        scale = Math.max(0.45, (minDim * fillRatio) / STADIUM_R);
+        centerX = viewW / 2;
+        centerY = viewH / 2;
+        if (player) updateStaticHud();
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+      resizeCanvas();
+
+      function screenToArena(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (clientX - rect.left - centerX) / scale,
+          y: (clientY - rect.top - centerY) / scale
+        };
+      }
+
+      function angleDiff(a, b) {
+        let d = a - b;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        return Math.abs(d);
+      }
+
+      // ============================================================
+      // BEYBLADE ENTITIES & DRAWING
+      // ============================================================
+      function createBey(opts) {
+        return {
+          isPlayer: opts.isPlayer,
+          name: opts.name,
+          type: opts.type,
+          color: opts.color,
+          accent: opts.accent,
+          style: opts.style,
+          ultName: opts.ultName,
+          ultSub: opts.ultSub || 'SPECIAL BURST',
+          beastId: opts.beastId || 'rival',
+          isBoss: !!opts.isBoss,
+          ai: opts.ai || 'balanced',
+
+          x: opts.x,
+          y: opts.y,
+          vx: opts.vx || 0,
+          vy: opts.vy || 0,
+          radius: opts.isBoss ? 29 : 25,
+          spinAngle: Math.random() * Math.PI * 2,
+
+          atk: opts.atk,
+          mass: opts.mass,
+          maxRpm: opts.maxRpm,
+          rpm: opts.maxRpm,
+          drainRate: opts.drainRate,
+          speed: opts.speed,
+          dashCostRatio: opts.dashCostRatio || 0.06,
+
+          maxBurstHp: opts.burstHp,
+          burstHp: opts.burstHp,
+          ultCharge: 0,
+
+          ringLv: opts.ringLv || 1,
+          diskLv: opts.diskLv || 1,
+          tipLv: opts.tipLv || 1,
+
+          dashCd: 0,
+          dashTimer: 0,
+          shieldTimer: 0,
+          tigerFlurry: 0,
+          tigerTick: 0,
+          flashTimer: 0,
+          aiDecisionTimer: 0.45 + Math.random() * 0.4,
+          alive: true,
+          burstOut: false,
+          ringOut: false,
+          trail: []
+        };
+      }
+
+      function buildEnemyForStage(stage) {
+        const isBoss = stage % 5 === 0;
+        const pool = isBoss ? BOSS_POOL : RIVAL_POOL;
+        const tpl = isBoss
+          ? pool[(Math.floor(stage / 5) - 1) % pool.length]
+          : pool[(stage - 1) % pool.length];
+
+        const tier = stage - 1;
+        const bossMult = isBoss ? 1.24 : 1.0;
+
+        const typeAtk = tpl.type === 'ATK' ? 1.22 : tpl.type === 'BAL' ? 1.08 : 0.94;
+        const typeDef = tpl.type === 'DEF' ? 1.28 : tpl.type === 'BAL' ? 1.08 : 0.94;
+        const typeSta = tpl.type === 'STA' ? 1.26 : tpl.type === 'BAL' ? 1.06 : 0.94;
+
+        const atk = (17 + tier * 3.5) * typeAtk * bossMult;
+        const mass = (0.98 + tier * 0.095) * typeDef * (isBoss ? 1.16 : 1.0);
+        const burstHp = Math.round((72 + tier * 15) * typeDef * bossMult);
+        const maxRpm = Math.round((6200 + tier * 420) * typeSta * bossMult);
+        const drainRate = (195 / (1 + tier * 0.065)) / typeSta;
+        const speed = 0.94 + Math.min(0.45, tier * 0.032) + (isBoss ? 0.08 : 0);
+
+        return createBey({
+          isPlayer: false,
+          name: isBoss ? `BOSS ${tpl.name}` : tpl.name,
+          type: tpl.type,
+          color: tpl.color,
+          accent: tpl.accent,
+          style: tpl.style,
+          ultName: tpl.ult,
+          ultSub: isBoss ? 'BOSS OVERDRIVE' : 'RIVAL BURST',
+          isBoss,
+          ai: tpl.ai,
+          x: 115,
+          y: -15,
+          vx: 0,
+          vy: 0,
+          atk,
+          mass,
+          burstHp,
+          maxRpm,
+          drainRate,
+          speed,
+          ringLv: Math.min(10, 1 + Math.floor(stage * 0.7)),
+          diskLv: Math.min(10, 1 + Math.floor(stage * 0.7)),
+          tipLv: Math.min(10, 1 + Math.floor(stage * 0.6))
+        });
+      }
+
+      function drawBeyblade(c, bey, t) {
+        if (bey.burstOut) return;
+
+        if (bey.trail.length > 1) {
+          c.save();
+          for (let i = 1; i < bey.trail.length; i++) {
+            const p0 = bey.trail[i - 1];
+            const p1 = bey.trail[i];
+            const frac = i / bey.trail.length;
+            c.beginPath();
+            c.moveTo(p0.x, p0.y);
+            c.lineTo(p1.x, p1.y);
+            c.strokeStyle = bey.dashTimer > 0 ? '#ffffff' : bey.color;
+            c.globalAlpha = frac * (bey.dashTimer > 0 ? 0.68 : 0.34);
+            c.lineWidth = bey.radius * (0.4 + frac * 0.95);
+            c.lineCap = 'round';
+            c.stroke();
+          }
+          c.restore();
+        }
+
+        const rpmRatio = Math.max(0, Math.min(1, bey.rpm / bey.maxRpm));
+        const wobble = rpmRatio < 0.25 ? (0.25 - rpmRatio) * 18 : 0;
+        const wx = wobble ? Math.cos(t * 26) * wobble : 0;
+        const wy = wobble ? Math.sin(t * 26) * wobble : 0;
+
+        c.save();
+        c.translate(bey.x + wx, bey.y + wy);
+
+        if (bey.shieldTimer > 0) {
+          c.save();
+          c.beginPath();
+          c.arc(0, 0, bey.radius + 14 + Math.sin(t * 18) * 2.5, 0, Math.PI * 2);
+          c.strokeStyle = '#00e676';
+          c.lineWidth = 4;
+          c.shadowColor = '#00e676';
+          c.shadowBlur = 18;
+          c.stroke();
+          c.fillStyle = 'rgba(0, 230, 118, 0.14)';
+          c.fill();
+          c.restore();
+        }
+
+        if (bey.isBoss) {
+          c.save();
+          c.beginPath();
+          c.arc(0, 0, bey.radius + 9 + Math.sin(t * 10) * 2, 0, Math.PI * 2);
+          c.strokeStyle = bey.color;
+          c.globalAlpha = 0.45;
+          c.lineWidth = 2.5;
+          c.setLineDash([8, 6]);
+          c.rotate(-t * 3);
+          c.stroke();
+          c.restore();
+        }
+
+        const glowGrad = c.createRadialGradient(0, 0, bey.radius * 0.3, 0, 0, bey.radius * 1.6);
+        glowGrad.addColorStop(0, bey.color);
+        glowGrad.addColorStop(0.55, bey.color + '44');
+        glowGrad.addColorStop(1, 'transparent');
+        c.save();
+        c.globalAlpha = 0.28 + rpmRatio * 0.42 + (bey.dashTimer > 0 ? 0.3 : 0);
+        c.fillStyle = glowGrad;
+        c.beginPath();
+        c.arc(0, 0, bey.radius * 1.6, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+
+        c.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        c.beginPath();
+        c.ellipse(3, 6, bey.radius * 0.98, bey.radius * 0.85, 0, 0, Math.PI * 2);
+        c.fill();
+
+        c.rotate(bey.spinAngle);
+
+        const r = bey.radius;
+        const bladeCount = bey.style === 'dragon' ? 4 : bey.style === 'phoenix' ? 3 : bey.style === 'turtle' ? 6 : 5;
+        const spikeBoost = 1 + (bey.ringLv - 1) * 0.032;
+
+        c.save();
+        c.beginPath();
+        for (let i = 0; i < bladeCount; i++) {
+          const a0 = (i / bladeCount) * Math.PI * 2;
+          const a1 = a0 + (Math.PI * 2 / bladeCount) * 0.42;
+          const a2 = a0 + (Math.PI * 2 / bladeCount) * 0.82;
+          const outerR = r * (bey.style === 'turtle' ? 1.03 : 1.08) * Math.min(1.22, spikeBoost);
+          const innerR = r * 0.72;
+          if (i === 0) c.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+          else c.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+          c.quadraticCurveTo(
+            Math.cos(a1) * outerR * 1.12,
+            Math.sin(a1) * outerR * 1.12,
+            Math.cos(a2) * outerR,
+            Math.sin(a2) * outerR
+          );
+        }
+        c.closePath();
+        c.fillStyle = bey.flashTimer > 0 ? '#ffffff' : bey.color;
+        c.shadowColor = bey.color;
+        c.shadowBlur = bey.dashTimer > 0 ? 20 : 10;
+        c.fill();
+        c.lineWidth = 1.6;
+        c.strokeStyle = '#ffffff';
+        c.stroke();
+        c.restore();
+
+        const diskR = r * (0.68 + Math.min(0.14, (bey.diskLv - 1) * 0.015));
+        const sides = bey.diskLv >= 5 ? 8 : 6;
+        c.beginPath();
+        for (let i = 0; i < sides; i++) {
+          const a = (i / sides) * Math.PI * 2;
+          const px = Math.cos(a) * diskR;
+          const py = Math.sin(a) * diskR;
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.closePath();
+        const metalGrad = c.createLinearGradient(-diskR, -diskR, diskR, diskR);
+        metalGrad.addColorStop(0, '#eef6ff');
+        metalGrad.addColorStop(0.5, '#6c7fa3');
+        metalGrad.addColorStop(1, '#dce8ff');
+        c.fillStyle = metalGrad;
+        c.fill();
+        c.lineWidth = 1.4;
+        c.strokeStyle = '#091126';
+        c.stroke();
+
+        c.beginPath();
+        c.arc(0, 0, r * 0.44, 0, Math.PI * 2);
+        c.fillStyle = '#091024';
+        c.fill();
+        c.lineWidth = 2.2;
+        c.strokeStyle = bey.accent;
+        c.stroke();
+
+        c.beginPath();
+        if (bey.style === 'dragon') {
+          c.moveTo(0, -r * 0.28);
+          c.lineTo(r * 0.24, r * 0.18);
+          c.lineTo(0, r * 0.06);
+          c.lineTo(-r * 0.24, r * 0.18);
+        } else if (bey.style === 'phoenix') {
+          c.moveTo(0, -r * 0.3);
+          c.lineTo(r * 0.28, 0);
+          c.lineTo(0, r * 0.28);
+          c.lineTo(-r * 0.28, 0);
+        } else if (bey.style === 'turtle') {
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            const px = Math.cos(a) * r * 0.24;
+            const py = Math.sin(a) * r * 0.24;
+            if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+          }
+        } else {
+          for (let i = 0; i < 4; i++) {
+            const a = (i / 4) * Math.PI * 2;
+            c.lineTo(Math.cos(a) * r * 0.28, Math.sin(a) * r * 0.28);
+            c.lineTo(Math.cos(a + 0.4) * r * 0.11, Math.sin(a + 0.4) * r * 0.11);
+          }
+        }
+        c.closePath();
+        c.fillStyle = bey.color;
+        c.fill();
+
+        if (rpmRatio > 0.45) {
+          c.beginPath();
+          c.arc(0, 0, r * 1.06, 0, Math.PI * 1.15);
+          c.strokeStyle = '#ffffff';
+          c.globalAlpha = (rpmRatio - 0.45) * 0.55;
+          c.lineWidth = 2;
+          c.stroke();
+        }
+
+        c.restore();
+
+        // Burst armor ring indicator
+        const pips = Math.ceil((bey.burstHp / bey.maxBurstHp) * 3);
+        c.save();
+        c.translate(bey.x + wx, bey.y + wy);
+        for (let i = 0; i < 3; i++) {
+          const startA = -Math.PI / 2 + i * ((Math.PI * 2) / 3) + 0.15;
+          const endA = startA + ((Math.PI * 2) / 3) - 0.3;
+          c.beginPath();
+          c.arc(0, 0, r + 5.5, startA, endA);
+          c.strokeStyle = i < pips ? (bey.isPlayer ? '#ffd000' : '#ff6b8d') : 'rgba(255,255,255,0.12)';
+          c.lineWidth = 2.2;
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      // ============================================================
+      // VFX PARTICLES
+      // ============================================================
+      let sparks = [];
+      let shockwaves = [];
+      let floatTexts = [];
+      let shards = [];
+
+      function spawnSparks(x, y, count, color, speed = 260) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (0.35 + Math.random() * 0.9) * speed;
+          sparks.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.22 + Math.random() * 0.28,
+            maxLife: 0.5,
+            size: 1.8 + Math.random() * 2.6,
+            color: Math.random() < 0.35 ? '#ffffff' : color
+          });
+        }
+      }
+
+      function spawnShockwave(x, y, maxR, color, lineWidth = 4) {
+        shockwaves.push({ x, y, r: 12, maxR, color, lineWidth, life: 0.32, maxLife: 0.32 });
+      }
+
+      function spawnFloatText(x, y, text, color = '#ffd000', size = 18) {
+        floatTexts.push({ x, y, vy: -56, text, color, size, life: 0.72, maxLife: 0.72 });
+      }
+
+      function spawnBurstShards(bey) {
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 + Math.random() * 0.3;
+          const spd = 190 + Math.random() * 260;
+          shards.push({
+            x: bey.x, y: bey.y,
+            vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 24,
+            size: 7 + Math.random() * 9,
+            color: i % 2 === 0 ? bey.color : '#dce8ff',
+            life: 1.4, maxLife: 1.4
+          });
+        }
+      }
+
+      // ============================================================
+      // GAME STATE & FLOW
+      // ============================================================
+      let time = 0;
+      let hitstopTimer = 0;
+      let slowmoTimer = 0;
+      let pendingResult = null;
+      let shakeMag = 0;
+
+      const pointer = {
+        x: 0,
+        y: 0,
+        active: false,
+        touchDownTime: 0,
+        touchDownX: 0,
+        touchDownY: 0,
+        touchId: null
+      };
+
+      const launch = { charging: false, power: 0, dir: 1, speed: 1.48 };
+
+      let cutinTimeout = null;
+      function showCutin(sub, main, borderColor) {
+        const el = document.getElementById('cutinBanner');
+        document.getElementById('cutinSub').textContent = sub;
+        const mainEl = document.getElementById('cutinMain');
+        mainEl.textContent = main;
+        mainEl.style.textShadow = `0 0 28px ${borderColor}`;
+        el.style.borderTopColor = borderColor;
+        el.style.borderBottomColor = borderColor;
+        el.classList.add('show');
+        clearTimeout(cutinTimeout);
+        cutinTimeout = setTimeout(() => el.classList.remove('show'), 800);
+      }
+
+      function setupAttractMode() {
+        const pStats = computePlayerStats();
+        const b = getSelectedBeast();
+        player = createBey({
+          isPlayer: true, name: b.name, type: b.type, color: b.color, accent: b.accent,
+          style: b.bladeStyle, ultName: b.ultName, ultSub: b.ultSub, beastId: b.id,
+          x: -95, y: -20, vx: 40, vy: 155, ...pStats
+        });
+        enemy = buildEnemyForStage(save.stage);
+        enemy.x = 95; enemy.y = 20; enemy.vx = -40; enemy.vy = -155;
+        updateStaticHud();
+      }
+
+      function beginLaunchPhase() {
+        gameState = 'launch';
+        sparks = []; shockwaves = []; floatTexts = []; shards = [];
+        pendingResult = null; slowmoTimer = 0; hitstopTimer = 0;
+        pointer.active = false;
+        pointer.touchId = null;
+
+        const pStats = computePlayerStats();
+        const b = getSelectedBeast();
+        player = createBey({
+          isPlayer: true, name: b.name, type: b.type, color: b.color, accent: b.accent,
+          style: b.bladeStyle, ultName: b.ultName, ultSub: b.ultSub, beastId: b.id,
+          x: -112, y: 20, vx: 0, vy: 0, ...pStats
+        });
+        enemy = buildEnemyForStage(save.stage);
+        enemy.x = 112; enemy.y = -20;
+
+        launch.charging = false;
+        launch.power = 0;
+        launch.dir = 1;
+
+        document.getElementById('titleOverlay').classList.remove('visible');
+        document.getElementById('resultOverlay').classList.remove('visible');
+        document.getElementById('garageOverlay').classList.remove('visible');
+        document.getElementById('launchUi').classList.add('visible');
+        document.getElementById('launchFill').style.width = '0%';
+        document.getElementById('launchNeedle').style.left = '0%';
+        const lb = document.getElementById('launchBtn');
+        lb.classList.remove('charging');
+        lb.textContent = '按住蓄力 ・ 放開發射';
+        document.getElementById('launchTitle').textContent = enemy.isBoss
+          ? `⚠ BOSS · ST.${String(save.stage).padStart(2, '0')}`
+          : `3 · 2 · 1 · GO SHOOT!`;
+
+        updateStaticHud();
+        updateLiveHud();
+      }
+
+      function executeLaunch() {
+        if (gameState !== 'launch') return;
+        const p = launch.power;
+        const isPerfect = p >= 0.72 && p <= 0.90;
+        const quality = isPerfect ? 1.22 : (0.68 + p * 0.42);
+
+        player.rpm = Math.round(player.maxRpm * Math.min(1.22, quality));
+        if (isPerfect) player.maxRpm = Math.max(player.maxRpm, player.rpm);
+        player.ultCharge = isPerfect ? 28 : 10;
+
+        const pSpd = 210 + quality * 130;
+        player.vx = pSpd * 0.52;
+        player.vy = -pSpd * 0.85;
+
+        const eQual = 0.84 + Math.min(0.24, save.stage * 0.015) + Math.random() * 0.1;
+        enemy.rpm = Math.round(enemy.maxRpm * eQual);
+        const eSpd = 200 + eQual * 120;
+        enemy.vx = -eSpd * 0.52;
+        enemy.vy = eSpd * 0.85;
+
+        document.getElementById('launchUi').classList.remove('visible');
+        gameState = 'battle';
+
+        sfx.playLaunch(isPerfect);
+        haptic(isPerfect ? [18, 25, 38] : 18);
+        spawnShockwave(player.x, player.y, 120, isPerfect ? '#ffd000' : player.color, isPerfect ? 6 : 4);
+        spawnShockwave(enemy.x, enemy.y, 95, enemy.color, 3);
+        spawnSparks(player.x, player.y, isPerfect ? 26 : 12, isPerfect ? '#ffd000' : player.color, 260);
+
+        if (isPerfect) {
+          showCutin('PERFECT LAUNCH!!', '極限發射 +22% RPM', '#ffd000');
+          shakeMag = 7;
+        } else if (enemy.isBoss) {
+          showCutin('WARNING // BOSS', enemy.name, enemy.color);
+          shakeMag = 6;
+        } else {
+          spawnFloatText(player.x, player.y - 34, 'GO SHOOT!', '#00f0ff', 22);
+        }
+      }
+
+      // ============================================================
+      // SKILLS & AI
+      // ============================================================
+      function triggerDash(bey, targetX, targetY, powerMult = 1.0) {
+        if (!bey || !bey.alive || bey.dashCd > 0) return false;
+        const cost = bey.maxRpm * bey.dashCostRatio;
+        if (bey.rpm <= cost * 1.15) return false;
+
+        let dx = targetX - bey.x;
+        let dy = targetY - bey.y;
+        const len = Math.hypot(dx, dy) || 1;
+        dx /= len; dy /= len;
+
+        const impulse = (310 + bey.speed * 135) * powerMult;
+        bey.vx = bey.vx * 0.35 + dx * impulse;
+        bey.vy = bey.vy * 0.35 + dy * impulse;
+        bey.rpm = Math.max(100, bey.rpm - cost);
+        bey.dashCd = bey.isPlayer ? 0.62 : 0.95;
+        bey.dashTimer = 0.24;
+
+        spawnSparks(bey.x - dx * bey.radius, bey.y - dy * bey.radius, 12, bey.color, 200);
+        spawnShockwave(bey.x, bey.y, 58, bey.color, 2.5);
+        if (bey.isPlayer) {
+          sfx.playDash();
+          haptic(14);
+        }
+        return true;
+      }
+
+      function triggerSmartPlayerDash() {
+        if (gameState !== 'battle' || !player || !player.alive) return;
+        let tx = enemy.x + enemy.vx * 0.12;
+        let ty = enemy.y + enemy.vy * 0.12;
+        if (pointer.active) {
+          tx = pointer.x;
+          ty = pointer.y;
+        }
+        triggerDash(player, tx, ty);
+      }
+
+      function triggerUltimate(bey, opp) {
+        if (!bey || !opp || !bey.alive || bey.ultCharge < 100) return false;
+        bey.ultCharge = 0;
+        sfx.playUltimate();
+        if (bey.isPlayer) haptic([25, 25, 50]);
+        showCutin(bey.ultSub, bey.ultName, bey.color);
+        spawnShockwave(bey.x, bey.y, 175, bey.color, 6);
+        spawnSparks(bey.x, bey.y, 32, bey.color, 340);
+        shakeMag = 10;
+
+        if (bey.style === 'dragon') {
+          const dx = opp.x - bey.x;
+          const dy = opp.y - bey.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const spd = 610 + bey.speed * 100;
+          bey.vx = (dx / len) * spd;
+          bey.vy = (dy / len) * spd;
+          bey.dashTimer = 0.55;
+          bey.rpm = Math.min(bey.maxRpm, bey.rpm + bey.maxRpm * 0.12);
+        } else if (bey.style === 'phoenix') {
+          bey.rpm = Math.min(bey.maxRpm, bey.rpm + bey.maxRpm * 0.28);
+          spawnShockwave(bey.x, bey.y, 240, '#ff6a00', 8);
+          const dx = opp.x - bey.x;
+          const dy = opp.y - bey.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          if (dist < 220) {
+            const push = (1 - dist / 240) * 520 + 210;
+            opp.vx += (dx / dist) * push;
+            opp.vy += (dy / dist) * push;
+            opp.burstHp -= bey.atk * 0.65;
+            opp.rpm = Math.max(0, opp.rpm - opp.maxRpm * 0.14);
+            opp.flashTimer = 0.22;
+            spawnFloatText(opp.x, opp.y - 30, 'FLAME NOVA!', '#ff6a00', 20);
+          }
+        } else if (bey.style === 'turtle') {
+          bey.shieldTimer = 3.5;
+          bey.rpm = Math.min(bey.maxRpm, bey.rpm + bey.maxRpm * 0.15);
+          bey.burstHp = Math.min(bey.maxBurstHp, bey.burstHp + bey.maxBurstHp * 0.25);
+        } else {
+          bey.tigerFlurry = 3;
+          bey.tigerTick = 0;
+          bey.rpm = Math.min(bey.maxRpm, bey.rpm + bey.maxRpm * 0.12);
+        }
+        return true;
+      }
+
+      function updateAI(aiBey, target, dt) {
+        if (!aiBey.alive || !target.alive) return;
+
+        if (aiBey.ultCharge >= 100 && Math.random() < dt * 2.2) {
+          triggerUltimate(aiBey, target);
+          return;
+        }
+
+        const distCenter = Math.hypot(aiBey.x, aiBey.y);
+        let aimX = target.x;
+        let aimY = target.y;
+
+        if (aiBey.ai === 'tank' || aiBey.ai === 'boss_tank') {
+          aimX = target.x * 0.35;
+          aimY = target.y * 0.35;
+        } else if (aiBey.ai === 'orbiter') {
+          const ang = Math.atan2(aiBey.y, aiBey.x) + 0.85;
+          aimX = Math.cos(ang) * 90;
+          aimY = Math.sin(ang) * 90;
+        }
+
+        if (distCenter > STADIUM_R * 0.72) {
+          aimX = 0; aimY = 0;
+        }
+
+        const steerX = aimX - aiBey.x;
+        const steerY = aimY - aiBey.y;
+        const steerLen = Math.hypot(steerX, steerY) || 1;
+        const steerForce = (aiBey.isBoss ? 145 : 105) * aiBey.speed;
+        aiBey.vx += (steerX / steerLen) * steerForce * dt;
+        aiBey.vy += (steerY / steerLen) * steerForce * dt;
+
+        aiBey.aiDecisionTimer -= dt;
+        if (aiBey.aiDecisionTimer <= 0) {
+          const baseFreq = Math.max(0.7, 1.85 - save.stage * 0.08);
+          aiBey.aiDecisionTimer = baseFreq * (0.7 + Math.random() * 0.6);
+
+          const distToTarget = Math.hypot(target.x - aiBey.x, target.y - aiBey.y);
+          const targetNearEdge = Math.hypot(target.x, target.y) > STADIUM_R * 0.56;
+          const wantsRush = aiBey.ai.includes('rush') || aiBey.ai.includes('boss') || targetNearEdge;
+
+          if (distCenter > STADIUM_R * 0.76) {
+            triggerDash(aiBey, 0, 0, 0.85);
+          } else if (wantsRush && distToTarget < 270 && aiBey.rpm > aiBey.maxRpm * 0.35) {
+            triggerDash(aiBey, target.x + target.vx * 0.14, target.y + target.vy * 0.14, aiBey.isBoss ? 1.05 : 0.88);
+          } else if (distToTarget < 190 && Math.random() < 0.45 && aiBey.rpm > aiBey.maxRpm * 0.45) {
+            triggerDash(aiBey, target.x, target.y, 0.82);
+          }
+        }
+      }
+
+      // ============================================================
+      // PHYSICS & COLLISION
+      // ============================================================
+      function stepBeyPhysics(bey, opp, dt, isAttract) {
+        if (!bey.alive) return;
+
+        if (bey.dashCd > 0) bey.dashCd = Math.max(0, bey.dashCd - dt);
+        if (bey.dashTimer > 0) bey.dashTimer = Math.max(0, bey.dashTimer - dt);
+        if (bey.shieldTimer > 0) bey.shieldTimer = Math.max(0, bey.shieldTimer - dt);
+        if (bey.flashTimer > 0) bey.flashTimer = Math.max(0, bey.flashTimer - dt);
+
+        if (bey.tigerFlurry > 0) {
+          bey.tigerTick -= dt;
+          if (bey.tigerTick <= 0 && opp && opp.alive) {
+            bey.tigerFlurry--;
+            bey.tigerTick = 0.24;
+            const dx = opp.x - bey.x;
+            const dy = opp.y - bey.y;
+            const len = Math.hypot(dx, dy) || 1;
+            bey.vx = (dx / len) * 520;
+            bey.vy = (dy / len) * 520;
+            bey.dashTimer = 0.22;
+            spawnShockwave(bey.x, bey.y, 70, bey.color, 3);
+            sfx.playDash();
+          }
+        }
+
+        if (bey.isPlayer && !isAttract && pointer.active) {
+          const dx = pointer.x - bey.x;
+          const dy = pointer.y - bey.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 14) {
+            const steer = 150 * bey.speed;
+            bey.vx += (dx / d) * steer * dt;
+            bey.vy += (dy / d) * steer * dt;
+          }
+        }
+
+        const dist = Math.hypot(bey.x, bey.y);
+        if (dist > 1) {
+          const normDist = dist / STADIUM_R;
+          const bowlPull = (165 + normDist * 260) * normDist;
+          bey.vx -= (bey.x / dist) * bowlPull * dt;
+          bey.vy -= (bey.y / dist) * bowlPull * dt;
+
+          if (normDist > 0.74 && normDist < 0.96) {
+            const tx = -bey.y / dist;
+            const ty = bey.x / dist;
+            const tangentialDir = (bey.vx * tx + bey.vy * ty) >= 0 ? 1 : -1;
+            bey.vx += tx * tangentialDir * 95 * dt;
+            bey.vy += ty * tangentialDir * 95 * dt;
+          }
+        }
+
+        const drag = Math.pow(0.76, dt);
+        bey.vx *= drag;
+        bey.vy *= drag;
+
+        const spd = Math.hypot(bey.vx, bey.vy);
+        if (spd > 760) {
+          bey.vx = (bey.vx / spd) * 760;
+          bey.vy = (bey.vy / spd) * 760;
+        }
+
+        bey.x += bey.vx * dt;
+        bey.y += bey.vy * dt;
+
+        const rpmRatio = Math.max(0, bey.rpm / bey.maxRpm);
+        bey.spinAngle += (9 + rpmRatio * 34) * dt * (bey.isPlayer ? 1 : -1);
+
+        if (!isAttract) {
+          const speedPenalty = spd * 0.09;
+          bey.rpm = Math.max(0, bey.rpm - (bey.drainRate + speedPenalty) * dt);
+          if (bey.rpm <= 0) {
+            bey.alive = false;
+            triggerFinish(bey.isPlayer ? 'enemy' : 'player', 'SPIN');
+            return;
+          }
+        }
+
+        bey.trail.push({ x: bey.x, y: bey.y });
+        if (bey.trail.length > 13) bey.trail.shift();
+
+        const newDist = Math.hypot(bey.x, bey.y);
+        if (newDist + bey.radius > STADIUM_R) {
+          const ang = Math.atan2(bey.y, bey.x);
+          let minPocketDiff = Infinity;
+          for (const pa of POCKET_ANGLES) {
+            const diff = angleDiff(ang, pa);
+            if (diff < minPocketDiff) minPocketDiff = diff;
+          }
+
+          if (!isAttract && minPocketDiff < POCKET_HALF_ARC - 0.04) {
+            if (newDist > STADIUM_R + bey.radius * 0.65) {
+              bey.alive = false;
+              bey.ringOut = true;
+              spawnShockwave(bey.x, bey.y, 130, '#ff2157', 5);
+              spawnSparks(bey.x, bey.y, 28, '#ff2157', 300);
+              sfx.playBurstExplode();
+              haptic([35, 30, 75]);
+              triggerFinish(bey.isPlayer ? 'enemy' : 'player', 'RINGOUT');
+              return;
+            }
+          } else {
+            const nx = bey.x / (newDist || 1);
+            const ny = bey.y / (newDist || 1);
+            bey.x = nx * (STADIUM_R - bey.radius);
+            bey.y = ny * (STADIUM_R - bey.radius);
+
+            const vn = bey.vx * nx + bey.vy * ny;
+            if (vn > 0) {
+              const bounce = 0.78;
+              bey.vx -= (1 + bounce) * vn * nx;
+              bey.vy -= (1 + bounce) * vn * ny;
+              if (vn > 85) {
+                spawnSparks(bey.x + nx * bey.radius, bey.y + ny * bey.radius, 6, bey.color, 150);
+                if (!isAttract) sfx.playWallHit(vn / 360);
+                bey.rpm = Math.max(0, bey.rpm - vn * 0.35);
+              }
+            }
+          }
+        }
+      }
+
+      function resolveBeyCollision(a, b, isAttract) {
+        if (!a.alive || !b.alive) return;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = a.radius + b.radius;
+
+        if (dist >= minDist || dist === 0) return;
+
+        const nx = dx / dist;
+        const ny = dy / dist;
+
+        const overlap = minDist - dist;
+        const totalMass = a.mass + b.mass;
+        a.x -= nx * overlap * (b.mass / totalMass);
+        a.y -= ny * overlap * (b.mass / totalMass);
+        b.x += nx * overlap * (a.mass / totalMass);
+        b.y += ny * overlap * (a.mass / totalMass);
+
+        const rvx = b.vx - a.vx;
+        const rvy = b.vy - a.vy;
+        const velAlongNormal = rvx * nx + rvy * ny;
+
+        const closingSpeed = Math.max(135, -velAlongNormal);
+        const aDashBoost = a.dashTimer > 0 ? 1.55 : 1.0;
+        const bDashBoost = b.dashTimer > 0 ? 1.55 : 1.0;
+        const aShieldReflect = a.shieldTimer > 0 ? 1.85 : 1.0;
+        const bShieldReflect = b.shieldTimer > 0 ? 1.85 : 1.0;
+
+        const baseImpulse = closingSpeed * 1.18;
+        const knockOnB = (baseImpulse * (a.atk / 22) * aDashBoost * aShieldReflect) / b.mass;
+        const knockOnA = (baseImpulse * (b.atk / 22) * bDashBoost * bShieldReflect) / a.mass;
+
+        a.vx -= nx * Math.min(540, knockOnA * 0.85);
+        a.vy -= ny * Math.min(540, knockOnA * 0.85);
+        b.vx += nx * Math.min(540, knockOnB * 0.85);
+        b.vy += ny * Math.min(540, knockOnB * 0.85);
+
+        const tx = -ny;
+        const ty = nx;
+        const spinKick = 55;
+        a.vx += tx * spinKick;
+        a.vy += ty * spinKick;
+        b.vx -= tx * spinKick;
+        b.vy -= ty * spinKick;
+
+        const cx = (a.x + b.x) / 2;
+        const cy = (a.y + b.y) / 2;
+        const intensity = Math.min(1, closingSpeed / 420);
+
+        spawnSparks(cx, cy, Math.round(10 + intensity * 24), '#ffd000', 220 + intensity * 240);
+        spawnShockwave(cx, cy, 48 + intensity * 65, intensity > 0.65 ? '#ffffff' : '#00f0ff', 2 + intensity * 3);
+
+        if (isAttract) return;
+
+        a.flashTimer = 0.08;
+        b.flashTimer = 0.08;
+        sfx.playClash(intensity);
+        haptic(intensity > 0.7 ? 24 : 10);
+        shakeMag = Math.max(shakeMag, 3 + intensity * 10);
+
+        if (intensity > 0.55) {
+          hitstopTimer = Math.max(hitstopTimer, intensity > 0.82 ? 0.062 : 0.032);
+        }
+
+        const ultGain = 9 + intensity * 15;
+        a.ultCharge = Math.min(100, a.ultCharge + ultGain * (a.dashTimer > 0 ? 1.3 : 1));
+        b.ultCharge = Math.min(100, b.ultCharge + ultGain * (b.dashTimer > 0 ? 1.3 : 1));
+
+        const dmgToB = (a.atk * (0.36 + intensity * 0.65) * aDashBoost * aShieldReflect) / (b.shieldTimer > 0 ? 3.2 : 1);
+        const dmgToA = (b.atk * (0.36 + intensity * 0.65) * bDashBoost * bShieldReflect) / (a.shieldTimer > 0 ? 3.2 : 1);
+
+        b.rpm = Math.max(0, b.rpm - dmgToB * 13);
+        a.rpm = Math.max(0, a.rpm - dmgToA * 13);
+
+        if (a.shieldTimer > 0) {
+          a.rpm = Math.min(a.maxRpm, a.rpm + dmgToB * 8);
+          spawnFloatText(cx, cy - 24, 'COUNTER!!', '#00e676', 19);
+        } else if (b.shieldTimer > 0) {
+          b.rpm = Math.min(b.maxRpm, b.rpm + dmgToA * 8);
+        } else if (intensity > 0.72) {
+          spawnFloatText(cx, cy - 22, a.dashTimer > 0 ? 'SMASH!!' : 'CLASH!', '#ffd000', 18);
+        }
+
+        b.burstHp -= dmgToB;
+        a.burstHp -= dmgToA;
+
+        if (b.burstHp <= 0) {
+          b.alive = false;
+          b.burstOut = true;
+          spawnBurstShards(b);
+          spawnShockwave(b.x, b.y, 210, '#ffd000', 8);
+          spawnSparks(b.x, b.y, 45, '#ffd000', 420);
+          sfx.playBurstExplode();
+          haptic([40, 30, 85]);
+          triggerFinish('player', 'BURST');
+        } else if (a.burstHp <= 0) {
+          a.alive = false;
+          a.burstOut = true;
+          spawnBurstShards(a);
+          spawnShockwave(a.x, a.y, 210, '#ff2157', 8);
+          spawnSparks(a.x, a.y, 45, '#ff2157', 420);
+          sfx.playBurstExplode();
+          haptic([40, 30, 85]);
+          triggerFinish('enemy', 'BURST');
+        }
+      }
+
+      // ============================================================
+      // FINISH & REWARDS
+      // ============================================================
+      function triggerFinish(winner, type) {
+        if (gameState !== 'battle') return;
+        gameState = 'finish_slowmo';
+        slowmoTimer = 0.85;
+        shakeMag = 14;
+        pendingResult = { winner, type };
+
+        const map = {
+          BURST: ['BURST FINISH!!', '爆裂擊碎!!', '#ffd000'],
+          RINGOUT: ['RING OUT FINISH!!', '擊飛出場!!', '#00f0ff'],
+          SPIN: ['SPIN FINISH!!', '持久制勝!!', '#00e676']
+        };
+        const [sub, main, col] = map[type];
+        showCutin(sub, main, winner === 'player' ? col : '#ff2157');
+      }
+
+      function finalizeMatchResult() {
+        gameState = 'result';
+        sfx.updateHum(0, false);
+
+        const { winner, type } = pendingResult;
+        const playerWon = winner === 'player';
+        const isBoss = enemy.isBoss;
+
+        const baseReward = 26 + save.stage * 9 + (isBoss ? 55 : 0);
+        const typeMult = type === 'BURST' ? 1.75 : type === 'RINGOUT' ? 1.38 : 1.0;
+
+        let earned = 0;
+        if (playerWon) {
+          save.streak += 1;
+          if (save.streak > save.bestStreak) save.bestStreak = save.streak;
+          const streakMult = Math.min(2.6, 1 + (save.streak - 1) * 0.16);
+          earned = Math.round(baseReward * typeMult * streakMult);
+          save.coins += earned;
+          save.stage += 1;
+        } else {
+          earned = Math.round(baseReward * 0.42);
+          save.coins += earned;
+          save.streak = 0;
+        }
+
+        persistSave();
+        sfx.playWin(playerWon);
+        updateStaticHud();
+
+        const finishNames = {
+          BURST: '爆裂擊碎 (+75% 電能幣)',
+          RINGOUT: '擊飛出場 (+38% 電能幣)',
+          SPIN: '持久決勝'
+        };
+        const badgeEl = document.getElementById('resultFinishType');
+        badgeEl.textContent = finishNames[type];
+        badgeEl.style.color = type === 'BURST' ? 'var(--gold)' : type === 'RINGOUT' ? 'var(--cyan)' : 'var(--emerald)';
+
+        const titleEl = document.getElementById('resultTitle');
+        titleEl.className = 'result-title ' + (playerWon ? 'win' : 'lose');
+        titleEl.textContent = playerWon
+          ? (isBoss ? '🏆 擊破 BOSS!!' : '勝利 VICTORY!!')
+          : '惜敗 DEFEAT...';
+
+        const flavorEl = document.getElementById('resultFlavor');
+        if (playerWon) {
+          flavorEl.textContent = isBoss
+            ? `成功斬落頭目 ${enemy.name}！準備迎接下一階段強敵！`
+            : `下一關：STAGE ${String(save.stage).padStart(2, '0')}${save.stage % 5 === 0 ? ' (⚠ BOSS 預警!)' : ''}`;
+        } else {
+          flavorEl.textContent = '已保留全部電能幣！先點「改裝強化」升級零件再挑戰吧！';
+        }
+
+        document.getElementById('rewardCoins').textContent = `+${earned}`;
+        document.getElementById('rewardStreak').textContent = `${save.streak}`;
+        document.getElementById('rewardBest').textContent = `${save.bestStreak}`;
+        document.getElementById('nextBattleBtn').textContent = playerWon
+          ? `▶ 挑戰 ST.${String(save.stage).padStart(2, '0')}`
+          : `↻ 再戰 ST.${String(save.stage).padStart(2, '0')}`;
+
+        document.getElementById('resultGarageNotify').classList.toggle('show', canAffordAnyUpgrade());
+        document.getElementById('resultOverlay').classList.add('visible');
+      }
+
+      // ============================================================
+      // STADIUM RENDERING
+      // ============================================================
+      function drawStadium(c, t) {
+        c.save();
+
+        c.beginPath();
+        c.arc(0, 0, STADIUM_R + 20, 0, Math.PI * 2);
+        const frameGrad = c.createRadialGradient(0, 0, STADIUM_R - 5, 0, 0, STADIUM_R + 24);
+        frameGrad.addColorStop(0, 'rgba(0, 240, 255, 0.25)');
+        frameGrad.addColorStop(0.6, 'rgba(0, 120, 255, 0.1)');
+        frameGrad.addColorStop(1, 'transparent');
+        c.fillStyle = frameGrad;
+        c.fill();
+
+        const bowlGrad = c.createRadialGradient(0, 0, 14, 0, 0, STADIUM_R);
+        bowlGrad.addColorStop(0, '#070e24');
+        bowlGrad.addColorStop(0.32, '#0c1738');
+        bowlGrad.addColorStop(0.76, '#132452');
+        bowlGrad.addColorStop(0.92, '#1a326b');
+        bowlGrad.addColorStop(1, '#091228');
+
+        c.beginPath();
+        c.arc(0, 0, STADIUM_R, 0, Math.PI * 2);
+        c.fillStyle = bowlGrad;
+        c.fill();
+
+        const rings = [
+          { r: STADIUM_R * 0.24, alpha: 0.22, dash: [] },
+          { r: STADIUM_R * 0.52, alpha: 0.14, dash: [6, 8] },
+          { r: STADIUM_R * 0.78, alpha: 0.30, dash: [] },
+          { r: STADIUM_R * 0.91, alpha: 0.16, dash: [12, 10] }
+        ];
+        rings.forEach(rg => {
+          c.beginPath();
+          c.arc(0, 0, rg.r, 0, Math.PI * 2);
+          c.strokeStyle = `rgba(0, 240, 255, ${rg.alpha})`;
+          c.lineWidth = rg.r === STADIUM_R * 0.78 ? 2 : 1.2;
+          c.setLineDash(rg.dash);
+          c.stroke();
+        });
+        c.setLineDash([]);
+
+        c.save();
+        c.strokeStyle = 'rgba(0, 240, 255, 0.22)';
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(-22, 0); c.lineTo(22, 0);
+        c.moveTo(0, -22); c.lineTo(0, 22);
+        c.stroke();
+        c.beginPath();
+        c.arc(0, 0, 7, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+
+        const dangerPulse = 0.55 + Math.sin(t * 7) * 0.28;
+        POCKET_ANGLES.forEach(pa => {
+          const aStart = pa - POCKET_HALF_ARC;
+          const aEnd = pa + POCKET_HALF_ARC;
+
+          c.save();
+          c.beginPath();
+          c.arc(0, 0, STADIUM_R + 16, aStart, aEnd);
+          c.arc(0, 0, STADIUM_R - 14, aEnd, aStart, true);
+          c.closePath();
+          c.fillStyle = `rgba(255, 33, 87, ${0.14 + dangerPulse * 0.14})`;
+          c.fill();
+
+          c.beginPath();
+          c.arc(0, 0, STADIUM_R, aStart, aEnd);
+          c.strokeStyle = `rgba(255, 33, 87, ${0.55 + dangerPulse * 0.35})`;
+          c.lineWidth = 3;
+          c.setLineDash([7, 5]);
+          c.stroke();
+          c.setLineDash([]);
+
+          const cx = Math.cos(pa) * (STADIUM_R + 8);
+          const cy = Math.sin(pa) * (STADIUM_R + 8);
+          c.translate(cx, cy);
+          c.rotate(pa + Math.PI / 2);
+          c.fillStyle = `rgba(255, 80, 120, ${0.65 + dangerPulse * 0.35})`;
+          c.beginPath();
+          c.moveTo(0, -6);
+          c.lineTo(6, 4);
+          c.lineTo(-6, 4);
+          c.closePath();
+          c.fill();
+          c.restore();
+        });
+
+        for (let i = 0; i < POCKET_ANGLES.length; i++) {
+          const wallStart = POCKET_ANGLES[i] + POCKET_HALF_ARC;
+          const nextPocket = POCKET_ANGLES[(i + 1) % POCKET_ANGLES.length];
+          let wallEnd = nextPocket - POCKET_HALF_ARC;
+          if (wallEnd < wallStart) wallEnd += Math.PI * 2;
+
+          c.beginPath();
+          c.arc(0, 0, STADIUM_R + 4, wallStart, wallEnd);
+          c.strokeStyle = '#00f0ff';
+          c.lineWidth = 8;
+          c.lineCap = 'round';
+          c.shadowColor = '#00f0ff';
+          c.shadowBlur = 14;
+          c.stroke();
+
+          c.beginPath();
+          c.arc(0, 0, STADIUM_R + 4, wallStart, wallEnd);
+          c.strokeStyle = '#d9fbff';
+          c.lineWidth = 2.2;
+          c.shadowBlur = 0;
+          c.stroke();
+
+          [wallStart, wallEnd].forEach(ang => {
+            c.beginPath();
+            c.arc(Math.cos(ang) * (STADIUM_R + 3), Math.sin(ang) * (STADIUM_R + 3), 5.5, 0, Math.PI * 2);
+            c.fillStyle = '#ffffff';
+            c.fill();
+          });
+        }
+
+        if (gameState === 'battle' && player && player.alive && pointer.active) {
+          c.save();
+          c.beginPath();
+          c.moveTo(player.x, player.y);
+          c.lineTo(pointer.x, pointer.y);
+          c.strokeStyle = player.dashCd <= 0 ? 'rgba(0, 240, 255, 0.32)' : 'rgba(255, 255, 255, 0.12)';
+          c.lineWidth = 2;
+          c.setLineDash([6, 5]);
+          c.stroke();
+          c.setLineDash([]);
+
+          c.translate(pointer.x, pointer.y);
+          c.beginPath();
+          c.arc(0, 0, 12, 0, Math.PI * 2);
+          c.strokeStyle = player.dashCd <= 0 ? '#00f0ff' : 'rgba(255, 255, 255, 0.4)';
+          c.lineWidth = 2;
+          c.stroke();
+          c.restore();
+        }
+
+        c.restore();
+      }
+
+      // ============================================================
+      // HUD UPDATES
+      // ============================================================
+      function updateStaticHud() {
+        const b = getSelectedBeast();
+        const pBadge = document.getElementById('pTypeBadge');
+        pBadge.textContent = b.type;
+        pBadge.style.background = b.color;
+        document.getElementById('pName').textContent = isNarrowScreen ? b.shortName : b.name;
+
+        if (enemy) {
+          const eBadge = document.getElementById('eTypeBadge');
+          eBadge.textContent = enemy.type;
+          eBadge.style.background = enemy.color;
+          document.getElementById('eName').textContent = enemy.name;
+        }
+
+        const pill = document.getElementById('stagePill');
+        const isBoss = save.stage % 5 === 0;
+        const stStr = String(save.stage).padStart(2, '0');
+        pill.textContent = isBoss
+          ? (isNarrowScreen ? `⚠ BOSS ${stStr}` : `⚠ BOSS · STAGE ${stStr}`)
+          : (isNarrowScreen ? `ST.${stStr}` : `STAGE ${stStr}`);
+        pill.classList.toggle('boss', isBoss);
+
+        document.getElementById('coinsChip').textContent = `⚡ ${save.coins}`;
+        document.getElementById('streakChip').textContent = `🔥 ${save.streak}`;
+        document.getElementById('muteBtn').textContent = save.muted ? '🔇' : '🔊';
+        document.getElementById('garageNotify').classList.toggle('show', canAffordAnyUpgrade());
+      }
+
+      function updateBurstPips(containerId, ratio) {
+        const pips = document.getElementById(containerId).children;
+        const activeCount = ratio <= 0 ? 0 : Math.ceil(ratio * 3);
+        for (let i = 0; i < pips.length; i++) {
+          pips[i].classList.toggle('active', i < activeCount);
+        }
+      }
+
+      function updateLiveHud() {
+        if (!player || !enemy) return;
+
+        const pRpmPct = Math.max(0, Math.min(100, (player.rpm / player.maxRpm) * 100));
+        const eRpmPct = Math.max(0, Math.min(100, (enemy.rpm / enemy.maxRpm) * 100));
+
+        document.getElementById('pRpmText').textContent = isNarrowScreen
+          ? `${Math.round(player.rpm)}`
+          : `${Math.round(player.rpm)} RPM`;
+        document.getElementById('eRpmText').textContent = isNarrowScreen
+          ? `${Math.round(enemy.rpm)}`
+          : `${Math.round(enemy.rpm)} RPM`;
+        document.getElementById('pRpmBar').style.width = `${pRpmPct}%`;
+        document.getElementById('eRpmBar').style.width = `${eRpmPct}%`;
+
+        updateBurstPips('pBurstPips', player.burstHp / player.maxBurstHp);
+        updateBurstPips('eBurstPips', enemy.burstHp / enemy.maxBurstHp);
+
+        const pUltBar = document.getElementById('pUltBar');
+        pUltBar.style.width = `${player.ultCharge}%`;
+        pUltBar.classList.toggle('ready', player.ultCharge >= 100);
+
+        const eUltBar = document.getElementById('eUltBar');
+        eUltBar.style.width = `${enemy.ultCharge}%`;
+        eUltBar.classList.toggle('ready', enemy.ultCharge >= 100);
+
+        const dashBtn = document.getElementById('dashBtn');
+        const dashReady = gameState === 'battle' && player.dashCd <= 0 && player.alive;
+        dashBtn.classList.toggle('dash-ready', dashReady);
+        dashBtn.querySelector('.btn-text').textContent = dashReady ? '⚡ 爆旋衝擊' : `⚡ ${player.dashCd.toFixed(1)}s`;
+
+        const ultBtn = document.getElementById('ultBtn');
+        const ultReady = gameState === 'battle' && player.ultCharge >= 100 && player.alive;
+        ultBtn.classList.toggle('ult-ready', ultReady);
+        document.getElementById('ultBtnBar').style.width = `${player.ultCharge}%`;
+        document.getElementById('ultBtnText').textContent = ultReady
+          ? `🔥 ${getSelectedBeast().ultName.replace('!!', '')}`
+          : `🐉 必殺 ${Math.floor(player.ultCharge)}%`;
+      }
+
+      // ============================================================
+      // GARAGE SHEET & MOBILE TABS
+      // ============================================================
+      let garageOpen = false;
+      let activeGarageTab = 'parts';
+
+      document.querySelectorAll('.garage-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeGarageTab = btn.dataset.tab;
+          document.querySelectorAll('.garage-tab').forEach(b => b.classList.toggle('active', b === btn));
+          document.getElementById('secParts').classList.toggle('mobile-active', activeGarageTab === 'parts');
+          document.getElementById('secBeasts').classList.toggle('mobile-active', activeGarageTab === 'beasts');
+        });
+      });
+
+      function openGarage() {
+        garageOpen = true;
+        renderGarage();
+        document.getElementById('garageOverlay').classList.add('visible');
+      }
+
+      function closeGarage() {
+        garageOpen = false;
+        document.getElementById('garageOverlay').classList.remove('visible');
+        updateStaticHud();
+        if (gameState === 'title') setupAttractMode();
+      }
+
+      function renderGarage() {
+        document.getElementById('garageCoins').textContent = `⚡ ${save.coins}`;
+        const stats = computePlayerStats();
+
+        const statDefs = [
+          { label: '攻擊 ATK', val: Math.round(stats.atk), pct: Math.min(100, (stats.atk / 78) * 100), col: '#00f0ff' },
+          { label: '防禦 DEF', val: Math.round(stats.mass * 100), pct: Math.min(100, (stats.mass / 3.4) * 100), col: '#00e676' },
+          { label: '轉速 RPM', val: stats.maxRpm, pct: Math.min(100, (stats.maxRpm / 16000) * 100), col: '#ffd000' },
+          { label: '護盾 HP', val: stats.burstHp, pct: Math.min(100, (stats.burstHp / 360) * 100), col: '#ff6a00' }
+        ];
+
+        document.getElementById('garageStats').innerHTML = statDefs.map(s => `
+          <div class="stat-row">
+            <div class="stat-row-top"><span>${s.label}</span><span>${s.val}</span></div>
+            <div class="stat-bar"><div style="width:${s.pct}%;background:${s.col};"></div></div>
+          </div>
+        `).join('');
+
+        const beastGrid = document.getElementById('beastGrid');
+        beastGrid.innerHTML = '';
+        BEASTS.forEach(b => {
+          const unlocked = save.unlockedBeasts.includes(b.id);
+          const selected = save.selectedBeast === b.id;
+          const card = document.createElement('button');
+          card.className = 'beast-card' + (selected ? ' selected' : '');
+          card.innerHTML = `
+            <div class="beast-top">
+              <span class="beast-name" style="color:${b.color}">${b.name}</span>
+              <span class="type-badge" style="background:${b.color}">${b.typeName}</span>
+            </div>
+            <div class="beast-skill">${b.ultDesc}</div>
+            <div style="margin-top:3px;font-size:12px;font-weight:800;color:${unlocked ? (selected ? 'var(--cyan)' : 'var(--emerald)') : 'var(--gold)'}">
+              ${unlocked ? (selected ? '✔ 裝備中' : '點擊切換裝備') : `🔒 解鎖 ⚡ ${b.unlockCost}`}
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            if (unlocked) {
+              save.selectedBeast = b.id;
+              persistSave();
+              sfx.playUpgrade();
+              haptic(12);
+              renderGarage();
+              updateStaticHud();
+            } else if (save.coins >= b.unlockCost) {
+              save.coins -= b.unlockCost;
+              save.unlockedBeasts.push(b.id);
+              save.selectedBeast = b.id;
+              persistSave();
+              sfx.playLaunch(true);
+              haptic([18, 24, 30]);
+              renderGarage();
+              updateStaticHud();
+            }
+          });
+          beastGrid.appendChild(card);
+        });
+
+        const partsList = document.getElementById('partsList');
+        partsList.innerHTML = '';
+        PARTS.forEach(p => {
+          const lv = save.parts[p.key];
+          const isMax = lv >= p.maxLv;
+          const cost = getPartCost(p.key);
+          const affordable = !isMax && save.coins >= cost;
+
+          const row = document.createElement('div');
+          row.className = 'part-card';
+          row.innerHTML = `
+            <div class="part-info">
+              <div class="part-name">${p.name} <span class="part-lv">LV.${lv}/${p.maxLv}</span></div>
+              <div class="part-desc">${p.desc}</div>
+            </div>
+            <button class="upgrade-btn" ${affordable ? '' : 'disabled'}>
+              ${isMax ? 'MAX' : `⚡ ${cost}`}
+            </button>
+          `;
+          row.querySelector('.upgrade-btn').addEventListener('click', () => {
+            if (isMax || save.coins < cost) return;
+            save.coins -= cost;
+            save.parts[p.key] += 1;
+            persistSave();
+            sfx.playUpgrade();
+            haptic(14);
+            renderGarage();
+            updateStaticHud();
+          });
+          partsList.appendChild(row);
+        });
+
+        document.getElementById('garageFightBtn').textContent = `▶ 出戰 ST.${String(save.stage).padStart(2, '0')}`;
+      }
+
+      function renderGaragePreview(t) {
+        if (!garageOpen) return;
+        const w = previewCanvas.width;
+        const h = previewCanvas.height;
+        previewCtx.clearRect(0, 0, w, h);
+        const b = getSelectedBeast();
+        const stats = computePlayerStats();
+        const dummy = createBey({
+          isPlayer: true, name: b.name, type: b.type, color: b.color, accent: b.accent,
+          style: b.bladeStyle, ultName: b.ultName, x: 0, y: 0, ...stats
+        });
+        dummy.radius = 52;
+        dummy.spinAngle = t * 9;
+        previewCtx.save();
+        previewCtx.translate(w / 2, h / 2);
+        drawBeyblade(previewCtx, dummy, t);
+        previewCtx.restore();
+      }
+
+      // ============================================================
+      // THOUGHTFUL MOBILE TOUCH + DESKTOP MOUSE / KEYBOARD CONTROLS
+      // ============================================================
+      canvas.addEventListener('pointerdown', e => {
+        sfx.ensure();
+        const pt = screenToArena(e.clientX, e.clientY);
+        pointer.x = pt.x;
+        pointer.y = pt.y;
+        pointer.active = true;
+
+        if (gameState === 'launch') {
+          startLaunchCharge();
+          return;
+        }
+        if (gameState !== 'battle' || !player || !player.alive) return;
+
+        if (e.pointerType === 'mouse') {
+          if (e.button === 2) triggerUltimate(player, enemy);
+          else triggerDash(player, pt.x, pt.y);
+        } else {
+          // Touch: record start for smart Tap-to-Dash / Flick-to-Dash / Hold-to-Steer
+          pointer.touchId = e.pointerId;
+          pointer.touchDownTime = performance.now();
+          pointer.touchDownX = pt.x;
+          pointer.touchDownY = pt.y;
+          try { canvas.setPointerCapture(e.pointerId); } catch {}
+        }
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' && pointer.touchId !== null && e.pointerId !== pointer.touchId) return;
+        const pt = screenToArena(e.clientX, e.clientY);
+        pointer.x = pt.x;
+        pointer.y = pt.y;
+        if (e.pointerType === 'mouse' || pointer.touchId !== null) {
+          pointer.active = true;
+        }
+      });
+
+      function handleTouchRelease(e) {
+        if (gameState === 'launch' && launch.charging) {
+          executeLaunch();
+          return;
+        }
+        if (e.pointerType === 'mouse' || pointer.touchId === null || e.pointerId !== pointer.touchId) return;
+
+        const pt = screenToArena(e.clientX, e.clientY);
+        const elapsed = performance.now() - pointer.touchDownTime;
+        const dx = pt.x - pointer.touchDownX;
+        const dy = pt.y - pointer.touchDownY;
+        const moveDist = Math.hypot(dx, dy);
+
+        if (gameState === 'battle' && player && player.alive) {
+          if (moveDist > 38 && elapsed < 280) {
+            // Flick / Swipe gesture -> dash in exact flick direction!
+            triggerDash(player, player.x + dx * 4, player.y + dy * 4);
+          } else if (moveDist <= 30 && elapsed < 250) {
+            // Quick tap -> dash straight toward tap point!
+            triggerDash(player, pt.x, pt.y);
+          }
+        }
+
+        pointer.touchId = null;
+        pointer.active = false;
+      }
+
+      canvas.addEventListener('pointerup', handleTouchRelease);
+      canvas.addEventListener('pointercancel', e => {
+        if (e.pointerId === pointer.touchId) {
+          pointer.touchId = null;
+          pointer.active = false;
+        }
+      });
+
+      canvas.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        if (gameState === 'battle' && player && player.alive) triggerUltimate(player, enemy);
+      });
+
+      const launchBtn = document.getElementById('launchBtn');
+      function startLaunchCharge() {
+        if (gameState !== 'launch' || launch.charging) return;
+        sfx.ensure();
+        launch.charging = true;
+        launch.power = 0.05;
+        launch.dir = 1;
+        launchBtn.classList.add('charging');
+        launchBtn.textContent = '蓄力中... 黃金區間放開!!';
+      }
+
+      launchBtn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        startLaunchCharge();
+      });
+      window.addEventListener('pointerup', () => {
+        if (gameState === 'launch' && launch.charging) executeLaunch();
+      });
+
+      window.addEventListener('keydown', e => {
+        if (garageOpen) {
+          if (e.code === 'Escape') closeGarage();
+          return;
+        }
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (gameState === 'title') beginLaunchPhase();
+          else if (gameState === 'launch') { if (!launch.charging) startLaunchCharge(); }
+          else if (gameState === 'battle') triggerUltimate(player, enemy);
+          else if (gameState === 'result') beginLaunchPhase();
+        } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+          triggerSmartPlayerDash();
+        } else if (e.code === 'Enter') {
+          if (gameState === 'title' || gameState === 'result') beginLaunchPhase();
+        }
+      });
+
+      window.addEventListener('keyup', e => {
+        if (e.code === 'Space' && gameState === 'launch' && launch.charging) {
+          e.preventDefault();
+          executeLaunch();
+        }
+      });
+
+      document.getElementById('startGameBtn').addEventListener('click', () => { sfx.ensure(); beginLaunchPhase(); });
+      document.getElementById('titleGarageBtn').addEventListener('click', () => { sfx.ensure(); openGarage(); });
+      document.getElementById('openGarageBtn').addEventListener('click', () => { sfx.ensure(); openGarage(); });
+      document.getElementById('resultGarageBtn').addEventListener('click', () => {
+        document.getElementById('resultOverlay').classList.remove('visible');
+        openGarage();
+      });
+      document.getElementById('closeGarageBtn').addEventListener('click', closeGarage);
+      document.getElementById('garageFightBtn').addEventListener('click', () => { garageOpen = false; beginLaunchPhase(); });
+      document.getElementById('nextBattleBtn').addEventListener('click', beginLaunchPhase);
+
+      // Use pointerdown on thumb action buttons for zero-latency mobile response!
+      document.getElementById('dashBtn').addEventListener('pointerdown', e => {
+        e.preventDefault();
+        sfx.ensure();
+        triggerSmartPlayerDash();
+      });
+      document.getElementById('ultBtn').addEventListener('pointerdown', e => {
+        e.preventDefault();
+        sfx.ensure();
+        if (gameState === 'battle' && player && player.alive) triggerUltimate(player, enemy);
+      });
+
+      document.getElementById('muteBtn').addEventListener('click', () => {
+        save.muted = !save.muted;
+        persistSave();
+        if (save.muted) sfx.updateHum(0, false);
+        updateStaticHud();
+      });
+
+      document.getElementById('resetSaveBtn').addEventListener('click', () => {
+        if (confirm('確定要重設所有關卡進度、金幣與零件等級嗎？')) {
+          save = defaultSave();
+          persistSave();
+          renderGarage();
+          updateStaticHud();
+        }
+      });
+
+      // ============================================================
+      // MAIN ANIMATION LOOP
+      // ============================================================
+      let lastTs = performance.now();
+
+      function tick(now) {
+        const rawDt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        time += rawDt;
+
+        if (gameState === 'launch') {
+          if (player) player.spinAngle += (launch.charging ? (10 + launch.power * 34) : 4.5) * rawDt;
+          if (enemy) enemy.spinAngle -= 6.5 * rawDt;
+          if (launch.charging) {
+            launch.power += launch.dir * launch.speed * rawDt;
+            if (launch.power >= 1) { launch.power = 1; launch.dir = -1; }
+            else if (launch.power <= 0.04) { launch.power = 0.04; launch.dir = 1; }
+            const pct = (launch.power * 100).toFixed(1) + '%';
+            document.getElementById('launchFill').style.width = pct;
+            document.getElementById('launchNeedle').style.left = pct;
+          }
+        }
+
+        let simDt = rawDt;
+        if (hitstopTimer > 0) {
+          hitstopTimer = Math.max(0, hitstopTimer - rawDt);
+          simDt = 0;
+        } else if (gameState === 'finish_slowmo') {
+          slowmoTimer -= rawDt;
+          simDt = rawDt * 0.22;
+          if (slowmoTimer <= 0) finalizeMatchResult();
+        }
+
+        if (!garageOpen) {
+          if (gameState === 'title') {
+            if (player && enemy) {
+              stepBeyPhysics(player, enemy, simDt, true);
+              stepBeyPhysics(enemy, player, simDt, true);
+              resolveBeyCollision(player, enemy, true);
+            }
+            sfx.updateHum(0, false);
+          } else if (gameState === 'battle' || gameState === 'finish_slowmo') {
+            if (simDt > 0 && player && enemy) {
+              if (gameState === 'battle') updateAI(enemy, player, simDt);
+              stepBeyPhysics(player, enemy, simDt, false);
+              stepBeyPhysics(enemy, player, simDt, false);
+              resolveBeyCollision(player, enemy, false);
+            }
+            const avgRpm = ((player.rpm / player.maxRpm) + (enemy.rpm / enemy.maxRpm)) * 0.5;
+            sfx.updateHum(avgRpm, gameState === 'battle');
+            updateLiveHud();
+          } else {
+            sfx.updateHum(0, false);
+          }
+        } else {
+          sfx.updateHum(0, false);
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx * rawDt;
+          s.y += s.vy * rawDt;
+          s.vx *= Math.pow(0.15, rawDt);
+          s.vy *= Math.pow(0.15, rawDt);
+          s.life -= rawDt;
+          if (s.life <= 0) sparks.splice(i, 1);
+        }
+
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.life -= rawDt;
+          const prog = 1 - sw.life / sw.maxLife;
+          sw.r = 12 + (sw.maxR - 12) * (1 - Math.pow(1 - prog, 3));
+          if (sw.life <= 0) shockwaves.splice(i, 1);
+        }
+
+        for (let i = floatTexts.length - 1; i >= 0; i--) {
+          const ft = floatTexts[i];
+          ft.y += ft.vy * rawDt;
+          ft.life -= rawDt;
+          if (ft.life <= 0) floatTexts.splice(i, 1);
+        }
+
+        for (let i = shards.length - 1; i >= 0; i--) {
+          const sh = shards[i];
+          sh.x += sh.vx * (gameState === 'finish_slowmo' ? rawDt * 0.35 : rawDt);
+          sh.y += sh.vy * (gameState === 'finish_slowmo' ? rawDt * 0.35 : rawDt);
+          sh.rot += sh.vrot * rawDt;
+          sh.life -= rawDt;
+          if (sh.life <= 0) shards.splice(i, 1);
+        }
+
+        if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - rawDt * 34);
+
+        ctx.clearRect(0, 0, viewW, viewH);
+        ctx.save();
+        const sx = shakeMag ? (Math.random() - 0.5) * shakeMag * 2 : 0;
+        const sy = shakeMag ? (Math.random() - 0.5) * shakeMag * 2 : 0;
+        ctx.translate(centerX + sx, centerY + sy);
+        ctx.scale(scale, scale);
+
+        drawStadium(ctx, time);
+
+        shockwaves.forEach(sw => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
+          ctx.lineWidth = sw.lineWidth;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        if (player) drawBeyblade(ctx, player, time);
+        if (enemy) drawBeyblade(ctx, enemy, time);
+
+        shards.forEach(sh => {
+          ctx.save();
+          ctx.translate(sh.x, sh.y);
+          ctx.rotate(sh.rot);
+          ctx.globalAlpha = Math.max(0, sh.life / sh.maxLife);
+          ctx.fillStyle = sh.color;
+          ctx.beginPath();
+          ctx.moveTo(-sh.size, -sh.size * 0.4);
+          ctx.lineTo(sh.size, 0);
+          ctx.lineTo(-sh.size * 0.3, sh.size * 0.7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+
+        sparks.forEach(s => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = s.size;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(s.x - s.vx * 0.032, s.y - s.vy * 0.032);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        floatTexts.forEach(ft => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.font = `900 ${ft.size}px ${getComputedStyle(document.body).fontFamily}`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.shadowColor = ft.color;
+          ctx.shadowBlur = 12;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        });
+
+        ctx.restore();
+        renderGaragePreview(time);
+        requestAnimationFrame(tick);
+      }
+
+      setupAttractMode();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
