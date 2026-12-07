@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>大巴挪車接乘客 · Bus Jam HTML5</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #dce8f8 0%, #9ab3d1 100%);
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    #game-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      max-height: 920px;
+      background: #b7c8dd;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32), 0 0 0 1px rgba(255,255,255,0.45);
+    }
+
+    @media (min-width: 520px) and (min-height: 700px) {
+      #game-shell {
+        height: min(96vh, 880px);
+        width: min(96vw, calc(min(96vh, 880px) * 9 / 16));
+        border-radius: 26px;
+      }
+    }
+
+    #game-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* ===== TOP HUD ===== */
+    .top-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 12px 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .hud-btn:active {
+      transform: scale(0.92);
+    }
+
+    .pause-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #e7ad72 0%, #c68043 100%);
+      border: 2.5px solid #fff5e8;
+      box-shadow: 0 4px 0 #8a5121, 0 6px 12px rgba(0,0,0,0.22);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .level-pill {
+      pointer-events: auto;
+      background: linear-gradient(180deg, rgba(64, 76, 98, 0.92) 0%, rgba(44, 54, 72, 0.95) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      padding: 6px 24px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+      text-shadow: 0 2px 3px rgba(0,0,0,0.4);
+    }
+
+    .coin-pill {
+      pointer-events: auto;
+      background: linear-gradient(180deg, rgba(44, 54, 72, 0.92) 0%, rgba(30, 38, 52, 0.95) 100%);
+      border: 2px solid rgba(255, 224, 130, 0.7);
+      color: #fde047;
+      padding: 5px 11px 5px 8px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.24);
+    }
+
+    .coin-icon {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 65%, #b45309 100%);
+      border: 1.5px solid #fffbeb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #92400e;
+      font-weight: 900;
+    }
+
+    /* Left side floating badges (Map + Queue Count + Bus Skin) */
+    .side-left-hud {
+      position: absolute;
+      top: 62px;
+      left: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .map-btn {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(180deg, #ffffff 0%, #e2f2ff 100%);
+      border: 2px solid #fff;
+      border-radius: 13px;
+      padding: 4px 8px 3px;
+      box-shadow: 0 4px 0 #7fa3c4, 0 5px 10px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+    .map-btn:active { transform: scale(0.93); }
+    .map-btn span:first-child { font-size: 18px; line-height: 1.1; }
+    .map-btn span:last-child {
+      font-size: 11px;
+      font-weight: 800;
+      color: #1e3a5f;
+      margin-top: 1px;
+    }
+
+    .queue-sign {
+      background: linear-gradient(180deg, #3b63a8 0%, #26457d 100%);
+      border: 2px solid #e2ecff;
+      border-radius: 10px;
+      padding: 3px 9px 4px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
+      min-width: 62px;
+    }
+    .queue-sign .q-num {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .queue-sign .q-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: #fde047;
+      letter-spacing: 0.5px;
+    }
+
+    .skin-badge {
+      position: absolute;
+      left: 10px;
+      top: 42.5%;
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid #fff;
+      border-radius: 12px;
+      padding: 4px 7px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.22);
+      z-index: 10;
+      transition: transform 0.12s ease;
+    }
+    .skin-badge:active { transform: scale(0.94); }
+    .skin-badge .s-title {
+      font-size: 10px;
+      font-weight: 900;
+      color: #334155;
+      line-height: 1;
+    }
+    .skin-badge .s-icon {
+      font-size: 22px;
+      line-height: 1.15;
+    }
+    .skin-badge .s-bar {
+      width: 44px;
+      height: 6px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .skin-badge .s-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .skin-badge .s-pct {
+      font-size: 10px;
+      font-weight: 800;
+      color: #b45309;
+      margin-top: 1px;
+    }
+
+    /* VIP Banner */
+    #vip-banner {
+      position: absolute;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.45);
+      z-index: 20;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+    #vip-banner.active { display: flex; }
+    #vip-cancel {
+      background: rgba(0,0,0,0.28);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Toast Message */
+    #toast {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 30;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* ===== BOTTOM BOOSTER BAR ===== */
+    .bottom-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .booster-btn {
+      pointer-events: auto;
+      position: relative;
+      width: 96px;
+      height: 66px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffe57f 0%, #f5b726 70%, #e09612 100%);
+      border: 3px solid #78480a;
+      box-shadow: 0 5px 0 #78480a, 0 8px 16px rgba(15, 23, 42, 0.28), inset 0 2px 0 rgba(255,255,255,0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .booster-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #78480a, 0 4px 8px rgba(15, 23, 42, 0.25);
+    }
+    .booster-btn.selected {
+      filter: brightness(1.1);
+      box-shadow: 0 0 0 4px #ef4444, 0 5px 0 #78480a;
+    }
+
+    .booster-count {
+      position: absolute;
+      top: -19px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: -1.5px -1.5px 0 #9a3412, 1.5px -1.5px 0 #9a3412, -1.5px 1.5px 0 #9a3412, 1.5px 1.5px 0 #9a3412;
+      white-space: nowrap;
+    }
+
+    .booster-plus {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #475569;
+      border: 2px solid #fff;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .booster-icon {
+      font-size: 24px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.22));
+    }
+
+    .booster-label {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 2px;
+      letter-spacing: 1px;
+      text-shadow: -1.2px -1.2px 0 #693706, 1.2px -1.2px 0 #693706, -1.2px 1.2px 0 #693706, 1.2px 1.2px 0 #693706;
+    }
+
+    /* ===== MODALS ===== */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border-radius: 24px;
+      border: 3px solid #fff;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.42);
+      padding: 22px 20px 20px;
+      text-align: center;
+      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.86) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+    .modal-sub {
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #047857;
+      cursor: pointer;
+    }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #047857; }
+
+    .btn-amber {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #b45309;
+      cursor: pointer;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+    .btn-amber:active { transform: translateY(2px); box-shadow: 0 2px 0 #b45309; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary:active { background: #f1f5f9; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .toggle-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: none;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      background: #94a3b8;
+      color: #fff;
+    }
+    .toggle-pill.on {
+      background: #10b981;
+    }
+
+    .station-list {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .station-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      font-size: 14px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .station-item.done {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .station-item.current {
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #f59e0b;
+    }
+    .station-item button {
+      border: none;
+      background: #3b82f6;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .reward-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 10px 0 16px;
+    }
+    .reward-box {
+      background: #fef9c3;
+      border: 2px solid #fde047;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #854d0e;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top HUD -->
+    <div class="top-hud">
+      <button class="hud-btn pause-btn" id="btn-pause" title="暫停與設定">❚❚</button>
+      <div class="level-pill" id="hud-level">第1關</div>
+      <div class="coin-pill" id="hud-coins-wrap">
+        <span class="coin-icon">¥</span>
+        <span id="hud-coins">120</span>
+      </div>
+    </div>
+
+    <!-- Left Floating Station Info -->
+    <div class="side-left-hud">
+      <button class="map-btn" id="btn-map" title="城市站點地圖">
+        <span>🗺️</span>
+        <span>地圖</span>
+      </button>
+      <div class="queue-sign">
+        <div class="q-num" id="hud-queue">0</div>
+        <div class="q-lbl">排隊人數</div>
+      </div>
+    </div>
+
+    <!-- Bus Skin Progress Badge -->
+    <div class="skin-badge" id="btn-skin" title="大巴車皮膚進度">
+      <div class="s-title">大巴車</div>
+      <div class="s-icon" id="skin-emoji">🚌</div>
+      <div class="s-bar"><div class="s-fill" id="skin-fill" style="width: 27%"></div></div>
+      <div class="s-pct" id="skin-pct">27%</div>
+    </div>
+
+    <!-- VIP Selection Banner -->
+    <div id="vip-banner">
+      <span>✨ 點擊場上任意車輛直派 VIP 接人</span>
+      <button id="vip-cancel">取消</button>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+
+    <!-- Bottom Boosters -->
+    <div class="bottom-bar">
+      <button class="booster-btn" id="booster-shuffle">
+        <span class="booster-count" id="cnt-shuffle">2/3</span>
+        <span class="booster-plus">+</span>
+        <span class="booster-icon">🔄</span>
+        <span class="booster-label">刷新</span>
+      </button>
+      <button class="booster-btn" id="booster-vip">
+        <span class="booster-count" id="cnt-vip">1/3</span>
+        <span class="booster-plus">+</span>
+        <span class="booster-icon">🚁</span>
+        <span class="booster-label">VIP消除</span>
+      </button>
+      <button class="booster-btn" id="booster-sort">
+        <span class="booster-count" id="cnt-sort">2/3</span>
+        <span class="booster-plus">+</span>
+        <span class="booster-icon">⚡</span>
+        <span class="booster-label">排序</span>
+      </button>
+    </div>
+
+    <!-- Pause / Settings Modal -->
+    <div class="modal-backdrop" id="modal-pause">
+      <div class="modal-card">
+        <div class="modal-title">遊戲設定</div>
+        <div class="modal-sub" id="pause-station-info">目前站點：台北站</div>
+        <div class="setting-row">
+          <span>🔊 遊戲音效</span>
+          <button class="toggle-pill on" id="toggle-sound">開啟</button>
+        </div>
+        <div class="setting-row">
+          <span>👁️ 色弱圖標輔助</span>
+          <button class="toggle-pill" id="toggle-cb">關閉</button>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-primary" id="btn-resume">繼續遊戲</button>
+          <button class="btn-amber" id="btn-restart-pause">重新挑戰本關</button>
+          <button class="btn-secondary" id="btn-how">玩法說明</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How To Play Modal -->
+    <div class="modal-backdrop" id="modal-how">
+      <div class="modal-card">
+        <div class="modal-title">🚌 玩法說明</div>
+        <div class="modal-sub" style="text-align:left;">
+          1. <b>點擊車輛</b>沿車頂白色箭頭駛出停車場，停靠到上方候車位。<br/>
+          2. 車輛前方若有其他車阻擋則無法駛出。<br/>
+          3. 候車位上的車輛會自動接走<b>排隊最前方</b>的同色乘客，滿員即發車釋放車位！<br/>
+          4. 車型容量：小轎車 <b>4人</b> · 中巴 <b>6人</b> · 大巴 <b>10人</b>。<br/>
+          5. 善用底部 <b>刷新 / VIP消除 / 排序</b> 道具化解塞車危機！
+        </div>
+        <button class="btn-primary" id="btn-how-ok">開始挪車！</button>
+      </div>
+    </div>
+
+    <!-- Station Map Modal -->
+    <div class="modal-backdrop" id="modal-map">
+      <div class="modal-card">
+        <div class="modal-title">🗺️ 城市車站地圖</div>
+        <div class="modal-sub">通關解鎖各地車站與專屬大巴皮膚</div>
+        <div class="station-list" id="station-list"></div>
+        <button class="btn-secondary" id="btn-map-close">關閉</button>
+      </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div class="modal-backdrop" id="modal-win">
+      <div class="modal-card">
+        <div class="modal-title">🎉 通關成功！</div>
+        <div class="modal-sub" id="win-sub">所有乘客已順利搭車出發！</div>
+        <div class="reward-row">
+          <div class="reward-box" id="win-coins">+80 金幣</div>
+          <div class="reward-box" id="win-skin-gain">大巴進度 +25%</div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-primary" id="btn-next-level">前往下一站 →</button>
+          <button class="btn-secondary" id="btn-replay-win">重玩本關</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over / Stuck Modal -->
+    <div class="modal-backdrop" id="modal-lose">
+      <div class="modal-card">
+        <div class="modal-title">🚦 候車位已滿！</div>
+        <div class="modal-sub" id="lose-sub">目前沒有車輛能接走隊頭乘客，可以解鎖新車位、使用排序道具或重新挑戰。</div>
+        <div class="modal-actions">
+          <button class="btn-primary" id="btn-lose-unlock">🔓 解鎖 1 個新車位（免費體驗）</button>
+          <button class="btn-amber" id="btn-lose-sort">⚡ 使用排序道具救援</button>
+          <button class="btn-secondary" id="btn-lose-retry">重新挑戰本關</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ============================================================
+       1. CONSTANTS, PALETTE, STATIONS & PERSISTENCE
+    ============================================================ */
+    const COLORS = {
+      red:    { main: '#f04444', top: '#ff6666', side: '#c52727', dark: '#941a1a', sym: '●', name: '紅' },
+      green:  { main: '#34c759', top: '#5be27d', side: '#219b40', dark: '#15712c', sym: '▲', name: '綠' },
+      blue:   { main: '#3385ff', top: '#5ca3ff', side: '#1c5fd1', dark: '#124197', sym: '■', name: '藍' },
+      yellow: { main: '#facc15', top: '#fde047', side: '#d9a406', dark: '#a17300', sym: '★', name: '黃' },
+      pink:   { main: '#f472b6', top: '#f995ca', side: '#d44590', dark: '#9d2565', sym: '♥', name: '粉' },
+      purple: { main: '#a855f7', top: '#c084fc', side: '#7e2fd1', dark: '#5b1b9e', sym: '◆', name: '紫' },
+      cyan:   { main: '#14c9c9', top: '#43e3e3', side: '#0b9b9b', dark: '#076f6f', sym: '✚', name: '青' }
+    };
+    const COLOR_KEYS = Object.keys(COLORS);
+
+    const VEHICLE_TYPES = {
+      car:     { length: 2, capacity: 4,  rows: 2, cols: 2, height: 0.40, label: '小轎車' },
+      minibus: { length: 3, capacity: 6,  rows: 3, cols: 2, height: 0.52, label: '中巴車' },
+      bus:     { length: 4, capacity: 10, rows: 5, cols: 2, height: 0.62, label: '大巴車' }
+    };
+
+    const DIRS = {
+      N: { dx: 0,  dy: -1 },
+      S: { dx: 0,  dy: 1  },
+      E: { dx: 1,  dy: 0  },
+      W: { dx: -1, dy: 0  }
+    };
+    const DIR_KEYS = ['N', 'S', 'E', 'W'];
+
+    const STATIONS = [
+      '台北站', '寧波站', '東京站', '台中站', '首爾站',
+      '京都站', '高雄站', '新加坡站', '香港站', '巴黎站',
+      '倫敦站', '雪梨站', '溫哥華站', '蘇黎世站', '紐約站'
+    ];
+
+    const BUS_SKINS = ['🚌', '🚎', '🚐', '🚍', '🚀'];
+
+    const SAVE_KEY = 'bus_jam_html5_save_v1';
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        level: 1,
+        maxLevel: 1,
+        coins: 120,
+        skinProgress: 27,
+        skinTier: 0,
+        sound: true,
+        colorblind: false,
+        boosters: { shuffle: 2, vip: 1, sort: 2 }
+      };
+    }
+    let save = loadSave();
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+    }
+
+    /* ============================================================
+       2. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL DEPENDENCIES)
+    ============================================================ */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+      }
+      ensure() {
+        if (!save.sound) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+      tone(freq, dur, type = 'sine', vol = 0.14, slideTo = null, delay = 0) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+      playGo() {
+        this.tone(240, 0.10, 'triangle', 0.16, 420);
+        this.tone(420, 0.08, 'sine', 0.10, 560, 0.05);
+      }
+      playHonk() {
+        this.tone(285, 0.09, 'sawtooth', 0.08, 270);
+        this.tone(355, 0.09, 'sawtooth', 0.07, 340);
+        this.tone(285, 0.11, 'sawtooth', 0.08, 260, 0.11);
+        this.tone(355, 0.11, 'sawtooth', 0.07, 330, 0.11);
+      }
+      playBoard(combo) {
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.5, 1174.66, 1318.5];
+        const freq = scale[Math.min(combo, scale.length - 1)];
+        this.tone(freq, 0.09, 'sine', 0.14, freq * 1.12);
+      }
+      playDepart() {
+        this.tone(523.25, 0.12, 'triangle', 0.14, null, 0);
+        this.tone(659.25, 0.12, 'triangle', 0.14, null, 0.07);
+        this.tone(783.99, 0.18, 'triangle', 0.16, null, 0.14);
+        this.tone(1046.5, 0.24, 'sine', 0.15, null, 0.20);
+      }
+      playBooster() {
+        this.tone(440, 0.12, 'sine', 0.14, 880);
+        this.tone(660, 0.16, 'triangle', 0.13, 1320, 0.07);
+      }
+      playWin() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
+        notes.forEach((f, i) => this.tone(f, 0.20, 'triangle', 0.15, null, i * 0.09));
+      }
+      playLose() {
+        this.tone(360, 0.18, 'sawtooth', 0.08, 300, 0);
+        this.tone(300, 0.26, 'sawtooth', 0.08, 220, 0.18);
+      }
+    }
+    const sfx = new SoundFX();
+
+    /* ============================================================
+       3. SEEDED PRNG & 100% SOLVABLE LEVEL GENERATOR
+    ============================================================ */
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getVehicleCells(v) {
+      const { dx, dy } = DIRS[v.dir];
+      const len = VEHICLE_TYPES[v.type].length;
+      const cells = [];
+      for (let i = 0; i < len; i++) {
+        cells.push({ x: v.hx - dx * i, y: v.hy - dy * i });
+      }
+      return cells;
+    }
+
+    function checkRay(v, grid, cols, rows) {
+      const { dx, dy } = DIRS[v.dir];
+      let step = 1;
+      while (true) {
+        const nx = v.hx + dx * step;
+        const ny = v.hy + dy * step;
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) {
+          return { free: true, blockedBy: null, freeSteps: step - 1 };
+        }
+        const occ = grid[ny][nx];
+        if (occ && occ !== v.id) {
+          return { free: false, blockedBy: occ, freeSteps: step - 1 };
+        }
+        step++;
+      }
+    }
+
+    function buildOccupancyGrid(vehicles, cols, rows) {
+      const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
+      for (const v of vehicles) {
+        for (const c of getVehicleCells(v)) {
+          grid[c.y][c.x] = v.id;
+        }
+      }
+      return grid;
+    }
+
+    function computePeelOrder(vehicles, cols, rows, rng) {
+      const remaining = vehicles.map(v => ({ ...v }));
+      const order = [];
+      while (remaining.length > 0) {
+        const grid = buildOccupancyGrid(remaining, cols, rows);
+        const freeList = remaining.filter(v => checkRay(v, grid, cols, rows).free);
+        if (freeList.length === 0) return null; // Deadlock detected!
+        // Pick a free vehicle randomly for natural player order
+        const pick = freeList[Math.floor(rng() * freeList.length)];
+        order.push(pick.id);
+        const idx = remaining.findIndex(v => v.id === pick.id);
+        remaining.splice(idx, 1);
+      }
+      return order;
+    }
+
+    // Fast automated player verifier to confirm solvability inside freeDockSlots
+    function verifySolvableWithDocks(vehicles, queueColors, cols, rows, freeSlots) {
+      const remaining = vehicles.map(v => ({ ...v }));
+      const docks = []; // { color, need }
+      let qIdx = 0;
+
+      const drainQueue = () => {
+        let progressed = true;
+        while (progressed && qIdx < queueColors.length) {
+          progressed = false;
+          const frontColor = queueColors[qIdx];
+          // Find docked vehicle with smallest remaining need first
+          let bestIdx = -1;
+          let bestNeed = Infinity;
+          for (let i = 0; i < docks.length; i++) {
+            if (docks[i].color === frontColor && docks[i].need > 0 && docks[i].need < bestNeed) {
+              bestNeed = docks[i].need;
+              bestIdx = i;
+            }
+          }
+          if (bestIdx !== -1) {
+            docks[bestIdx].need--;
+            qIdx++;
+            if (docks[bestIdx].need === 0) {
+              docks.splice(bestIdx, 1);
+            }
+            progressed = true;
+          }
+        }
+      };
+
+      drainQueue();
+      let guard = 0;
+      while (qIdx < queueColors.length && guard < 600) {
+        guard++;
+        if (docks.length >= freeSlots) return false;
+        const grid = buildOccupancyGrid(remaining, cols, rows);
+        const freeList = remaining.filter(v => checkRay(v, grid, cols, rows).free);
+        if (freeList.length === 0) return false;
+
+        // Heuristic: pick free vehicle matching earliest upcoming color in queue
+        const lookahead = queueColors.slice(qIdx, qIdx + 14);
+        let chosen = null;
+        let bestScore = Infinity;
+        for (const v of freeList) {
+          const pos = lookahead.indexOf(v.color);
+          const score = pos === -1 ? 999 : pos;
+          if (score < bestScore) {
+            bestScore = score;
+            chosen = v;
+          }
+        }
+        if (!chosen) chosen = freeList[0];
+
+        const idx = remaining.findIndex(v => v.id === chosen.id);
+        remaining.splice(idx, 1);
+        docks.push({ color: chosen.color, need: VEHICLE_TYPES[chosen.type].capacity });
+        drainQueue();
+      }
+      return qIdx === queueColors.length && remaining.length === 0;
+    }
+
+    function generateLevel(levelNum) {
+      const stationName = STATIONS[(levelNum - 1) % STATIONS.length];
+
+      // Difficulty scaling curve
+      let cols, rows, numColors, targetVehicles, mixWindow, typeWeights;
+      if (levelNum === 1) {
+        cols = 6; rows = 6; numColors = 3; targetVehicles = 10; mixWindow = 2;
+        typeWeights = { car: 0.45, minibus: 0.35, bus: 0.20 };
+      } else if (levelNum === 2) {
+        cols = 8; rows = 8; numColors = 6; targetVehicles = 22; mixWindow = 3;
+        typeWeights = { car: 0.32, minibus: 0.36, bus: 0.32 };
+      } else if (levelNum === 3) {
+        cols = 8; rows = 8; numColors = 7; targetVehicles = 25; mixWindow = 3;
+        typeWeights = { car: 0.30, minibus: 0.35, bus: 0.35 };
+      } else {
+        cols = 9; rows = 9; numColors = 7;
+        targetVehicles = Math.min(34, 24 + levelNum * 2);
+        mixWindow = 3;
+        typeWeights = { car: 0.28, minibus: 0.34, bus: 0.38 };
+      }
+
+      const freeDockSlots = 4;
+      const palette = COLOR_KEYS.slice(0, numColors);
+
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const rng = mulberry32(levelNum * 1337 + attempt * 97 + 42);
+        const vehicles = [];
+        const occupied = Array.from({ length: rows }, () => Array(cols).fill(false));
+        let nextId = 1;
+
+        const pickType = () => {
+          const r = rng();
+          if (r < typeWeights.bus) return 'bus';
+          if (r < typeWeights.bus + typeWeights.minibus) return 'minibus';
+          return 'car';
+        };
+
+        // Try placing dense vehicles while strictly preserving geometric solvability
+        let tries = 0;
+        while (vehicles.length < targetVehicles && tries < 600) {
+          tries++;
+          const type = (vehicles.length < 3 && levelNum >= 2) ? 'bus' : pickType();
+          const len = VEHICLE_TYPES[type].length;
+          const dir = DIR_KEYS[Math.floor(rng() * 4)];
+          const { dx, dy } = DIRS[dir];
+
+          const hx = Math.floor(rng() * cols);
+          const hy = Math.floor(rng() * rows);
+
+          // Check bounds & overlap
+          let fits = true;
+          const cells = [];
+          for (let i = 0; i < len; i++) {
+            const cx = hx - dx * i;
+            const cy = hy - dy * i;
+            if (cx < 0 || cy < 0 || cx >= cols || cy >= rows || occupied[cy][cx]) {
+              fits = false;
+              break;
+            }
+            cells.push({ x: cx, y: cy });
+          }
+          if (!fits) continue;
+
+          const cand = { id: 'v' + nextId, type, dir, hx, hy, color: 'red' };
+          vehicles.push(cand);
+
+          // Ensure no cycle deadlock!
+          if (computePeelOrder(vehicles, cols, rows, rng) !== null) {
+            for (const c of cells) occupied[c.y][c.x] = true;
+            nextId++;
+          } else {
+            // Try opposite direction before discarding
+            vehicles.pop();
+            const oppDir = { N: 'S', S: 'N', E: 'W', W: 'E' }[dir];
+            const tail = cells[cells.length - 1];
+            const candOpp = { id: 'v' + nextId, type, dir: oppDir, hx: tail.x, hy: tail.y, color: 'red' };
+            vehicles.push(candOpp);
+            if (computePeelOrder(vehicles, cols, rows, rng) !== null) {
+              for (const c of cells) occupied[c.y][c.x] = true;
+              nextId++;
+            } else {
+              vehicles.pop();
+            }
+          }
+        }
+
+        if (vehicles.length < Math.max(6, Math.floor(targetVehicles * 0.65))) continue;
+
+        // Compute canonical peel order
+        const peelIds = computePeelOrder(vehicles, cols, rows, rng);
+        if (!peelIds) continue;
+
+        const vMap = new Map(vehicles.map(v => [v.id, v]));
+        // Assign colors balanced across peel order
+        peelIds.forEach((id, idx) => {
+          const v = vMap.get(id);
+          // Slight shuffle of palette per cycle so adjacent cars feel varied
+          const color = palette[(idx + Math.floor(rng() * 2)) % palette.length];
+          v.color = color;
+        });
+
+        // Build passenger clumps in peel order, then interleave within safe window
+        const chunksByVehicle = peelIds.map(id => {
+          const v = vMap.get(id);
+          const cap = VEHICLE_TYPES[v.type].capacity;
+          const clumps = [];
+          let rem = cap;
+          while (rem > 0) {
+            const sz = Math.min(rem, levelNum === 1 ? (rem >= 4 ? 4 : rem) : (2 + Math.floor(rng() * 3)));
+            clumps.push({ color: v.color, count: sz });
+            rem -= sz;
+          }
+          return clumps;
+        });
+
+        const queueColors = [];
+        let cursor = 0;
+        while (cursor < chunksByVehicle.length) {
+          const winEnd = Math.min(chunksByVehicle.length, cursor + mixWindow);
+          const active = [];
+          for (let i = cursor; i < winEnd; i++) active.push(chunksByVehicle[i]);
+
+          // Interleave clumps within this window
+          while (active.some(arr => arr.length > 0)) {
+            const nonEmpty = active.filter(arr => arr.length > 0);
+            // Bias slightly toward earlier vehicle in window to keep dock pressure fair
+            const pickIdx = rng() < 0.58 ? 0 : Math.floor(rng() * nonEmpty.length);
+            const clump = nonEmpty[pickIdx].shift();
+            for (let k = 0; k < clump.count; k++) queueColors.push(clump.color);
+          }
+          cursor = winEnd;
+        }
+
+        // Verify with automated solver that 4 docks can 100% solve this level!
+        if (verifySolvableWithDocks(vehicles, queueColors, cols, rows, freeDockSlots)) {
+          return {
+            levelId: levelNum,
+            stationName,
+            cols,
+            rows,
+            freeDockSlots,
+            maxDockSlots: 7,
+            vehicles,
+            queueColors
+          };
+        }
+      }
+
+      // Guaranteed fallback (strictly sequential peel queue, always solvable with 1 dock)
+      const rng = mulberry32(levelNum * 9999);
+      const vehicles = [
+        { id: 'v1', type: 'car', dir: 'W', hx: 1, hy: 1, color: 'red' },
+        { id: 'v2', type: 'minibus', dir: 'N', hx: 3, hy: 1, color: 'blue' },
+        { id: 'v3', type: 'bus', dir: 'E', hx: 4, hy: 4, color: 'green' }
+      ];
+      const queueColors = [];
+      for (const v of vehicles) {
+        const cap = VEHICLE_TYPES[v.type].capacity;
+        for (let i = 0; i < cap; i++) queueColors.push(v.color);
+      }
+      return {
+        levelId: levelNum,
+        stationName,
+        cols: 6,
+        rows: 6,
+        freeDockSlots: 4,
+        maxDockSlots: 7,
+        vehicles,
+        queueColors
+      };
+    }
+
+    /* ============================================================
+       4. GAME ENGINE & ANIMATION STATE
+    ============================================================ */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let W = 400, H = 720, DPR = 1;
+    let layout = {};
+
+    let state = {
+      levelData: null,
+      vehicles: [],          // All vehicles (parked, driving, docked, departing, vip)
+      docks: [],             // Array of 7 dock slots: { index, unlocked, vehicleId }
+      queue: [],             // Array of { id, color, x, y, targetX, targetY }
+      hopping: [],           // Passengers mid-jump: { color, sx, sy, ex, ey, t, dur, vehicleId, seatIdx }
+      particles: [],         // Exhaust / confetti / sparkles
+      vipMode: false,
+      hoveredVehicleId: null,
+      boardingTimer: 0,
+      boardCombo: 0,
+      comboResetTimer: 0,
+      stuckCheckTimer: 0,
+      status: 'playing',     // 'playing' | 'won' | 'lost'
+      time: 0,
+      unlockedExtraThisLevel: 0
+    };
+
+    /* ============================================================
+       5. RESPONSIVE GEOMETRY & ISOMETRIC PROJECTION
+    ============================================================ */
+    function computeLayout() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      W = rect.width;
+      H = rect.height;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      const stationBottom = H * 0.235;
+      const roadTop = stationBottom;
+      const roadBottom = H * 0.415;
+      const lotTop = roadBottom + 6;
+      const lotBottom = H - 94;
+
+      const cols = state.levelData ? state.levelData.cols : 8;
+      const rows = state.levelData ? state.levelData.rows : 8;
+      const maxSpan = cols + rows;
+      const availW = W * 0.88;
+      const availH = (lotBottom - lotTop) * 0.90;
+
+      // Isometric half-tile dimensions
+      const tileW = Math.min(availW / maxSpan, (availH / maxSpan) / 0.56);
+      const tileH = tileW * 0.56;
+
+      const originX = W * 0.5 + (rows - cols) * tileW * 0.5;
+      const originY = lotTop + (lotBottom - lotTop - (cols + rows) * tileH) * 0.5 + tileH * 0.3;
+
+      // Dock slots (7 slanted parking bays along the road)
+      const dockCount = 7;
+      const dockSpacing = Math.min(W * 0.125, 54);
+      const dockStartX = W * 0.5 - ((dockCount - 1) * dockSpacing) * 0.5;
+      const dockY = (roadTop + roadBottom) * 0.52;
+      const dockPositions = [];
+      for (let i = 0; i < dockCount; i++) {
+        dockPositions.push({
+          x: dockStartX + i * dockSpacing,
+          y: dockY,
+          w: dockSpacing * 0.78,
+          h: (roadBottom - roadTop) * 0.62,
+          angle: -0.44 // Slanted like screenshot!
+        });
+      }
+
+      // Queue path waypoints (L-shape entering from right station corridor, moving left)
+      const queueY = stationBottom - 16;
+      const queueLeftX = W * 0.27;
+      const queueTurnX = W * 0.82;
+      const queueTopY = H * 0.09;
+
+      layout = {
+        stationBottom, roadTop, roadBottom, lotTop, lotBottom,
+        tileW, tileH, originX, originY,
+        dockPositions,
+        queueY, queueLeftX, queueTurnX, queueTopY
+      };
+    }
+
+    // Grid (gx, gy, gz) -> Screen (x, y)
+    function isoToScreen(gx, gy, gz = 0) {
+      const x = layout.originX + (gx - gy) * layout.tileW;
+      const y = layout.originY + (gx + gy) * layout.tileH - gz * layout.tileW * 1.15;
+      return { x, y };
+    }
+
+    function getQueueSlotPos(idx) {
+      const spacing = Math.max(15, W * 0.044);
+      const horizLen = layout.queueTurnX - layout.queueLeftX;
+      const horizCount = Math.floor(horizLen / spacing);
+      if (idx <= horizCount) {
+        return { x: layout.queueLeftX + idx * spacing, y: layout.queueY };
+      }
+      const vertIdx = idx - horizCount;
+      return {
+        x: layout.queueTurnX,
+        y: layout.queueY - vertIdx * (spacing * 0.78)
+      };
+    }
+
+    /* ============================================================
+       6. LEVEL INITIALIZATION & HUD SYNC
+    ============================================================ */
+    function initLevel(levelNum) {
+      const data = generateLevel(levelNum);
+      state.levelData = data;
+      state.status = 'playing';
+      state.vipMode = false;
+      state.hoveredVehicleId = null;
+      state.hopping = [];
+      state.particles = [];
+      state.boardingTimer = 0;
+      state.boardCombo = 0;
+      state.stuckCheckTimer = 0;
+      state.unlockedExtraThisLevel = 0;
+
+      // Setup docks
+      state.docks = Array.from({ length: data.maxDockSlots }, (_, i) => ({
+        index: i,
+        unlocked: i < data.freeDockSlots,
+        vehicleId: null
+      }));
+
+      computeLayout();
+
+      // Setup vehicles
+      state.vehicles = data.vehicles.map(v => ({
+        ...v,
+        capacity: VEHICLE_TYPES[v.type].capacity,
+        state: 'parked',      // 'parked' | 'driving' | 'docked' | 'departing' | 'vip_fly' | 'vip_board' | 'gone'
+        dockIndex: -1,
+        reservedSeats: 0,
+        seatedCount: 0,
+        bumpTimer: 0,
+        bumpDist: 0,
+        shakeTimer: 0,
+        shuffleAnim: 0,
+        // World driving coords when moving outside grid
+        path: [],
+        pathT: 0,
+        worldX: 0,
+        worldY: 0,
+        worldAngle: 0,
+        departTimer: 0
+      }));
+
+      // Setup queue
+      state.queue = data.queueColors.map((color, idx) => {
+        const p = getQueueSlotPos(idx);
+        return { id: 'p' + idx, color, x: p.x, y: p.y, tx: p.x, ty: p.y, bobOffset: idx * 0.45 };
+      });
+
+      document.getElementById('vip-banner').classList.remove('active');
+      document.getElementById('booster-vip').classList.remove('selected');
+      closeAllModals();
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const lv = state.levelData ? state.levelData.levelId : save.level;
+      document.getElementById('hud-level').textContent = `第${lv}關`;
+      document.getElementById('hud-coins').textContent = save.coins;
+      const totalLeft = state.queue.length + state.hopping.length;
+      document.getElementById('hud-queue').textContent = totalLeft;
+
+      document.getElementById('cnt-shuffle').textContent = `${save.boosters.shuffle}/3`;
+      document.getElementById('cnt-vip').textContent = `${save.boosters.vip}/3`;
+      document.getElementById('cnt-sort').textContent = `${save.boosters.sort}/3`;
+
+      document.getElementById('skin-emoji').textContent = BUS_SKINS[save.skinTier % BUS_SKINS.length];
+      document.getElementById('skin-fill').style.width = `${save.skinProgress}%`;
+      document.getElementById('skin-pct').textContent = `${save.skinProgress}%`;
+
+      document.getElementById('toggle-sound').textContent = save.sound ? '開啟' : '關閉';
+      document.getElementById('toggle-sound').classList.toggle('on', save.sound);
+      document.getElementById('toggle-cb').textContent = save.colorblind ? '開啟' : '關閉';
+      document.getElementById('toggle-cb').classList.toggle('on', save.colorblind);
+      if (state.levelData) {
+        document.getElementById('pause-station-info').textContent =
+          `目前站點：${state.levelData.stationName}（第 ${lv} 關）`;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    /* ============================================================
+       7. CORE GAMEPLAY INTERACTIONS (MOVE, DOCK, BOARD, BOOSTERS)
+    ============================================================ */
+    function getParkedGrid() {
+      const parked = state.vehicles.filter(v => v.state === 'parked');
+      return buildOccupancyGrid(parked, state.levelData.cols, state.levelData.rows);
+    }
+
+    function computeDrivingPath(v, dockIdx) {
+      const { cols, rows } = state.levelData;
+      const { dx, dy } = DIRS[v.dir];
+      const len = VEHICLE_TYPES[v.type].length;
+      const centerGx = v.hx - dx * (len - 1) * 0.5;
+      const centerGy = v.hy - dy * (len - 1) * 0.5;
+
+      const startPt = isoToScreen(centerGx + 0.5, centerGy + 0.5, 0);
+
+      // Exit point slightly beyond the grid edge along dir
+      let exitGx = centerGx, exitGy = centerGy;
+      if (v.dir === 'N') exitGy = -1.1;
+      if (v.dir === 'S') exitGy = rows + 0.6;
+      if (v.dir === 'W') exitGx = -1.1;
+      if (v.dir === 'E') exitGx = cols + 0.6;
+      const exitPt = isoToScreen(exitGx + 0.5, exitGy + 0.5, 0);
+
+      const dock = layout.dockPositions[dockIdx];
+      const roadEntryY = layout.roadBottom - 8;
+
+      const pts = [startPt, exitPt];
+      // Route smoothly around left or right outer perimeter to the upper road
+      const goLeft = exitPt.x < W * 0.5;
+      const marginX = goLeft ? Math.max(20, W * 0.06) : Math.min(W - 20, W * 0.94);
+
+      if (exitPt.y > roadEntryY + 18) {
+        pts.push({ x: marginX, y: Math.min(H - 108, exitPt.y) });
+        pts.push({ x: marginX, y: roadEntryY });
+      } else {
+        pts.push({ x: exitPt.x, y: roadEntryY });
+      }
+      pts.push({ x: dock.x + 12, y: roadEntryY });
+      pts.push({ x: dock.x, y: dock.y });
+
+      return pts;
+    }
+
+    function handleVehicleClick(v) {
+      if (state.status !== 'playing' || v.state !== 'parked') return;
+
+      // VIP Booster Mode: lift ANY vehicle straight to VIP boarding!
+      if (state.vipMode) {
+        executeVipOnVehicle(v);
+        return;
+      }
+
+      const grid = getParkedGrid();
+      const ray = checkRay(v, grid, state.levelData.cols, state.levelData.rows);
+      if (!ray.free) {
+        // Blocked bump feedback
+        v.bumpTimer = 0.28;
+        v.bumpDist = Math.min(0.32, 0.24 + ray.freeSteps * 0.15);
+        const blocker = state.vehicles.find(o => o.id === ray.blockedBy);
+        if (blocker) blocker.shakeTimer = 0.25;
+        sfx.playHonk();
+        return;
+      }
+
+      // Check for an unlocked empty dock slot
+      const freeDock = state.docks.find(d => d.unlocked && !d.vehicleId);
+      if (!freeDock) {
+        sfx.playHonk();
+        showToast('候車位已滿！可點擊右側鎖定車位解鎖');
+        return;
+      }
+
+      // Launch vehicle!
+      freeDock.vehicleId = v.id;
+      v.state = 'driving';
+      v.dockIndex = freeDock.index;
+      v.path = computeDrivingPath(v, freeDock.index);
+      v.pathT = 0;
+      v.worldX = v.path[0].x;
+      v.worldY = v.path[0].y;
+      sfx.playGo();
+      spawnBurst(v.worldX, v.worldY, '#ffffff', 5);
+      state.stuckCheckTimer = 0;
+    }
+
+    function handleDockSlotClick(slotIdx) {
+      if (state.status !== 'playing') return;
+      const slot = state.docks[slotIdx];
+      if (!slot || slot.unlocked) return;
+
+      const cost = 50;
+      if (save.coins >= cost) {
+        save.coins -= cost;
+        slot.unlocked = true;
+        state.unlockedExtraThisLevel++;
+        persistSave();
+        updateHUD();
+        sfx.playBooster();
+        const pos = layout.dockPositions[slotIdx];
+        spawnBurst(pos.x, pos.y, '#fde047', 14);
+        showToast(`🔓 已花費 ${cost} 金幣解鎖新車位！`);
+      } else {
+        // Allow 1 free unlock per level as a friendly web-game alternative to share/ad!
+        if (state.unlockedExtraThisLevel === 0) {
+          slot.unlocked = true;
+          state.unlockedExtraThisLevel++;
+          sfx.playBooster();
+          const pos = layout.dockPositions[slotIdx];
+          spawnBurst(pos.x, pos.y, '#34d399', 14);
+          showToast('🎁 本關首次免費解鎖額外車位！');
+        } else {
+          showToast(`金幣不足（需要 ${cost} 金幣）`);
+        }
+      }
+    }
+
+    /* ===== BOOSTERS ===== */
+    function useShuffleBooster() {
+      if (state.status !== 'playing') return;
+      if (save.boosters.shuffle <= 0) {
+        if (save.coins >= 40) {
+          save.coins -= 40;
+          save.boosters.shuffle += 1;
+          persistSave();
+          showToast('🪙 花費 40 金幣補充 1 次刷新');
+        } else {
+          showToast('刷新次數不足（需 40 金幣補充）');
+          return;
+        }
+      }
+
+      const parked = state.vehicles.filter(v => v.state === 'parked');
+      if (parked.length < 2) {
+        showToast('場上車輛太少，無需刷新');
+        return;
+      }
+
+      save.boosters.shuffle--;
+      persistSave();
+      sfx.playBooster();
+
+      // Swap colors STRICTLY within identical vehicle types to preserve exact seat conservation!
+      const grid = getParkedGrid();
+      const frontColors = state.queue.slice(0, 6).map(p => p.color);
+
+      for (const typeKey of ['car', 'minibus', 'bus']) {
+        const group = parked.filter(v => v.type === typeKey);
+        if (group.length < 2) continue;
+
+        const colors = group.map(v => v.color);
+        // Shuffle colors
+        for (let i = colors.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [colors[i], colors[j]] = [colors[j], colors[i]];
+        }
+
+        // Prioritize assigning front queue colors to currently FREE vehicles in this group!
+        const freeGroup = group.filter(v => checkRay(v, grid, state.levelData.cols, state.levelData.rows).free);
+        const blockedGroup = group.filter(v => !freeGroup.includes(v));
+        const orderedGroup = [...freeGroup, ...blockedGroup];
+
+        // Pull needed colors to the front of `colors`
+        colors.sort((a, b) => {
+          const ia = frontColors.indexOf(a);
+          const ib = frontColors.indexOf(b);
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        });
+
+        orderedGroup.forEach((v, idx) => {
+          v.color = colors[idx];
+          v.shuffleAnim = 0.4;
+          const cells = getVehicleCells(v);
+          const mid = cells[Math.floor(cells.length / 2)];
+          const pt = isoToScreen(mid.x + 0.5, mid.y + 0.5, 0.4);
+          spawnBurst(pt.x, pt.y, COLORS[v.color].top, 6);
+        });
+      }
+
+      updateHUD();
+      showToast('🔄 已重新分配車輛顏色！');
+    }
+
+    function toggleVipBooster() {
+      if (state.status !== 'playing') return;
+      if (state.vipMode) {
+        state.vipMode = false;
+        document.getElementById('vip-banner').classList.remove('active');
+        document.getElementById('booster-vip').classList.remove('selected');
+        return;
+      }
+      if (save.boosters.vip <= 0) {
+        if (save.coins >= 60) {
+          save.coins -= 60;
+          save.boosters.vip += 1;
+          persistSave();
+          updateHUD();
+          showToast('🪙 花費 60 金幣補充 1 次 VIP 消除');
+        } else {
+          showToast('VIP 次數不足（需 60 金幣補充）');
+          return;
+        }
+      }
+      const hasParked = state.vehicles.some(v => v.state === 'parked');
+      if (!hasParked) {
+        showToast('停車場已清空！');
+        return;
+      }
+      state.vipMode = true;
+      document.getElementById('vip-banner').classList.add('active');
+      document.getElementById('booster-vip').classList.add('selected');
+    }
+
+    function executeVipOnVehicle(v) {
+      state.vipMode = false;
+      document.getElementById('vip-banner').classList.remove('active');
+      document.getElementById('booster-vip').classList.remove('selected');
+
+      save.boosters.vip = Math.max(0, save.boosters.vip - 1);
+      persistSave();
+      sfx.playBooster();
+
+      const { dx, dy } = DIRS[v.dir];
+      const len = VEHICLE_TYPES[v.type].length;
+      const startPt = isoToScreen(v.hx - dx * (len - 1) * 0.5 + 0.5, v.hy - dy * (len - 1) * 0.5 + 0.5, 0.3);
+
+      v.state = 'vip_fly';
+      v.worldX = startPt.x;
+      v.worldY = startPt.y;
+      v.vipTargetX = W * 0.5;
+      v.vipTargetY = layout.roadTop + 12;
+      v.pathT = 0;
+
+      spawnBurst(startPt.x, startPt.y, '#fde047', 14);
+      updateHUD();
+      showToast('🚁 VIP 專車直飛接人！');
+    }
+
+    function useSortBooster() {
+      if (state.status !== 'playing') return;
+      if (save.boosters.sort <= 0) {
+        if (save.coins >= 50) {
+          save.coins -= 50;
+          save.boosters.sort += 1;
+          persistSave();
+          showToast('🪙 花費 50 金幣補充 1 次排序');
+        } else {
+          showToast('排序次數不足（需 50 金幣補充）');
+          return;
+        }
+      }
+      if (state.queue.length < 2) return;
+
+      save.boosters.sort--;
+      persistSave();
+      sfx.playBooster();
+
+      // Collect colors needed by currently docked or driving vehicles
+      const activeVehicles = state.vehicles.filter(v => v.state === 'docked' || v.state === 'driving');
+      const prioritized = [];
+      const rest = [...state.queue];
+
+      if (activeVehicles.length > 0) {
+        // Pull exact needed passengers for docked vehicles to the front!
+        for (const v of activeVehicles) {
+          let need = v.capacity - v.reservedSeats;
+          for (let i = 0; i < rest.length && need > 0; ) {
+            if (rest[i].color === v.color) {
+              prioritized.push(rest.splice(i, 1)[0]);
+              need--;
+            } else {
+              i++;
+            }
+          }
+        }
+      } else {
+        // No docked cars: cluster the front 18 passengers neatly by color
+        const chunk = rest.splice(0, Math.min(18, rest.length));
+        chunk.sort((a, b) => a.color.localeCompare(b.color));
+        prioritized.push(...chunk);
+      }
+
+      state.queue = [...prioritized, ...rest];
+      repositionQueueTargets();
+      state.stuckCheckTimer = 0;
+      updateHUD();
+      spawnBurst(layout.queueLeftX + 60, layout.queueY, '#38bdf8', 14);
+      showToast('⚡ 乘客隊列已智慧排序！');
+    }
+
+    function repositionQueueTargets() {
+      state.queue.forEach((p, idx) => {
+        const pos = getQueueSlotPos(idx);
+        p.tx = pos.x;
+        p.ty = pos.y;
+      });
+    }
+
+    /* ============================================================
+       8. TICK / UPDATE LOOP (MOVEMENT, BOARDING, WIN/LOSS)
+    ============================================================ */
+    function spawnBurst(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+        const spd = 35 + Math.random() * 75;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 20,
+          r: 2.5 + Math.random() * 3.5,
+          color,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7
+        });
+      }
+    }
+
+    function getDockSeatWorldPos(v, seatIdx) {
+      const spec = VEHICLE_TYPES[v.type];
+      const dock = v.dockIndex >= 0 ? layout.dockPositions[v.dockIndex] : { x: v.worldX, y: v.worldY, angle: 0 };
+      const r = Math.floor(seatIdx / spec.cols);
+      const c = seatIdx % spec.cols;
+      const localX = (c - (spec.cols - 1) * 0.5) * 11;
+      const localY = (r - (spec.rows - 1) * 0.5) * (spec.rows >= 5 ? 9.5 : 11);
+      const cos = Math.cos(dock.angle);
+      const sin = Math.sin(dock.angle);
+      return {
+        x: dock.x + localX * cos - localY * sin,
+        y: dock.y + localX * sin + localY * cos - 5
+      };
+    }
+
+    function update(dt) {
+      state.time += dt;
+      if (state.comboResetTimer > 0) {
+        state.comboResetTimer -= dt;
+        if (state.comboResetTimer <= 0) state.boardCombo = 0;
+      }
+
+      // 1. Update vehicles
+      for (const v of state.vehicles) {
+        if (v.bumpTimer > 0) v.bumpTimer = Math.max(0, v.bumpTimer - dt);
+        if (v.shakeTimer > 0) v.shakeTimer = Math.max(0, v.shakeTimer - dt);
+        if (v.shuffleAnim > 0) v.shuffleAnim = Math.max(0, v.shuffleAnim - dt);
+
+        if (v.state === 'driving') {
+          // Move along polyline path at constant pixel speed
+          const speed = 470;
+          let rem = speed * dt;
+          while (rem > 0 && v.path.length > 1) {
+            const p0 = v.path[0];
+            const p1 = v.path[1];
+            const dx = p1.x - p0.x;
+            const dy = p1.y - p0.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 0.01) {
+              v.path.shift();
+              continue;
+            }
+            v.worldAngle = Math.atan2(dy, dx) + Math.PI * 0.5;
+            if (rem >= dist) {
+              v.worldX = p1.x;
+              v.worldY = p1.y;
+              v.path.shift();
+              rem -= dist;
+            } else {
+              const t = rem / dist;
+              p0.x += dx * t;
+              p0.y += dy * t;
+              v.worldX = p0.x;
+              v.worldY = p0.y;
+              rem = 0;
+            }
+          }
+          if (v.path.length <= 1) {
+            const dock = layout.dockPositions[v.dockIndex];
+            v.worldX = dock.x;
+            v.worldY = dock.y;
+            v.worldAngle = dock.angle;
+            v.state = 'docked';
+            state.boardingTimer = 0;
+          }
+        } else if (v.state === 'vip_fly') {
+          v.pathT += dt * 2.8;
+          const t = Math.min(1, v.pathT);
+          const ease = 1 - Math.pow(1 - t, 3);
+          v.worldX = v.worldX + (v.vipTargetX - v.worldX) * Math.min(1, dt * 10);
+          v.worldY = v.worldY + (v.vipTargetY - v.worldY) * Math.min(1, dt * 10);
+          v.worldAngle = 0;
+          if (t >= 1) {
+            v.worldX = v.vipTargetX;
+            v.worldY = v.vipTargetY;
+            v.state = 'vip_board';
+            v.departTimer = 0;
+          }
+        } else if (v.state === 'vip_board') {
+          v.departTimer += dt;
+          if (v.departTimer >= 0.065) {
+            v.departTimer = 0;
+            if (v.reservedSeats < v.capacity) {
+              // Pull matching passenger from ANYWHERE in queue!
+              const qIdx = state.queue.findIndex(p => p.color === v.color);
+              if (qIdx !== -1) {
+                const pax = state.queue.splice(qIdx, 1)[0];
+                repositionQueueTargets();
+                const seatIdx = v.reservedSeats++;
+                state.hopping.push({
+                  color: pax.color,
+                  sx: pax.x, sy: pax.y,
+                  ex: v.worldX + (seatIdx % 2 === 0 ? -7 : 7),
+                  ey: v.worldY - 6,
+                  t: 0, dur: 0.22,
+                  vehicleId: v.id, seatIdx
+                });
+                sfx.playBoard(state.boardCombo++);
+                state.comboResetTimer = 0.7;
+                updateHUD();
+              } else {
+                // No more matching passengers in queue
+                v.reservedSeats = v.capacity;
+                v.seatedCount = v.capacity;
+              }
+            } else if (v.seatedCount >= v.capacity) {
+              v.state = 'departing';
+              v.departTimer = 0;
+              sfx.playDepart();
+              spawnBurst(v.worldX, v.worldY, '#fde047', 12);
+            }
+          }
+        } else if (v.state === 'departing') {
+          v.departTimer += dt;
+          if (v.departTimer > 0.14) {
+            v.worldX += 560 * dt;
+            v.worldY -= 40 * dt;
+            if (Math.random() < 0.4) {
+              state.particles.push({
+                x: v.worldX - 16, y: v.worldY + 8,
+                vx: -40 + Math.random() * 20, vy: -10 + Math.random() * 20,
+                r: 4, color: 'rgba(255,255,255,0.85)', life: 0.3, maxLife: 0.3
+              });
+            }
+          }
+          if (v.worldX > W + 110) {
+            v.state = 'gone';
+          }
+        }
+      }
+
+      // 2. Smoothly slide queue passengers toward their slot positions
+      for (const p of state.queue) {
+        p.x += (p.tx - p.x) * Math.min(1, dt * 14);
+        p.y += (p.ty - p.y) * Math.min(1, dt * 14);
+      }
+
+      // 3. Regular Boarding from queue[0] into docked vehicles
+      if (state.status === 'playing' && state.queue.length > 0) {
+        state.boardingTimer -= dt;
+        if (state.boardingTimer <= 0) {
+          const front = state.queue[0];
+          // Choose docked vehicle of same color with highest seated/reserved (closes fastest)
+          let targetV = null;
+          let bestFilled = -1;
+          for (const d of state.docks) {
+            if (!d.vehicleId) continue;
+            const v = state.vehicles.find(x => x.id === d.vehicleId);
+            if (v && v.state === 'docked' && v.color === front.color && v.reservedSeats < v.capacity) {
+              if (v.reservedSeats > bestFilled) {
+                bestFilled = v.reservedSeats;
+                targetV = v;
+              }
+            }
+          }
+
+          if (targetV) {
+            const pax = state.queue.shift();
+            repositionQueueTargets();
+            const seatIdx = targetV.reservedSeats++;
+            const seatPos = getDockSeatWorldPos(targetV, seatIdx);
+            state.hopping.push({
+              color: pax.color,
+              sx: pax.x, sy: pax.y,
+              ex: seatPos.x, ey: seatPos.y,
+              t: 0, dur: 0.21,
+              vehicleId: targetV.id, seatIdx
+            });
+            sfx.playBoard(state.boardCombo++);
+            state.comboResetTimer = 0.7;
+            state.boardingTimer = 0.085;
+            state.stuckCheckTimer = 0;
+            updateHUD();
+          }
+        }
+      }
+
+      // 4. Update hopping passengers
+      for (let i = state.hopping.length - 1; i >= 0; i--) {
+        const h = state.hopping[i];
+        h.t += dt / h.dur;
+        if (h.t >= 1) {
+          const v = state.vehicles.find(x => x.id === h.vehicleId);
+          if (v) {
+            v.seatedCount++;
+            if (v.state === 'docked' && v.seatedCount >= v.capacity) {
+              // Full bus! Release dock and depart!
+              if (v.dockIndex >= 0 && state.docks[v.dockIndex]) {
+                state.docks[v.dockIndex].vehicleId = null;
+              }
+              v.state = 'departing';
+              v.departTimer = 0;
+              sfx.playDepart();
+              spawnBurst(v.worldX, v.worldY, COLORS[v.color].top, 12);
+              spawnBurst(v.worldX, v.worldY, '#fde047', 6);
+            }
+          }
+          state.hopping.splice(i, 1);
+          updateHUD();
+        }
+      }
+
+      // 5. Update particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 120 * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+
+      // 6. Check Win & Loss
+      if (state.status === 'playing') {
+        const allPassengersDone = state.queue.length === 0 && state.hopping.length === 0;
+        const anyActiveDriving = state.vehicles.some(v =>
+          v.state === 'driving' || v.state === 'vip_fly' || v.state === 'vip_board'
+        );
+
+        if (allPassengersDone && !anyActiveDriving) {
+          triggerWin();
+          return;
+        }
+
+        // Loss check: all unlocked docks full with docked vehicles, no moving/hopping, no match
+        const unlockedDocks = state.docks.filter(d => d.unlocked);
+        const allFullAndDocked = unlockedDocks.every(d => {
+          if (!d.vehicleId) return false;
+          const v = state.vehicles.find(x => x.id === d.vehicleId);
+          return v && v.state === 'docked';
+        });
+
+        if (allFullAndDocked && !anyActiveDriving && state.hopping.length === 0 && state.queue.length > 0) {
+          const frontColor = state.queue[0].color;
+          const canMatch = unlockedDocks.some(d => {
+            const v = state.vehicles.find(x => x.id === d.vehicleId);
+            return v && v.color === frontColor && v.reservedSeats < v.capacity;
+          });
+          if (!canMatch) {
+            state.stuckCheckTimer += dt;
+            if (state.stuckCheckTimer >= 0.55) {
+              triggerLose();
+            }
+          } else {
+            state.stuckCheckTimer = 0;
+          }
+        } else {
+          state.stuckCheckTimer = 0;
+        }
+      }
+    }
+
+    function triggerWin() {
+      state.status = 'won';
+      sfx.playWin();
+      const lv = state.levelData.levelId;
+      const coinGain = 60 + Math.min(80, lv * 15);
+      save.coins += coinGain;
+      save.skinProgress += 25;
+      let skinText = '大巴進度 +25%';
+      if (save.skinProgress >= 100) {
+        save.skinProgress -= 100;
+        save.skinTier = (save.skinTier + 1) % BUS_SKINS.length;
+        skinText = `🎉 解鎖新車 ${BUS_SKINS[save.skinTier]}`;
+      }
+      if (lv >= save.maxLevel) {
+        save.maxLevel = lv + 1;
+      }
+      save.level = lv + 1;
+      // Small booster refill bonus on win
+      if (save.boosters.shuffle < 3) save.boosters.shuffle = Math.min(3, save.boosters.shuffle + 1);
+      persistSave();
+      updateHUD();
+
+      document.getElementById('win-sub').textContent = `恭喜完成「${state.levelData.stationName}」，準備前往下一站！`;
+      document.getElementById('win-coins').textContent = `+${coinGain} 金幣`;
+      document.getElementById('win-skin-gain').textContent = skinText;
+      document.getElementById('modal-win').classList.add('open');
+
+      // Confetti burst
+      for (let i = 0; i < 4; i++) {
+        spawnBurst(W * (0.2 + i * 0.2), H * 0.35, COLOR_KEYS[i] ? COLORS[COLOR_KEYS[i]].top : '#fde047', 12);
+      }
+    }
+
+    function triggerLose() {
+      state.status = 'lost';
+      sfx.playLose();
+      const hasLockedSlot = state.docks.some(d => !d.unlocked);
+      const unlockBtn = document.getElementById('btn-lose-unlock');
+      if (hasLockedSlot) {
+        unlockBtn.style.display = 'block';
+        unlockBtn.textContent = state.unlockedExtraThisLevel === 0
+          ? '🔓 免費解鎖 1 個新車位繼續玩'
+          : `🔓 解鎖 1 個新車位（50 金幣）`;
+      } else {
+        unlockBtn.style.display = 'none';
+      }
+      document.getElementById('modal-lose').classList.add('open');
+    }
+
+    /* ============================================================
+       9. HIGH-POLISH 2.5D ISOMETRIC RENDERER
+    ============================================================ */
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function drawStationAndRoad() {
+      const { stationBottom, roadTop, roadBottom, queueY, queueLeftX, queueTurnX, queueTopY } = layout;
+
+      // 1. Station Building Backdrop
+      const bldgGrad = ctx.createLinearGradient(0, 0, 0, stationBottom);
+      bldgGrad.addColorStop(0, '#9fb8d1');
+      bldgGrad.addColorStop(0.58, '#b8cde0');
+      bldgGrad.addColorStop(0.60, '#d9e5f0');
+      bldgGrad.addColorStop(1, '#c8d6e5');
+      ctx.fillStyle = bldgGrad;
+      ctx.fillRect(0, 0, W, stationBottom);
+
+      // Glass windows facade
+      const winTop = H * 0.085;
+      const winH = stationBottom * 0.34;
+      const winCols = 7;
+      const winGap = 5;
+      const winW = (W * 0.72 - winGap * (winCols - 1)) / winCols;
+      for (let i = 0; i < winCols; i++) {
+        const wx = W * 0.05 + i * (winW + winGap);
+        ctx.fillStyle = i % 2 === 0 ? '#55b7d9' : '#6cc8e8';
+        ctx.fillRect(wx, winTop, winW, winH);
+        // Glass diagonal reflection
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath();
+        ctx.moveTo(wx, winTop + winH * 0.7);
+        ctx.lineTo(wx + winW * 0.65, winTop);
+        ctx.lineTo(wx + winW * 0.9, winTop);
+        ctx.lineTo(wx, winTop + winH);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Queue entry corridor on right
+      ctx.fillStyle = '#aebfd1';
+      ctx.fillRect(queueTurnX - 18, winTop, 36, stationBottom - winTop);
+      ctx.strokeStyle = '#90a4ba';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(queueTurnX - 18, winTop, 36, stationBottom - winTop);
+
+      // Station Signboard (e.g. 🚌 寧波站)
+      const signW = Math.min(168, W * 0.42);
+      const signH = 44;
+      const signX = W * 0.5 - signW * 0.5;
+      const signY = stationBottom - 76;
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.14)';
+      drawRoundRect(signX, signY + 4, signW, signH, 10);
+      ctx.fill();
+
+      const signGrad = ctx.createLinearGradient(signX, signY, signX, signY + signH);
+      signGrad.addColorStop(0, '#c8d6e5');
+      signGrad.addColorStop(0.32, '#9fb3c8');
+      signGrad.addColorStop(1, '#7d95ae');
+      ctx.fillStyle = signGrad;
+      drawRoundRect(signX, signY, signW, signH, 10);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 18px "PingFang TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const stName = state.levelData ? state.levelData.stationName : '台北站';
+      ctx.fillText(`🚌 ${stName}`, W * 0.5, signY + signH * 0.52);
+
+      // Curb line
+      ctx.fillStyle = '#e2ebf3';
+      ctx.fillRect(0, stationBottom - 4, W, 5);
+
+      // 2. Asphalt Road & Docking Zone
+      const roadGrad = ctx.createLinearGradient(0, roadTop, 0, roadBottom);
+      roadGrad.addColorStop(0, '#a3b3c6');
+      roadGrad.addColorStop(0.5, '#96a7bc');
+      roadGrad.addColorStop(1, '#8496ad');
+      ctx.fillStyle = roadGrad;
+      ctx.fillRect(0, roadTop, W, roadBottom - roadTop);
+
+      // Road bottom curb & divider
+      ctx.fillStyle = '#6b7e96';
+      ctx.fillRect(0, roadBottom - 5, W, 6);
+      ctx.fillStyle = '#dce6f2';
+      ctx.fillRect(0, roadBottom + 1, W, 3);
+
+      // 3. Parking Lot Background
+      ctx.fillStyle = '#b7c8dd';
+      ctx.fillRect(0, roadBottom + 4, W, H - roadBottom);
+
+      // Subtle diamond platform base under the parking lot
+      const { cols, rows } = state.levelData || { cols: 8, rows: 8 };
+      const pTop = isoToScreen(-0.35, -0.35, 0);
+      const pRight = isoToScreen(cols + 0.35, -0.35, 0);
+      const pBot = isoToScreen(cols + 0.35, rows + 0.35, 0);
+      const pLeft = isoToScreen(-0.35, rows + 0.35, 0);
+
+      ctx.fillStyle = 'rgba(130, 154, 184, 0.28)';
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(pBot.x, pBot.y);
+      ctx.lineTo(pLeft.x, pLeft.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle grid tiles
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= cols; x++) {
+        const a = isoToScreen(x, 0, 0);
+        const b = isoToScreen(x, rows, 0);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      for (let y = 0; y <= rows; y++) {
+        const a = isoToScreen(0, y, 0);
+        const b = isoToScreen(cols, y, 0);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+
+    function drawDockBays() {
+      const unlockedDocks = state.docks.filter(d => d.unlocked);
+      const emptyUnlockedCount = unlockedDocks.filter(d => !d.vehicleId).length;
+      const dangerPulse = emptyUnlockedCount === 1 ? (0.5 + 0.5 * Math.sin(state.time * 7)) : 0;
+
+      state.docks.forEach((slot, i) => {
+        const pos = layout.dockPositions[i];
+        ctx.save();
+        ctx.translate(pos.x, pos.y);
+        ctx.rotate(pos.angle);
+
+        const hw = pos.w * 0.5;
+        const hh = pos.h * 0.5;
+
+        // Bay fill
+        if (slot.unlocked) {
+          ctx.fillStyle = (!slot.vehicleId && dangerPulse > 0)
+            ? `rgba(251, 146, 60, ${0.18 + dangerPulse * 0.25})`
+            : 'rgba(255, 255, 255, 0.14)';
+        } else {
+          ctx.fillStyle = 'rgba(71, 85, 105, 0.24)';
+        }
+        drawRoundRect(-hw, -hh, pos.w, pos.h, 8);
+        ctx.fill();
+
+        // Dashed outline
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2.2;
+        if (slot.unlocked) {
+          ctx.strokeStyle = (!slot.vehicleId && dangerPulse > 0)
+            ? `rgba(239, 68, 68, ${0.6 + dangerPulse * 0.4})`
+            : 'rgba(255, 255, 255, 0.72)';
+        } else {
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.65)';
+        }
+        drawRoundRect(-hw, -hh, pos.w, pos.h, 8);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (!slot.unlocked) {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 12px "PingFang TC", "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(0,0,0,0.45)';
+          ctx.shadowBlur = 3;
+          ctx.fillText(i === 4 && state.unlockedExtraThisLevel === 0 ? '免費' : '解鎖', 0, -10);
+          ctx.font = '15px sans-serif';
+          ctx.fillText('🔓', 0, 11);
+          ctx.shadowBlur = 0;
+        }
+        ctx.restore();
+      });
+    }
+
+    function drawPassenger(x, y, colorKey, scale = 1, bob = 0) {
+      const col = COLORS[colorKey] || COLORS.red;
+      ctx.save();
+      ctx.translate(x, y - bob);
+      ctx.scale(scale, scale);
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(0, 8 + bob * 0.5, 6.2, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Body / Torso (3D pill)
+      const bodyGrad = ctx.createLinearGradient(-6, -4, 6, 8);
+      bodyGrad.addColorStop(0, col.top);
+      bodyGrad.addColorStop(0.55, col.main);
+      bodyGrad.addColorStop(1, col.dark);
+      ctx.fillStyle = bodyGrad;
+      drawRoundRect(-5.5, -3.5, 11, 11.5, 5);
+      ctx.fill();
+      ctx.strokeStyle = col.dark;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Head sphere
+      const headGrad = ctx.createRadialGradient(-2, -10, 1, 0, -8, 6.5);
+      headGrad.addColorStop(0, '#ffffff');
+      headGrad.addColorStop(0.28, col.top);
+      headGrad.addColorStop(0.75, col.main);
+      headGrad.addColorStop(1, col.dark);
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.arc(0, -8, 5.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = col.dark;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      if (save.colorblind) {
+        ctx.fillStyle = '#fff';
+        ctx.font = '900 7px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(col.sym, 0, 2);
+      }
+
+      ctx.restore();
+    }
+
+    function drawQueueAndRopes() {
+      // Draw back-to-front (from far end of queue toward front-left)
+      const maxVisible = Math.min(state.queue.length, 32);
+      for (let i = maxVisible - 1; i >= 0; i--) {
+        const p = state.queue[i];
+        const bob = Math.abs(Math.sin(state.time * 4.2 + p.bobOffset)) * 1.6;
+        drawPassenger(p.x, p.y, p.color, 0.96, bob);
+      }
+
+      // Red velvet queue barrier posts & rope in front of the horizontal line
+      const ropeY = layout.queueY + 9;
+      const startX = layout.queueLeftX - 8;
+      const endX = layout.queueTurnX + 14;
+      const postCount = 6;
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i < postCount - 1; i++) {
+        const x1 = startX + ((endX - startX) * i) / (postCount - 1);
+        const x2 = startX + ((endX - startX) * (i + 1)) / (postCount - 1);
+        ctx.moveTo(x1, ropeY - 4);
+        ctx.quadraticCurveTo((x1 + x2) * 0.5, ropeY + 3, x2, ropeY - 4);
+      }
+      ctx.stroke();
+
+      for (let i = 0; i < postCount; i++) {
+        const px = startX + ((endX - startX) * i) / (postCount - 1);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(px - 1.5, ropeY - 6, 3, 12);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(px, ropeY - 6, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Exact topological painter's sort for axis-aligned isometric boxes
+    function sortVehiclesIsometric(vehicles) {
+      const boxes = vehicles.map(v => {
+        const cells = getVehicleCells(v);
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const c of cells) {
+          if (c.x < minX) minX = c.x;
+          if (c.x > maxX) maxX = c.x;
+          if (c.y < minY) minY = c.y;
+          if (c.y > maxY) maxY = c.y;
+        }
+        return { v, minX, maxX, minY, maxY };
+      });
+
+      const n = boxes.length;
+      const adj = Array.from({ length: n }, () => []);
+      const indeg = Array(n).fill(0);
+
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (i === j) continue;
+          const a = boxes[i], b = boxes[j];
+          // A is behind B if A is strictly smaller along X or Y while overlapping in projection
+          if ((a.maxX < b.minX && a.minY <= b.maxY) || (a.maxY < b.minY && a.minX <= b.maxX)) {
+            adj[i].push(j);
+            indeg[j]++;
+          }
+        }
+      }
+
+      const queue = [];
+      for (let i = 0; i < n; i++) if (indeg[i] === 0) queue.push(i);
+      const result = [];
+      while (queue.length > 0) {
+        queue.sort((i, j) => (boxes[i].minX + boxes[i].minY) - (boxes[j].minX + boxes[j].minY));
+        const curr = queue.shift();
+        result.push(boxes[curr].v);
+        for (const nxt of adj[curr]) {
+          indeg[nxt]--;
+          if (indeg[nxt] === 0) queue.push(nxt);
+        }
+      }
+      if (result.length < n) {
+        // Fallback safety
+        return [...vehicles].sort((a, b) => (a.hx + a.hy) - (b.hx + b.hy));
+      }
+      return result;
+    }
+
+    function drawIsoVehicle(v) {
+      const spec = VEHICLE_TYPES[v.type];
+      const col = COLORS[v.color] || COLORS.red;
+      const cells = getVehicleCells(v);
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const c of cells) {
+        minX = Math.min(minX, c.x); maxX = Math.max(maxX, c.x);
+        minY = Math.min(minY, c.y); maxY = Math.max(maxY, c.y);
+      }
+
+      // Apply bump / shake offsets in grid coordinates
+      const { dx, dy } = DIRS[v.dir];
+      let offX = 0, offY = 0;
+      if (v.bumpTimer > 0) {
+        const p = Math.sin((v.bumpTimer / 0.28) * Math.PI);
+        offX += dx * v.bumpDist * p;
+        offY += dy * v.bumpDist * p;
+      }
+      if (v.shakeTimer > 0) {
+        const s = Math.sin(v.shakeTimer * 55) * 0.06;
+        offX += s;
+        offY -= s;
+      }
+
+      const pad = 0.11;
+      const x0 = minX + pad + offX;
+      const x1 = maxX + 1 - pad + offX;
+      const y0 = minY + pad + offY;
+      const y1 = maxY + 1 - pad + offY;
+      const h = spec.height * (v.shuffleAnim > 0 ? (1 + Math.sin((v.shuffleAnim / 0.4) * Math.PI) * 0.35) : 1);
+
+      // 8 corners of the 3D box
+      const b00 = isoToScreen(x0, y0, 0);
+      const b10 = isoToScreen(x1, y0, 0);
+      const b11 = isoToScreen(x1, y1, 0);
+      const b01 = isoToScreen(x0, y1, 0);
+
+      const t00 = isoToScreen(x0, y0, h);
+      const t10 = isoToScreen(x1, y0, h);
+      const t11 = isoToScreen(x1, y1, h);
+      const t01 = isoToScreen(x0, y1, h);
+
+      // 1. Ground Drop Shadow
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+      ctx.beginPath();
+      ctx.moveTo(b00.x + 2, b00.y + 4);
+      ctx.lineTo(b10.x + 4, b10.y + 4);
+      ctx.lineTo(b11.x + 2, b11.y + 6);
+      ctx.lineTo(b01.x - 2, b01.y + 5);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Left Visible Face (y = y1, from b01 -> b11)
+      ctx.fillStyle = col.side;
+      ctx.beginPath();
+      ctx.moveTo(b01.x, b01.y);
+      ctx.lineTo(b11.x, b11.y);
+      ctx.lineTo(t11.x, t11.y);
+      ctx.lineTo(t01.x, t01.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = col.dark;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // 3. Right Visible Face (x = x1, from b10 -> b11)
+      ctx.fillStyle = col.dark;
+      ctx.beginPath();
+      ctx.moveTo(b10.x, b10.y);
+      ctx.lineTo(b11.x, b11.y);
+      ctx.lineTo(t11.x, t11.y);
+      ctx.lineTo(t10.x, t10.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Side windows & wheels on the longer visible face
+      const isAlongX = (v.dir === 'E' || v.dir === 'W');
+      const winCount = spec.length === 4 ? 4 : (spec.length === 3 ? 3 : 2);
+      for (let w = 0; w < winCount; w++) {
+        const u0 = (w + 0.18) / winCount;
+        const u1 = (w + 0.82) / winCount;
+        if (isAlongX) {
+          const pA = isoToScreen(x0 + (x1 - x0) * u0, y1, h * 0.42);
+          const pB = isoToScreen(x0 + (x1 - x0) * u1, y1, h * 0.42);
+          const pC = isoToScreen(x0 + (x1 - x0) * u1, y1, h * 0.84);
+          const pD = isoToScreen(x0 + (x1 - x0) * u0, y1, h * 0.84);
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.lineTo(pC.x, pC.y); ctx.lineTo(pD.x, pD.y);
+          ctx.closePath(); ctx.fill();
+        } else {
+          const pA = isoToScreen(x1, y0 + (y1 - y0) * u0, h * 0.42);
+          const pB = isoToScreen(x1, y0 + (y1 - y0) * u1, h * 0.42);
+          const pC = isoToScreen(x1, y0 + (y1 - y0) * u1, h * 0.84);
+          const pD = isoToScreen(x1, y0 + (y1 - y0) * u0, h * 0.84);
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.lineTo(pC.x, pC.y); ctx.lineTo(pD.x, pD.y);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+
+      // Wheels (front & back on visible side)
+      const wheelPositions = [0.22, 0.78];
+      for (const u of wheelPositions) {
+        const wp = isAlongX
+          ? isoToScreen(x0 + (x1 - x0) * u, y1, 0.04)
+          : isoToScreen(x1, y0 + (y1 - y0) * u, 0.04);
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.ellipse(wp.x, wp.y, layout.tileW * 0.16, layout.tileH * 0.19, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.ellipse(wp.x, wp.y, layout.tileW * 0.07, layout.tileH * 0.08, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Glossy Top Roof Face
+      const topGrad = ctx.createLinearGradient(t00.x, t00.y, t11.x, t11.y);
+      topGrad.addColorStop(0, col.top);
+      topGrad.addColorStop(1, col.main);
+      ctx.fillStyle = topGrad;
+      ctx.beginPath();
+      ctx.moveTo(t00.x, t00.y);
+      ctx.lineTo(t10.x, t10.y);
+      ctx.lineTo(t11.x, t11.y);
+      ctx.lineTo(t01.x, t01.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Highlight border if hovered or VIP mode
+      if (state.vipMode) {
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      } else if (state.hoveredVehicleId === v.id) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
+      // 5. Front Windshield strip near head end
+      const cx = (x0 + x1) * 0.5;
+      const cy = (y0 + y1) * 0.5;
+      const wsPts = (() => {
+        const f = 0.22;
+        if (v.dir === 'E') return [isoToScreen(x1 - f, y0 + 0.06, h + 0.01), isoToScreen(x1 - 0.03, y0 + 0.06, h + 0.01), isoToScreen(x1 - 0.03, y1 - 0.06, h + 0.01), isoToScreen(x1 - f, y1 - 0.06, h + 0.01)];
+        if (v.dir === 'W') return [isoToScreen(x0 + 0.03, y0 + 0.06, h + 0.01), isoToScreen(x0 + f, y0 + 0.06, h + 0.01), isoToScreen(x0 + f, y1 - 0.06, h + 0.01), isoToScreen(x0 + 0.03, y1 - 0.06, h + 0.01)];
+        if (v.dir === 'S') return [isoToScreen(x0 + 0.06, y1 - f, h + 0.01), isoToScreen(x1 - 0.06, y1 - f, h + 0.01), isoToScreen(x1 - 0.06, y1 - 0.03, h + 0.01), isoToScreen(x0 + 0.06, y1 - 0.03, h + 0.01)];
+        return [isoToScreen(x0 + 0.06, y0 + 0.03, h + 0.01), isoToScreen(x1 - 0.06, y0 + 0.03, h + 0.01), isoToScreen(x1 - 0.06, y0 + f, h + 0.01), isoToScreen(x0 + 0.06, y0 + f, h + 0.01)];
+      })();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.beginPath();
+      ctx.moveTo(wsPts[0].x, wsPts[0].y);
+      ctx.lineTo(wsPts[1].x, wsPts[1].y);
+      ctx.lineTo(wsPts[2].x, wsPts[2].y);
+      ctx.lineTo(wsPts[3].x, wsPts[3].y);
+      ctx.closePath();
+      ctx.fill();
+
+      // 6. Crisp Directional White Arrow on Roof
+      const arrowTail = isoToScreen(cx - dx * 0.45, cy - dy * 0.45, h + 0.02);
+      const arrowHead = isoToScreen(cx + dx * 0.42, cy + dy * 0.42, h + 0.02);
+      const ang = Math.atan2(arrowHead.y - arrowTail.y, arrowHead.x - arrowTail.x);
+      const arrowLen = Math.hypot(arrowHead.x - arrowTail.x, arrowHead.y - arrowTail.y);
+
+      ctx.save();
+      ctx.translate((arrowTail.x + arrowHead.x) * 0.5, (arrowTail.y + arrowHead.y) * 0.5);
+      ctx.rotate(ang);
+      const aL = Math.min(arrowLen * 0.52, layout.tileW * 0.55);
+      const aW = Math.max(4.5, layout.tileW * 0.16);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(aL, 0);
+      ctx.lineTo(aL - aW * 1.45, -aW * 1.2);
+      ctx.lineTo(aL - aW * 1.45, -aW * 0.5);
+      ctx.lineTo(-aL, -aW * 0.5);
+      ctx.lineTo(-aL, aW * 0.5);
+      ctx.lineTo(aL - aW * 1.45, aW * 0.5);
+      ctx.lineTo(aL - aW * 1.45, aW * 1.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Optional Colorblind symbol on roof corner
+      if (save.colorblind) {
+        const sp = isoToScreen(cx - dx * 0.6, cy - dy * 0.6, h + 0.03);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.font = '900 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.strokeText(col.sym, sp.x, sp.y);
+        ctx.fillText(col.sym, sp.x, sp.y);
+      }
+
+      // Save top+sides polygon for accurate hit testing!
+      v._hitPoly = [t00, t10, b10, b11, b01, t01];
+    }
+
+    function drawDockedOrMovingVehicle(v) {
+      const spec = VEHICLE_TYPES[v.type];
+      const col = COLORS[v.color] || COLORS.red;
+      const w = 28;
+      const h = spec.length === 4 ? 58 : (spec.length === 3 ? 46 : 34);
+
+      ctx.save();
+      ctx.translate(v.worldX, v.worldY);
+      ctx.rotate(v.worldAngle);
+
+      // VIP Halo if flying
+      if (v.state === 'vip_fly' || v.state === 'vip_board') {
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.30)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, w * 1.15, h * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
+      drawRoundRect(-w * 0.5 + 3, -h * 0.5 + 5, w, h, 8);
+      ctx.fill();
+
+      // Outer Body
+      const grad = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      grad.addColorStop(0, col.top);
+      grad.addColorStop(0.6, col.main);
+      grad.addColorStop(1, col.dark);
+      ctx.fillStyle = grad;
+      drawRoundRect(-w * 0.5, -h * 0.5, w, h, 8);
+      ctx.fill();
+      ctx.strokeStyle = col.dark;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Front windshield
+      ctx.fillStyle = '#1e293b';
+      drawRoundRect(-w * 0.38, -h * 0.45, w * 0.76, 6, 3);
+      ctx.fill();
+
+      // Open-top Interior Seat Deck!
+      const deckTop = -h * 0.30;
+      const deckH = h * 0.72;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+      drawRoundRect(-w * 0.38, deckTop, w * 0.76, deckH, 4);
+      ctx.fill();
+
+      const rows = spec.rows;
+      const cols = spec.cols;
+      const seatSpacingY = deckH / rows;
+      const seatSpacingX = (w * 0.72) / cols;
+
+      let seatIdx = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const sx = (c - (cols - 1) * 0.5) * seatSpacingX;
+          const sy = deckTop + (r + 0.5) * seatSpacingY;
+
+          // Empty white seat cushion
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          drawRoundRect(sx - 4, sy - 3.2, 8, 6.4, 2);
+          ctx.fill();
+
+          // Seated passenger head!
+          if (seatIdx < v.seatedCount) {
+            const headG = ctx.createRadialGradient(sx - 1.5, sy - 1.5, 0.8, sx, sy, 5.2);
+            headG.addColorStop(0, '#fff');
+            headG.addColorStop(0.3, col.top);
+            headG.addColorStop(0.85, col.main);
+            headG.addColorStop(1, col.dark);
+            ctx.fillStyle = headG;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 4.7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = col.dark;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+          seatIdx++;
+        }
+      }
+
+      // Capacity fraction pill when docked (super clear readability!)
+      if (v.state === 'docked' || v.state === 'vip_board') {
+        ctx.rotate(-v.worldAngle);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+        drawRoundRect(-17, h * 0.34, 34, 15, 7);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${v.seatedCount}/${v.capacity}`, 0, h * 0.34 + 7.5);
+      }
+
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+
+      drawStationAndRoad();
+      drawDockBays();
+      drawQueueAndRopes();
+
+      // Draw parked vehicles in exact isometric depth order
+      const parked = state.vehicles.filter(v => v.state === 'parked');
+      const sortedParked = sortVehiclesIsometric(parked);
+      for (const v of sortedParked) {
+        drawIsoVehicle(v);
+      }
+
+      // Draw docked / driving / departing / VIP vehicles
+      const active = state.vehicles.filter(v => v.state !== 'parked' && v.state !== 'gone');
+      for (const v of active) {
+        drawDockedOrMovingVehicle(v);
+      }
+
+      // Draw hopping passengers in smooth parabolic arcs
+      for (const h of state.hopping) {
+        const t = Math.min(1, h.t);
+        const x = h.sx + (h.ex - h.sx) * t;
+        const y = h.sy + (h.ey - h.sy) * t - Math.sin(t * Math.PI) * 34;
+        const sc = 0.96 + Math.sin(t * Math.PI) * 0.28;
+        drawPassenger(x, y, h.color, sc, 0);
+      }
+
+      // Draw particles
+      for (const pt of state.particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* ============================================================
+       10. POINTER INPUT & POLYGON HIT-TESTING
+    ============================================================ */
+    function pointInPoly(px, py, poly) {
+      if (!poly || poly.length < 3) return false;
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].x, yi = poly[i].y;
+        const xj = poly[j].x, yj = poly[j].y;
+        const intersect = ((yi > py) !== (yj > py)) &&
+          (px < ((xj - xi) * (py - yi)) / (yj - yi + 0.00001) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function pickParkedVehicleAt(px, py) {
+      const parked = sortVehiclesIsometric(state.vehicles.filter(v => v.state === 'parked'));
+      // Check front-most first (reverse painter order)
+      for (let i = parked.length - 1; i >= 0; i--) {
+        if (pointInPoly(px, py, parked[i]._hitPoly)) return parked[i];
+      }
+      return null;
+    }
+
+    function pickDockSlotAt(px, py) {
+      for (let i = 0; i < state.docks.length; i++) {
+        const pos = layout.dockPositions[i];
+        const dx = px - pos.x;
+        const dy = py - pos.y;
+        const cos = Math.cos(-pos.angle);
+        const sin = Math.sin(-pos.angle);
+        const lx = dx * cos - dy * sin;
+        const ly = dx * sin + dy * cos;
+        if (Math.abs(lx) <= pos.w * 0.58 && Math.abs(ly) <= pos.h * 0.58) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const { x, y } = getCanvasCoords(e);
+      const v = pickParkedVehicleAt(x, y);
+      if (v) {
+        handleVehicleClick(v);
+        return;
+      }
+      const dockIdx = pickDockSlotAt(x, y);
+      if (dockIdx !== -1) {
+        handleDockSlotClick(dockIdx);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const { x, y } = getCanvasCoords(e);
+      const v = pickParkedVehicleAt(x, y);
+      state.hoveredVehicleId = v ? v.id : null;
+      const dockIdx = !v ? pickDockSlotAt(x, y) : -1;
+      const lockedDock = dockIdx !== -1 && state.docks[dockIdx] && !state.docks[dockIdx].unlocked;
+      canvas.style.cursor = (v || lockedDock) ? 'pointer' : 'default';
+    });
+
+    /* ============================================================
+       11. UI CONTROLS & MODALS
+    ============================================================ */
+    function closeAllModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(el => el.classList.remove('open'));
+    }
+
+    document.getElementById('btn-pause').addEventListener('click', () => {
+      updateHUD();
+      document.getElementById('modal-pause').classList.add('open');
+    });
+    document.getElementById('btn-resume').addEventListener('click', closeAllModals);
+    document.getElementById('btn-restart-pause').addEventListener('click', () => {
+      initLevel(state.levelData.levelId);
+    });
+    document.getElementById('btn-how').addEventListener('click', () => {
+      closeAllModals();
+      document.getElementById('modal-how').classList.add('open');
+    });
+    document.getElementById('btn-how-ok').addEventListener('click', closeAllModals);
+
+    document.getElementById('toggle-sound').addEventListener('click', () => {
+      save.sound = !save.sound;
+      persistSave();
+      updateHUD();
+    });
+    document.getElementById('toggle-cb').addEventListener('click', () => {
+      save.colorblind = !save.colorblind;
+      persistSave();
+      updateHUD();
+    });
+
+    document.getElementById('btn-map').addEventListener('click', () => {
+      const list = document.getElementById('station-list');
+      list.innerHTML = '';
+      const totalShow = Math.max(STATIONS.length, save.maxLevel + 2);
+      for (let i = 1; i <= totalShow; i++) {
+        const name = STATIONS[(i - 1) % STATIONS.length];
+        const div = document.createElement('div');
+        div.className = 'station-item' +
+          (i < save.maxLevel ? ' done' : (i === save.maxLevel ? ' current' : ''));
+        const badge = i < save.maxLevel ? '✅' : (i === save.maxLevel ? '📍' : '🔒');
+        div.innerHTML = `<span>${badge} 第 ${i} 關 · ${name}</span>`;
+        if (i <= save.maxLevel) {
+          const btn = document.createElement('button');
+          btn.textContent = i === state.levelData.levelId ? '遊玩中' : '挑戰';
+          btn.onclick = () => initLevel(i);
+          div.appendChild(btn);
+        }
+        list.appendChild(div);
+      }
+      document.getElementById('modal-map').classList.add('open');
+    });
+    document.getElementById('btn-map-close').addEventListener('click', closeAllModals);
+
+    document.getElementById('btn-skin').addEventListener('click', () => {
+      showToast(`🚌 大巴皮膚進度 ${save.skinProgress}%，每通關 +25% 解鎖新車！`);
+    });
+
+    document.getElementById('booster-shuffle').addEventListener('click', useShuffleBooster);
+    document.getElementById('booster-vip').addEventListener('click', toggleVipBooster);
+    document.getElementById('vip-cancel').addEventListener('click', toggleVipBooster);
+    document.getElementById('booster-sort').addEventListener('click', useSortBooster);
+
+    document.getElementById('btn-next-level').addEventListener('click', () => {
+      initLevel(state.levelData.levelId + 1);
+    });
+    document.getElementById('btn-replay-win').addEventListener('click', () => {
+      initLevel(state.levelData.levelId);
+    });
+
+    document.getElementById('btn-lose-unlock').addEventListener('click', () => {
+      const locked = state.docks.find(d => !d.unlocked);
+      if (!locked) return;
+      if (state.unlockedExtraThisLevel === 0) {
+        locked.unlocked = true;
+        state.unlockedExtraThisLevel++;
+      } else if (save.coins >= 50) {
+        save.coins -= 50;
+        locked.unlocked = true;
+        state.unlockedExtraThisLevel++;
+        persistSave();
+      } else {
+        showToast('金幣不足 50，建議重新挑戰或使用排序');
+        return;
+      }
+      state.status = 'playing';
+      state.stuckCheckTimer = 0;
+      closeAllModals();
+      updateHUD();
+      sfx.playBooster();
+      showToast('🔓 已解鎖新車位，繼續接人！');
+    });
+
+    document.getElementById('btn-lose-sort').addEventListener('click', () => {
+      if (save.boosters.sort <= 0 && save.coins < 50) {
+        showToast('排序道具與金幣皆不足');
+        return;
+      }
+      state.status = 'playing';
+      state.stuckCheckTimer = 0;
+      closeAllModals();
+      useSortBooster();
+    });
+
+    document.getElementById('btn-lose-retry').addEventListener('click', () => {
+      initLevel(state.levelData.levelId);
+    });
+
+    window.addEventListener('resize', () => {
+      computeLayout();
+      repositionQueueTargets();
+      // Keep docked vehicles aligned with resized docks
+      for (const v of state.vehicles) {
+        if (v.state === 'docked' && v.dockIndex >= 0) {
+          v.worldX = layout.dockPositions[v.dockIndex].x;
+          v.worldY = layout.dockPositions[v.dockIndex].y;
+        }
+      }
+    });
+
+    /* ============================================================
+       12. MAIN RAF LOOP & BOOTSTRAP
+    ============================================================ */
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    initLevel(save.level);
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
