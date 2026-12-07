@@ -1,0 +1,3400 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="港式 Q 版大頭漫畫風《兩餸飯大亨》手機 HTML 網頁遊戲——地道香港廣東話、手起匙落夾餸收錢、升級菜牌打造全港兩餸飯之王！">
+<title>兩餸飯大亨 — 港式 Q 版漫畫經營遊戲</title>
+<style>
+  :root {
+    --ink: #241610;
+    --cream: #FFF8E7;
+    --warm-bg: #FDEAC4;
+    --red: #E02E2E;
+    --red-dark: #B01C1C;
+    --gold: #FFD23F;
+    --gold-deep: #F2A900;
+    --green: #22B555;
+    --green-dark: #15823B;
+    --blue: #2D8CFF;
+    --orange: #FF7A1A;
+    --steel-1: #E3ECF2;
+    --steel-2: #BFCFD9;
+    --steel-3: #8FA3B0;
+    --comic-shadow: 0 4px 0 var(--ink);
+    --comic-shadow-sm: 0 3px 0 var(--ink);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #2C1B15;
+    background-image:
+      radial-gradient(rgba(255, 210, 63, 0.08) 2px, transparent 2px),
+      radial-gradient(rgba(224, 46, 46, 0.08) 2px, transparent 2px);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+    font-family: 'PingFang HK', 'PingFang TC', 'Hiragino Sans CNS', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+    color: var(--ink);
+    touch-action: manipulation;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    height: 100dvh;
+    margin: 0 auto;
+    background: var(--cream);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 0 4px var(--ink), 0 12px 40px rgba(0,0,0,0.6);
+  }
+
+  @media (max-width: 480px) {
+    #app {
+      max-width: 100%;
+      box-shadow: none;
+    }
+  }
+
+  /* ===== COMIC UTILITIES ===== */
+  .comic-btn {
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    font-family: inherit;
+    font-weight: 900;
+    color: var(--ink);
+    background: #FFF;
+    box-shadow: var(--comic-shadow-sm);
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    line-height: 1.15;
+  }
+  .comic-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .comic-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(0.4);
+  }
+  .btn-red { background: var(--red); color: #FFF; }
+  .btn-gold { background: var(--gold); color: var(--ink); }
+  .btn-green { background: var(--green); color: #FFF; }
+  .btn-blue { background: var(--blue); color: #FFF; }
+  .btn-orange { background: var(--orange); color: #FFF; }
+
+  /* ===== TOP HUD ===== */
+  #hud {
+    flex: 0 0 auto;
+    background: var(--red);
+    border-bottom: 3.5px solid var(--ink);
+    padding: max(6px, env(safe-area-inset-top)) 8px 6px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    z-index: 20;
+    position: relative;
+  }
+  #hud.fever-hud {
+    background: linear-gradient(90deg, #FF4D00, #FFB800, #FF4D00);
+    background-size: 200% 100%;
+    animation: feverBg 1.2s linear infinite;
+  }
+  @keyframes feverBg {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hud-pill {
+    background: #FFF;
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 4px 8px;
+    font-size: 15px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+  .hud-pill.money {
+    background: var(--gold);
+    font-size: 16px;
+  }
+  .hud-pill.timer {
+    background: #FFF;
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+  }
+  .hud-pill.timer.urgent {
+    background: #FFE0E0;
+    color: var(--red);
+    animation: pulsePop 0.55s infinite alternate;
+  }
+  .hud-icon-btn {
+    width: 36px;
+    height: 36px;
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    background: #FFF;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 0 var(--ink);
+    cursor: pointer;
+    padding: 0;
+  }
+  .hud-icon-btn:active { transform: translateY(2px); box-shadow: none; }
+
+  #combo-banner {
+    position: absolute;
+    left: 50%;
+    bottom: -16px;
+    transform: translateX(-50%);
+    background: var(--orange);
+    color: #FFF;
+    border: 2.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 2px 12px;
+    font-size: 13px;
+    font-weight: 900;
+    box-shadow: 0 2px 0 var(--ink);
+    z-index: 25;
+    display: none;
+    white-space: nowrap;
+  }
+  #combo-banner.show {
+    display: block;
+    animation: bounceIn 0.25s ease;
+  }
+
+  /* ===== CUSTOMER COUNTER ZONE ===== */
+  #customer-zone {
+    flex: 0 0 auto;
+    background: linear-gradient(180deg, #FFE8A8 0%, #FFF4D6 100%);
+    border-bottom: 3.5px solid var(--ink);
+    padding: 8px 8px 6px 8px;
+    position: relative;
+  }
+
+  .zone-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .shop-tag {
+    background: var(--ink);
+    color: var(--gold);
+    padding: 2px 9px;
+    border-radius: 8px;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+  .queue-pill {
+    background: #FFF;
+    border: 2px solid var(--ink);
+    border-radius: 99px;
+    padding: 2px 9px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  #customer-slots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    min-height: 158px;
+  }
+
+  .cust-card {
+    background: #FFF;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 6px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 3px 0 var(--ink);
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s;
+    overflow: visible;
+  }
+  .cust-card.empty-slot {
+    background: rgba(255,255,255,0.45);
+    border-style: dashed;
+    box-shadow: none;
+    align-items: center;
+    justify-content: center;
+    color: #9A7D60;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: default;
+  }
+  .cust-card.selected {
+    background: #FFFBE6;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px var(--gold), 0 4px 0 var(--ink);
+    transform: translateY(-2px);
+  }
+  .cust-card.vip-card {
+    background: linear-gradient(180deg, #FFF7CC 0%, #FFE484 100%);
+  }
+  .cust-card.switching {
+    animation: shakeCard 0.45s ease;
+    background: #FFE5D4;
+  }
+  .cust-card.leaving-happy {
+    animation: happyPop 0.45s ease forwards;
+  }
+  .cust-card.leaving-angry {
+    animation: angryLeave 0.4s ease forwards;
+  }
+
+  .target-badge {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    border: 2.5px solid var(--ink);
+    border-radius: 99px;
+    padding: 1px 9px;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+    z-index: 5;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+
+  .cust-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cust-avatar {
+    width: 60px;
+    height: 60px;
+    flex: 0 0 60px;
+    position: relative;
+  }
+  .cust-avatar svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .cust-avatar.hurry-bob {
+    animation: hurryWiggle 0.35s infinite alternate;
+  }
+  .cust-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .cust-name {
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cust-role {
+    font-size: 11px;
+    font-weight: 800;
+    color: #7D5538;
+    margin-bottom: 4px;
+  }
+  .patience-wrap {
+    width: 100%;
+    height: 10px;
+    background: #E8DFD1;
+    border: 2px solid var(--ink);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .patience-fill {
+    height: 100%;
+    background: var(--green);
+    transition: width 0.2s linear, background 0.2s;
+  }
+  .patience-fill.mid { background: var(--gold-deep); }
+  .patience-fill.low { background: var(--red); }
+
+  .speech-bubble {
+    margin-top: 5px;
+    background: #FFF;
+    border: 2.5px solid var(--ink);
+    border-radius: 11px;
+    padding: 5px 6px;
+    position: relative;
+  }
+  .speech-quote {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #3D2417;
+    margin-bottom: 4px;
+  }
+  .order-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .o-chip {
+    font-size: 13px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 7px;
+    border: 2px solid var(--ink);
+    background: #FFF4D6;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    line-height: 1.15;
+  }
+  .o-chip.rice-chip { background: #E9F4FF; }
+  .o-chip.extra-chip { background: #FFE8F0; }
+  .o-chip.clue-chip { background: #FFF0B3; border-style: dashed; }
+  .o-chip.done {
+    background: #C9F7D5;
+    color: #0E6B2F;
+    border-color: #15823B;
+  }
+
+  /* ===== STEAM TABLE (餸盆區) ===== */
+  #steam-table {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: linear-gradient(180deg, var(--steel-2) 0%, var(--steel-1) 18%, var(--steel-2) 100%);
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  #steam-table::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -35deg,
+      rgba(255,255,255,0.12) 0px,
+      rgba(255,255,255,0.12) 16px,
+      transparent 16px,
+      transparent 44px
+    );
+    pointer-events: none;
+  }
+
+  #tray-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    gap: 7px;
+    position: relative;
+    z-index: 2;
+  }
+  #tray-grid.cols-2 {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+  #tray-grid.cols-3-r2 {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+  #tray-grid.cols-3-r3 {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+  }
+
+  .tray-card {
+    background: #FFFDF8;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: inset 0 4px 0 #DCE6EC, 0 3px 0 var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 4px 5px 4px;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.08s ease;
+    min-height: 0;
+  }
+  .tray-card:active:not(.cooking):not(.empty) {
+    transform: scale(0.95) translateY(2px);
+  }
+  .tray-card.premium-tray {
+    background: linear-gradient(180deg, #FFFDF0 0%, #FFF2C2 100%);
+  }
+  .tray-card.empty {
+    background: #D6D6D6;
+  }
+  .tray-card.cooking {
+    background: #FFE8CC;
+  }
+
+  .tray-top-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .tray-pos-tag {
+    color: #71838F;
+    font-size: 11px;
+  }
+  .tray-price-tag {
+    background: var(--gold);
+    border: 1.8px solid var(--ink);
+    border-radius: 6px;
+    padding: 1px 4px;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .tray-price-tag.prem {
+    background: var(--red);
+    color: #FFF;
+  }
+
+  .tray-art {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .tray-art svg {
+    max-width: 82%;
+    max-height: 100%;
+    height: 48px;
+    width: auto;
+  }
+  #tray-grid.cols-2 .tray-art svg {
+    height: 64px;
+  }
+  #tray-grid.cols-3-r3 .tray-art svg {
+    height: 36px;
+  }
+
+  .tray-name {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.1;
+    text-align: center;
+    white-space: nowrap;
+    margin-bottom: 3px;
+  }
+  #tray-grid.cols-2 .tray-name {
+    font-size: 17px;
+  }
+  #tray-grid.cols-3-r3 .tray-name {
+    font-size: 14px;
+  }
+
+  .tray-stock-bar {
+    width: 92%;
+    height: 9px;
+    background: #DFE6EB;
+    border: 2px solid var(--ink);
+    border-radius: 99px;
+    overflow: hidden;
+    position: relative;
+  }
+  .tray-stock-fill {
+    height: 100%;
+    background: var(--green);
+    transition: width 0.18s ease;
+  }
+  .tray-stock-fill.low { background: var(--orange); }
+  .tray-stock-fill.zero { background: var(--red); }
+
+  .refill-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(36, 22, 16, 0.72);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    z-index: 6;
+    padding: 4px;
+  }
+  .refill-btn-tag {
+    background: var(--red);
+    color: #FFF;
+    border: 2.5px solid #FFF;
+    border-radius: 10px;
+    padding: 5px 8px;
+    font-size: 14px;
+    font-weight: 900;
+    text-align: center;
+    animation: pulsePop 0.6s infinite alternate;
+  }
+  .cooking-tag {
+    background: var(--orange);
+    color: #FFF;
+    border: 2.5px solid #FFF;
+    border-radius: 10px;
+    padding: 4px 8px;
+    font-size: 14px;
+    font-weight: 900;
+  }
+
+  /* ===== BOTTOM PREP & SERVE STATION ===== */
+  #prep-station {
+    flex: 0 0 auto;
+    background: #FFF2D6;
+    border-top: 3.5px solid var(--ink);
+    padding: 7px 8px max(8px, env(safe-area-inset-bottom)) 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 15;
+  }
+
+  .prep-top-row {
+    display: flex;
+    align-items: stretch;
+    gap: 7px;
+  }
+
+  #lunchbox-view {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: #FFF;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 6px 8px;
+    box-shadow: inset 0 3px 0 #EFE7D8;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 62px;
+  }
+  .box-header-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 900;
+    color: #6B4C35;
+  }
+  .box-contents {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .box-item-pill {
+    background: var(--gold);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 2px 7px;
+    font-size: 14px;
+    font-weight: 900;
+    animation: bounceIn 0.18s ease;
+  }
+  .box-item-pill.rice { background: #E4F3FF; }
+  .box-item-pill.extra { background: #FFDDF0; }
+  .box-empty-hint {
+    font-size: 13px;
+    font-weight: 800;
+    color: #9C8168;
+  }
+
+  .serve-actions {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 6px;
+  }
+  #btn-trash {
+    width: 48px;
+    font-size: 22px;
+    background: #FFE2E2;
+  }
+  #btn-serve {
+    padding: 0 14px;
+    font-size: 18px;
+    min-width: 102px;
+    flex-direction: column;
+    gap: 1px;
+  }
+  #btn-serve small {
+    font-size: 11px;
+    font-weight: 800;
+    opacity: 0.92;
+  }
+
+  .control-strip {
+    display: flex;
+    gap: 5px;
+    width: 100%;
+  }
+  .ctrl-pill {
+    flex: 1 1 0;
+    height: 40px;
+    border: 2.5px solid var(--ink);
+    border-radius: 11px;
+    background: #FFF;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--ink);
+    box-shadow: 0 2.5px 0 var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+  .ctrl-pill:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+  .ctrl-pill.active-rice {
+    background: var(--blue);
+    color: #FFF;
+  }
+  .ctrl-pill.active-extra {
+    background: var(--orange);
+    color: #FFF;
+  }
+
+  /* ===== FLOATING FX LAYER ===== */
+  #fx-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    overflow: hidden;
+  }
+  .float-sfx {
+    position: absolute;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold);
+    -webkit-text-stroke: 1.5px var(--ink);
+    text-shadow: 0 3px 0 var(--ink);
+    white-space: nowrap;
+    animation: floatUpSfx 0.95s ease-out forwards;
+    transform: translate(-50%, -50%);
+  }
+  .float-sfx.good { color: #36E06D; }
+  .float-sfx.bad { color: #FF4D4D; font-size: 19px; }
+  .float-sfx.vip { color: #FFE14D; font-size: 25px; }
+
+  .fly-food {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    z-index: 55;
+    pointer-events: none;
+    transition: transform 0.24s cubic-bezier(0.25, 0.9, 0.35, 1.1), opacity 0.24s ease;
+  }
+
+  /* ===== OVERLAY SCREENS & MODALS ===== */
+  .screen-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(36, 22, 16, 0.78);
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .screen-overlay.open {
+    display: flex;
+  }
+
+  .comic-modal {
+    width: 100%;
+    max-height: 94dvh;
+    background: var(--cream);
+    border: 4px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: 0 8px 0 var(--ink);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-header {
+    background: var(--red);
+    color: #FFF;
+    border-bottom: 3.5px solid var(--ink);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-header h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 0 var(--ink);
+  }
+  .modal-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px;
+  }
+  .modal-footer {
+    border-top: 3px solid var(--ink);
+    background: #FFECC2;
+    padding: 10px 12px;
+    display: flex;
+    gap: 8px;
+  }
+  .modal-footer .comic-btn {
+    flex: 1;
+    height: 50px;
+    font-size: 18px;
+  }
+
+  /* ===== TITLE SCREEN ===== */
+  #title-screen {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 25%, #FFE799 0%, #FFB84D 58%, #E65C2E 100%);
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(22px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom)) 18px;
+    text-align: center;
+    overflow-y: auto;
+  }
+  #title-screen.hidden { display: none; }
+
+  .neon-sign {
+    background: var(--red);
+    border: 5px solid var(--ink);
+    border-radius: 22px;
+    padding: 14px 20px;
+    box-shadow: 0 7px 0 var(--ink), inset 0 0 0 4px var(--gold);
+    transform: rotate(-1.5deg);
+    margin-top: 6px;
+  }
+  .neon-sub {
+    background: var(--gold);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 900;
+    padding: 2px 12px;
+    border-radius: 99px;
+    border: 2.5px solid var(--ink);
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  .neon-sign h1 {
+    margin: 0;
+    font-size: 38px;
+    font-weight: 900;
+    color: #FFF;
+    text-shadow: 0 4px 0 var(--ink);
+    line-height: 1.1;
+    letter-spacing: 2px;
+  }
+  .neon-tagline {
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: 900;
+    color: #FFF4B8;
+  }
+
+  .hero-cast {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .hero-bubble {
+    background: #FFF;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 10px 14px;
+    font-size: 16px;
+    font-weight: 900;
+    box-shadow: 0 4px 0 var(--ink);
+    margin-bottom: 10px;
+    max-width: 340px;
+  }
+
+  .title-btns {
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .title-btns .comic-btn {
+    width: 100%;
+    height: 54px;
+    font-size: 20px;
+  }
+
+  /* ===== SHOP TABS & CARDS ===== */
+  .tab-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    padding: 8px 10px;
+    background: #FFE5A8;
+    border-bottom: 3px solid var(--ink);
+  }
+  .tab-btn {
+    height: 40px;
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    background: #FFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+  .tab-btn.active {
+    background: var(--gold);
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+
+  .shop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .shop-card {
+    background: #FFF;
+    border: 3px solid var(--ink);
+    border-radius: 15px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+  .shop-card.equipped {
+    background: #EDFFF2;
+    border-color: #15823B;
+  }
+  .shop-icon-box {
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    background: #FFF6DC;
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+  }
+  .shop-icon-box svg {
+    width: 50px;
+    height: 50px;
+  }
+  .shop-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .shop-title {
+    font-size: 16px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .shop-desc {
+    font-size: 13px;
+    font-weight: 700;
+    color: #634632;
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+  .shop-actions {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: flex-end;
+  }
+  .shop-buy-btn {
+    min-width: 84px;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .tier-badge {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ink);
+    background: #E8F4FF;
+  }
+  .tier-badge.t2 { background: #FFE2A8; }
+  .tier-badge.t3 { background: #FFD0D0; color: #A61414; }
+
+  .menu-bar-banner {
+    background: #FFF3CC;
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 900;
+  }
+
+  /* ===== REPORT & BRIEFING ===== */
+  .report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .stat-card {
+    background: #FFF;
+    border: 2.5px solid var(--ink);
+    border-radius: 13px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #70513B;
+  }
+  .stat-val {
+    font-size: 22px;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+  .stat-val.pos { color: var(--green-dark); }
+  .stat-val.neg { color: var(--red); }
+
+  .news-paper {
+    background: #FFFBF0;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+  .news-head {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--red);
+    border-bottom: 2px dashed var(--ink);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .news-title {
+    font-size: 18px;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+  .news-body {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #4A3222;
+  }
+
+  .rank-box {
+    background: #FFF;
+    border: 2.5px solid var(--ink);
+    border-radius: 13px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .rank-bar {
+    height: 14px;
+    background: #E8DFD1;
+    border: 2px solid var(--ink);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .rank-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--orange));
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes pulsePop {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+  @keyframes bounceIn {
+    0% { transform: scale(0.7); opacity: 0.4; }
+    70% { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes floatUpSfx {
+    0% { transform: translate(-50%, -20%) scale(0.75); opacity: 1; }
+    30% { transform: translate(-50%, -60%) scale(1.12); opacity: 1; }
+    100% { transform: translate(-50%, -145%) scale(0.95); opacity: 0; }
+  }
+  @keyframes hurryWiggle {
+    from { transform: rotate(-4deg); }
+    to { transform: rotate(4deg); }
+  }
+  @keyframes shakeCard {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px) rotate(-1.5deg); }
+    40% { transform: translateX(6px) rotate(1.5deg); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  @keyframes happyPop {
+    0% { transform: scale(1); opacity: 1; }
+    40% { transform: scale(1.08) translateY(-6px); opacity: 1; }
+    100% { transform: scale(0.85) translateY(-20px); opacity: 0; }
+  }
+  @keyframes angryLeave {
+    0% { transform: translateX(0); opacity: 1; }
+    30% { transform: translateX(-8px); opacity: 1; }
+    100% { transform: translateX(40px); opacity: 0; }
+  }
+
+  /* Small phone height tuning (e.g. iPhone SE 667px) */
+  @media (max-height: 700px) {
+    #customer-slots { min-height: 142px; }
+    .cust-avatar { width: 52px; height: 52px; flex: 0 0 52px; }
+    .speech-quote { font-size: 12px; }
+    .o-chip { font-size: 12px; padding: 1px 5px; }
+    #lunchbox-view { min-height: 54px; padding: 4px 7px; }
+    .ctrl-pill { height: 36px; font-size: 14px; }
+    #tray-grid.cols-3-r3 .tray-art svg { height: 30px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ===== TITLE SCREEN ===== -->
+  <div id="title-screen">
+    <div class="neon-sign">
+      <div class="neon-sub">🔥 香港地道街坊模擬經營 🔥</div>
+      <h1>兩餸飯大亨</h1>
+      <div class="neon-tagline">手起匙落・多汁少飯・嘟八達通！</div>
+    </div>
+
+    <div>
+      <div class="hero-cast" id="title-cast"></div>
+      <div class="hero-bubble">「阿姐！快手啲呀～咕嚕肉同番茄蛋，多汁少飯唔該！」</div>
+    </div>
+
+    <div class="title-btns">
+      <button id="btn-continue" class="comic-btn btn-green" style="display:none">▶ 繼續開檔（第 1 日）</button>
+      <button id="btn-new-game" class="comic-btn btn-gold">🥡 立即開檔做老闆！</button>
+      <button id="btn-how-to" class="comic-btn">📖 點玩？（30 秒睇明）</button>
+    </div>
+  </div>
+
+  <!-- ===== TOP HUD ===== -->
+  <header id="hud">
+    <div class="hud-group">
+      <div class="hud-pill" id="hud-day">第1日</div>
+      <div class="hud-pill timer" id="hud-timer">⏱ 01:15</div>
+    </div>
+    <div class="hud-group">
+      <div class="hud-pill money" id="hud-money">💰 $60</div>
+      <button class="hud-icon-btn" id="btn-sound" title="音效開關" aria-label="音效開關">🔊</button>
+      <button class="hud-icon-btn" id="btn-pause" title="暫停" aria-label="暫停">⏸</button>
+    </div>
+    <div id="combo-banner">🔥 摩打手 x5！</div>
+  </header>
+
+  <!-- ===== CUSTOMER ZONE ===== -->
+  <section id="customer-zone">
+    <div class="zone-meta-row">
+      <span class="shop-tag" id="hud-shop-rank">🏮 屋邨小巷檔</span>
+      <span class="queue-pill" id="hud-queue">👥 排隊中：0人</span>
+    </div>
+    <div id="customer-slots"></div>
+  </section>
+
+  <!-- ===== STEAM TABLE ===== -->
+  <main id="steam-table">
+    <div id="tray-grid" class="cols-2"></div>
+  </main>
+
+  <!-- ===== BOTTOM PREP & SERVE STATION ===== -->
+  <section id="prep-station">
+    <div class="prep-top-row">
+      <div id="lunchbox-view">
+        <div class="box-header-line">
+          <span>🥡 外賣飯盒</span>
+          <span id="box-dish-count">0 / 2 餸</span>
+        </div>
+        <div class="box-contents" id="box-contents"></div>
+      </div>
+      <div class="serve-actions">
+        <button id="btn-trash" class="comic-btn" title="倒掉重做" aria-label="倒掉重做">🗑️</button>
+        <button id="btn-serve" class="comic-btn btn-green">
+          <span>🥡 出餐!</span>
+          <small>嘟八達通</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="control-strip" id="rice-controls">
+      <button class="ctrl-pill" data-rice="less">少飯</button>
+      <button class="ctrl-pill active-rice" data-rice="normal">正常飯</button>
+      <button class="ctrl-pill" data-rice="more">多飯</button>
+      <button class="ctrl-pill" data-rice="none">淨餸</button>
+    </div>
+
+    <div class="control-strip" id="extra-controls"></div>
+  </section>
+
+  <!-- ===== FLOATING FX ===== -->
+  <div id="fx-layer"></div>
+
+  <!-- ===== MODAL: HOW TO PLAY ===== -->
+  <div class="screen-overlay" id="modal-help">
+    <div class="comic-modal">
+      <div class="modal-header">
+        <h2>📖 夾餸秘笈（點玩？）</h2>
+        <button class="hud-icon-btn" onclick="closeModal('modal-help')">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:15px; font-weight:700; line-height:1.5;">
+        <div class="news-paper">
+          <div class="news-title">1️⃣ 睇清楚客人要乜！</div>
+          <div class="news-body">上方會有 2 位客同時點單（金框係「夾緊佢」，想轉人直接篤另一位客）。留意佢要<strong>少飯／正常／多飯／淨餸</strong>、幾多個餸同有冇要<strong>多汁／例湯／鹹蛋／凍飲</strong>！</div>
+        </div>
+        <div class="news-paper">
+          <div class="news-title">2️⃣ 篤餸盆夾餸 → 撳「出餐！」</div>
+          <div class="news-body">直接篤中間不鏽鋼餸盆就會「啪」一聲夾入飯盒！餸盆夾晒見底會變紅，即刻撳<strong>「🔥 叫廚房補餸」</strong>炒新盤！</div>
+        </div>
+        <div class="news-paper">
+          <div class="news-title">3️⃣ 小心各路奇趣街坊！</div>
+          <div class="news-body">
+            • <strong>選擇困難學生</strong>：唔講菜名，會講顏色或味道（例如「紅卜卜酸甜」＝番茄炒蛋或咕嚕肉都啱！）。<br>
+            • <strong>手指指神秘客</strong>：只講餸盆位置（例如「上左」即係上排最左邊嗰盤！）。<br>
+            • <strong>轉口阿叔</strong>：等緊嗰陣可能會突然話「唔要喇轉第二個餸！」。<br>
+            • <strong>美食 KOL（金卡 VIP）</strong>：滿意會觸發<strong>🔥全場爆場 Fever (+50% 收入)</strong>！
+          </div>
+        </div>
+        <div class="news-paper">
+          <div class="news-title">4️⃣ 收市賺錢升級做「兩餸飯之王」</div>
+          <div class="news-body">初期得 4 盤平價餸，收市後用賺到嘅錢解鎖高利潤招牌菜（咕嚕肉、叉燒、避風塘蝦）、加大熱盤去到 9 格、請大廚同阿妹幫手！</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="comic-btn btn-gold" onclick="closeModal('modal-help')">明晒！返去開檔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: DAILY BRIEFING ===== -->
+  <div class="screen-overlay" id="modal-briefing">
+    <div class="comic-modal">
+      <div class="modal-header">
+        <h2 id="brief-title">☀️ 第 1 日開市前</h2>
+      </div>
+      <div class="modal-body">
+        <div class="news-paper">
+          <div class="news-head">
+            <span>📰 今日街坊小報</span>
+            <span id="brief-weather">☀️ 天晴微熱</span>
+          </div>
+          <div class="news-title" id="brief-headline">開張大吉！街坊試新嘢</div>
+          <div class="news-body" id="brief-desc">第一日開檔，客人主要叫基本兩餸飯。記住快手夾餸、見底即刻補貨！</div>
+        </div>
+        <div class="rank-box">
+          <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:900;">
+            <span id="brief-rank-name">🏮 屋邨小巷檔</span>
+            <span id="brief-cash">💰 $60</span>
+          </div>
+          <div style="font-size:13px; font-weight:700; color:#6D4D36; margin-top:4px;" id="brief-menu-preview"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="comic-btn btn-blue" id="btn-brief-shop">🛒 執下菜牌/升級</button>
+        <button class="comic-btn btn-green" id="btn-start-day">🔥 開門營業！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: END OF DAY REPORT ===== -->
+  <div class="screen-overlay" id="modal-report">
+    <div class="comic-modal">
+      <div class="modal-header">
+        <h2 id="rep-title">🌙 第 1 日收市結算</h2>
+      </div>
+      <div class="modal-body">
+        <div style="text-align:center; font-size:28px; margin-bottom:6px;" id="rep-stars">⭐⭐⭐⭐⭐</div>
+        <div style="text-align:center; font-size:15px; font-weight:900; color:#7A4922; margin-bottom:10px;" id="rep-comment">街坊讚不絕口！</div>
+        <div class="report-grid">
+          <div class="stat-card">
+            <div class="stat-label">今日營業額</div>
+            <div class="stat-val pos" id="rep-rev">+$0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">食材成本</div>
+            <div class="stat-val neg" id="rep-cost">-$0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">貼士＆連擊獎</div>
+            <div class="stat-val pos" id="rep-tips">+$0</div>
+          </div>
+          <div class="stat-card" style="background:#FFF8D6;">
+            <div class="stat-label">今日淨利潤</div>
+            <div class="stat-val pos" id="rep-profit">+$0</div>
+          </div>
+        </div>
+        <div class="rank-box">
+          <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:900;">
+            <span id="rep-served">✅ 服務：0 人｜💢 走失：0 人</span>
+            <span id="rep-max-combo">🔥 最高連擊：0</span>
+          </div>
+        </div>
+        <div class="rank-box">
+          <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:900;">
+            <span id="rep-rank-label">🏮 屋邨小巷檔</span>
+            <span id="rep-rank-next">下一級：$400</span>
+          </div>
+          <div class="rank-bar"><div class="rank-fill" id="rep-rank-fill" style="width:15%"></div></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="comic-btn btn-gold" id="btn-go-shop">🛒 去升級店舖＆菜牌</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: SHOP & MANAGEMENT ===== -->
+  <div class="screen-overlay" id="modal-shop">
+    <div class="comic-modal">
+      <div class="modal-header">
+        <h2>🛒 老闆升級舖頭</h2>
+        <div class="hud-pill money" id="shop-cash-pill">💰 $60</div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="dishes">🍳 菜牌</button>
+        <button class="tab-btn" data-tab="equip">🛠️ 設備</button>
+        <button class="tab-btn" data-tab="staff">🧑‍🍳 人手</button>
+        <button class="tab-btn" data-tab="codex">📖 圖鑑</button>
+      </div>
+      <div class="modal-body" id="shop-body"></div>
+      <div class="modal-footer">
+        <button class="comic-btn btn-green" id="btn-shop-next-day">☀️ 聽日繼續開檔！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: PAUSE ===== -->
+  <div class="screen-overlay" id="modal-pause">
+    <div class="comic-modal" style="max-width:340px;">
+      <div class="modal-header">
+        <h2>⏸ 休息一陣（飲啖茶）</h2>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+        <button class="comic-btn btn-green" style="height:50px; font-size:18px;" id="btn-resume">▶ 繼續夾餸！</button>
+        <button class="comic-btn btn-gold" style="height:48px; font-size:17px;" onclick="closeModal('modal-pause'); openModal('modal-help');">📖 睇下玩法秘笈</button>
+        <button class="comic-btn" style="height:48px; font-size:17px;" id="btn-pause-title">🏠 返回主畫面</button>
+        <button class="comic-btn btn-red" style="height:44px; font-size:15px;" id="btn-reset-save">🗑️ 清除存檔重新開檔</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. AUDIO SYNTHESIZER (Zero External Files — Web Audio API)
+============================================================================ */
+const Sound = (() => {
+  let ctx = null;
+  let muted = false;
+
+  function init() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+  }
+
+  function tone(freq, dur, type = 'sine', vol = 0.16, delay = 0, slideTo = null) {
+    if (muted) return;
+    init();
+    if (!ctx) return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(vol, t + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function noise(dur, vol = 0.12) {
+    if (muted) return;
+    init();
+    if (!ctx) return;
+    const bufferSize = ctx.sampleRate * dur;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1800;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+  }
+
+  return {
+    toggle() {
+      muted = !muted;
+      return muted;
+    },
+    isMuted() { return muted; },
+    scoop() {
+      tone(340, 0.08, 'triangle', 0.2, 0, 620);
+      tone(520, 0.06, 'sine', 0.12, 0.04, 780);
+    },
+    click() {
+      tone(480, 0.05, 'triangle', 0.12, 0, 560);
+    },
+    octopus() {
+      // Iconic HK Octopus "Doot!" + coin chime
+      tone(1180, 0.11, 'sine', 0.22, 0);
+      tone(1480, 0.09, 'triangle', 0.14, 0.11);
+      tone(1980, 0.14, 'sine', 0.15, 0.19);
+    },
+    wok() {
+      noise(0.32, 0.16);
+      tone(220, 0.12, 'sawtooth', 0.08, 0, 320);
+    },
+    refillDone() {
+      tone(587, 0.08, 'triangle', 0.16, 0);
+      tone(880, 0.12, 'triangle', 0.18, 0.08);
+    },
+    error() {
+      tone(240, 0.14, 'sawtooth', 0.16, 0, 150);
+      tone(170, 0.2, 'sawtooth', 0.16, 0.12, 110);
+    },
+    switchOrder() {
+      tone(420, 0.08, 'square', 0.12, 0, 680);
+      tone(680, 0.1, 'square', 0.12, 0.09, 480);
+    },
+    fever() {
+      [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.14, 'triangle', 0.2, i * 0.08));
+    },
+    buy() {
+      tone(660, 0.08, 'triangle', 0.18, 0);
+      tone(990, 0.14, 'triangle', 0.2, 0.07);
+    },
+    bell() {
+      tone(880, 0.18, 'sine', 0.18, 0);
+      tone(1320, 0.25, 'sine', 0.16, 0.12);
+    }
+  };
+})();
+
+/* ============================================================================
+   2. GAME DATA: DISHES, CUSTOMERS, UPGRADES, WEATHER, RANKS
+============================================================================ */
+const DISHES = [
+  // T1: Starter low-cost everyday dishes (4 unlocked from Day 1)
+  {
+    id: 'tomato_egg', name: '番茄炒蛋', tier: 1, unlockCost: 0,
+    cost: 4, bonusPrice: 2, cookTime: 2.2,
+    tags: ['red', 'sweet', 'mild'],
+    desc: '國民街坊餸！酸甜送飯，快手又平。'
+  },
+  {
+    id: 'veg', name: '蒜蓉菜心', tier: 1, unlockCost: 0,
+    cost: 3, bonusPrice: 1, cookTime: 2.0,
+    tags: ['green', 'veg', 'mild'],
+    desc: '健康翠綠菜心，OL 必叫，成本極低。'
+  },
+  {
+    id: 'tofu', name: '麻婆豆腐', tier: 1, unlockCost: 0,
+    cost: 4, bonusPrice: 2, cookTime: 2.2,
+    tags: ['red', 'spicy', 'veg'],
+    desc: '香辣惹味撈飯神器，成本平毛利穩。'
+  },
+  {
+    id: 'corn_pork', name: '粟米肉粒', tier: 1, unlockCost: 0,
+    cost: 5, bonusPrice: 3, cookTime: 2.4,
+    tags: ['yellow', 'sweet', 'meat', 'mild'],
+    desc: '港式茶記經典，小朋友同打工仔最愛！'
+  },
+  // T2: Classic HK Signatures (Medium-High Profit)
+  {
+    id: 'sweet_sour', name: '咕嚕肉', tier: 2, unlockCost: 130,
+    cost: 8, bonusPrice: 9, cookTime: 2.8,
+    tags: ['red', 'sweet', 'meat', 'mild'],
+    desc: '兩餸飯靈魂王牌！外脆內嫩酸甜開胃。'
+  },
+  {
+    id: 'eggplant', name: '魚香茄子', tier: 2, unlockCost: 160,
+    cost: 7, bonusPrice: 9, cookTime: 2.7,
+    tags: ['purple', 'spicy', 'veg'],
+    desc: '鑊氣爆燈咸魚肉碎茄子，白飯殺手！'
+  },
+  {
+    id: 'curry_chicken', name: '咖喱雞', tier: 2, unlockCost: 210,
+    cost: 9, bonusPrice: 11, cookTime: 3.0,
+    tags: ['yellow', 'spicy', 'meat'],
+    desc: '香濃港式薯仔咖喱雞，落雨天特別搶手。'
+  },
+  {
+    id: 'meicai_pork', name: '梅菜扣肉', tier: 2, unlockCost: 260,
+    cost: 10, bonusPrice: 13, cookTime: 3.2,
+    tags: ['brown', 'meat', 'mild'],
+    desc: '肥而不膩入口即化，街坊阿伯師奶狂掃！'
+  },
+  {
+    id: 'beef_broc', name: '西蘭花牛', tier: 2, unlockCost: 310,
+    cost: 11, bonusPrice: 14, cookTime: 3.0,
+    tags: ['green', 'meat', 'mild'],
+    desc: '大嚿嫩滑牛肉配爽脆西蘭花，有肉又有菜。'
+  },
+  // T3: Premium High-Profit Specialties (+$10 特級餸!)
+  {
+    id: 'char_siu', name: '蜜汁叉燒', tier: 3, unlockCost: 480,
+    cost: 14, bonusPrice: 21, cookTime: 3.5, premium: true,
+    tags: ['red', 'sweet', 'meat', 'mild'],
+    desc: '🔥 特級鎮店餸！燶邊半肥瘦叉燒，利潤超高！'
+  },
+  {
+    id: 'salt_squid', name: '椒鹽鮮魷', tier: 3, unlockCost: 580,
+    cost: 15, bonusPrice: 24, cookTime: 3.6, premium: true,
+    tags: ['yellow', 'spicy', 'seafood'],
+    desc: '🔥 特級鎮店餸！金黃酥脆鮮魷，排長龍靠佢！'
+  },
+  {
+    id: 'garlic_shrimp', name: '避風塘蝦', tier: 3, unlockCost: 720,
+    cost: 17, bonusPrice: 28, cookTime: 3.8, premium: true,
+    tags: ['red', 'spicy', 'seafood'],
+    desc: '👑 鎮店之寶！爆香蒜酥海中蝦，賣一盒賺到笑！'
+  }
+];
+
+const DISH_MAP = Object.fromEntries(DISHES.map(d => [d.id, d]));
+
+const TAG_CLUES = {
+  red:     { label: '🟥紅卜卜', quotes: ['要個紅卜卜嗰款！', '紅噹噹望落好開胃嗰個！'] },
+  green:   { label: '🟩綠色菜', quotes: ['要個綠色健康啲嘅！', '比個有綠色菜嘅我啦！'] },
+  yellow:  { label: '🟨黃澄澄', quotes: ['要個金黃色嗰盤！', '黃澄澄嗰個好似幾正！'] },
+  sweet:   { label: '🍯酸酸甜甜', quotes: ['有冇酸酸甜甜唔辣㗎？', '想食甜甜地送飯嗰款！'] },
+  spicy:   { label: '🌶️惹味辣', quotes: ['想食辣辣地好送飯嗰個！', '比個重口味少少辣嘅！'] },
+  meat:    { label: '🍖要啖啖肉', quotes: ['好肚餓呀要啖啖肉嗰款！', '唔理啦總之要肉！'] },
+  veg:     { label: '🥬清清地', quotes: ['想食清淡素啲嘅餸！', '唔好太油膩，要菜或豆腐！'] },
+  seafood: { label: '🦐海鮮類', quotes: ['想豪一次食海鮮呀！', '有冇游水海鮮嗰款？'] }
+};
+
+const EXTRAS = [
+  { id: 'sauce', name: '多汁', icon: '🥄', price: 0, cost: 0, unlockCost: 0, desc: '街坊最愛「多汁撈飯」，免費但滿意度極高！' },
+  { id: 'egg',   name: '鹹蛋', icon: '🥚', price: 6, cost: 1, unlockCost: 110, desc: '半隻流油鹹蛋（+$6），無須補貨超高毛利！' },
+  { id: 'soup',  name: '例湯', icon: '🥣', price: 8, cost: 2, unlockCost: 180, desc: '老火青紅蘿蔔例湯（+$8），落雨天必賣爆！' },
+  { id: 'drink', name: '凍飲', icon: '🧃', price: 7, cost: 2, unlockCost: 150, desc: '冰凍紙包檸檬茶（+$7），炎夏消暑利潤神器！' }
+];
+const EXTRA_MAP = Object.fromEntries(EXTRAS.map(e => [e.id, e]));
+
+const RICE_LABELS = {
+  less: '少飯',
+  normal: '正常飯',
+  more: '多飯',
+  none: '淨餸'
+};
+
+const CUSTOMERS = [
+  {
+    id: 'ol', name: '急急腳阿芬', role: '趕時間 OL', minDay: 1,
+    patience: 21, tipMult: 1.4, weight: 24,
+    quotes: ['快手呀阿姐，得半個鐘食飯！', '趕住返公司開會，唔該快啲！', '幫手快手夾好呀唔該晒！'],
+    lore: '午市永遠得 20 分鐘食飯，最鍾意少飯同快手出餐，快過 8 秒會豪爽俾貼士！'
+  },
+  {
+    id: 'sienai', name: '格價珍姐', role: '精明師奶', minDay: 1,
+    patience: 29, tipMult: 1.1, weight: 22,
+    quotes: ['唔該多汁撈飯，唔好得啲汁呀！', '買盒返去加餸，夾靚啲比我呀～', '今日啲餸新鮮唔新鮮㗎？'],
+    lore: '成日叫「多汁」或買「淨餸」返屋企加餸，識計數但滿足咗佢會幫你周圍宣傳！'
+  },
+  {
+    id: 'worker', name: '大隻強哥', role: '地盤師傅', minDay: 1,
+    patience: 32, tipMult: 1.35, weight: 20,
+    quotes: ['阿姐多飯呀！唔夠飽做唔到嘢！', '開完大工好肚餓，裝爆盒佢！', '再加多樣配菜，豪食一餐！'],
+    lore: '胃口驚人！最愛「多飯」＋「三餸飯」＋加配凍飲，係全店最大客單價貴客！'
+  },
+  {
+    id: 'student', name: '猶豫仔阿軒', role: '選擇困難學生', minDay: 2,
+    patience: 34, tipMult: 1.25, weight: 16, fuzzy: true,
+    quotes: ['嗯…呢個好定嗰個好呢？', '阿姐幫我揀啦，我想食……'],
+    lore: '每次埋到櫃檯都揀唔落手，只講顏色或味道特徵，考驗你對自己菜牌熟唔熟！'
+  },
+  {
+    id: 'pointer', name: '手指指阿伯', role: '呢個同呢個客', minDay: 2,
+    patience: 30, tipMult: 1.3, weight: 16, positional: true,
+    quotes: ['就係呢個同埋嗰個呀！', '唔識讀個名，總之要呢兩盤！'],
+    lore: '隔住玻璃狂用手指篤！睇清楚佢講「上左／下右」邊一盤就唔會夾錯！'
+  },
+  {
+    id: 'uncle', name: '善變發叔', role: '挑剔轉口阿叔', minDay: 3,
+    patience: 26, tipMult: 1.5, weight: 14, switcher: true,
+    quotes: ['我要呢兩款，唔好夾錯呀！', '快手夾啦，睇住我改主意呀！'],
+    lore: '等緊期間好大機會突然大叫「等等！轉第二個餸！」，反應快就賺雙倍貼士！'
+  },
+  {
+    id: 'kol', name: '相機食先 Kiki', role: '👑 美食 KOL', minDay: 2,
+    patience: 25, tipMult: 2.2, weight: 8, vip: true,
+    quotes: ['直播緊呀！比個最正嘅我試下！', '聽講你哋係兩餸飯天花板？'],
+    lore: '隨機登場嘅人氣美食 KOL！零失誤滿足到佢，會即時觸發全場排長龍 Fever！'
+  }
+];
+const CUST_MAP = Object.fromEntries(CUSTOMERS.map(c => [c.id, c]));
+
+const EQUIPMENT = [
+  {
+    id: 'slots', name: '擴充不鏽鋼熱盤', icon: '🍱', maxLv: 2,
+    costs: [220, 650],
+    descs: ['熱盤由 4 格 → 6 格（擺多 2 款貴價餸！）', '熱盤由 6 格 → 9 格（全陣容 3×3 霸氣開賣！）']
+  },
+  {
+    id: 'traySize', name: '加大深身餸盆', icon: '🍲', maxLv: 3,
+    costs: [140, 320, 620],
+    descs: ['每盤可夾份數 6 → 9 份', '每盤可夾份數 9 → 13 份', '每盤可夾份數 13 → 18 份（幾乎唔使補！）']
+  },
+  {
+    id: 'threeDish', name: '三餸飯特賣牌照', icon: '🏆', maxLv: 1,
+    costs: [240],
+    descs: ['解鎖「三餸飯（底價 $42）」！大食客客單價暴升！']
+  },
+  {
+    id: 'riceCooker', name: '高速智能電飯煲', icon: '🍚', maxLv: 1,
+    costs: [260],
+    descs: ['自動幫你揀啱選中客人嘅「飯量」（少/正常/多/淨餸），慳返勁多手腳！']
+  },
+  {
+    id: 'heatLamp', name: '暖燈＋強勁冷氣', icon: '❄️', maxLv: 3,
+    costs: [150, 340, 600],
+    descs: ['排隊涼爽舒適，客人耐性 +20%', '客人耐性 +40%', '客人耐性 +65%，再急都肯等！']
+  },
+  {
+    id: 'octopus', name: '極速八達通收銀機', icon: '💳', maxLv: 3,
+    costs: [170, 380, 700],
+    descs: ['「嘟」一聲快靚正！每單額外貼士 +$3', '每單額外貼士 +$6', '每單額外貼士 +$11，數錢數到手軟！']
+  }
+];
+
+const STAFF = [
+  {
+    id: 'chef', name: '爆鑊大廚「火雲師傅」', icon: '👨‍🍳', maxLv: 2,
+    costs: [280, 680],
+    descs: ['炒菜補貨速度快 40%，而且餸盆見底自動幫你開鑊炒！', '餸盆剩 1 份即刻預炒＋速度快 65%，真正無縫補餸！']
+  },
+  {
+    id: 'helper', name: '水吧阿妹「醒目阿儀」', icon: '👧', maxLv: 1,
+    costs: [420],
+    descs: ['自動幫你配好客人要嘅「多汁／例湯／鹹蛋／凍飲」，你只需專心夾餸！']
+  }
+];
+
+const SHOP_RANKS = [
+  { name: '🏮 屋邨小巷檔', target: 0 },
+  { name: '🍜 街坊人氣飯店', target: 500 },
+  { name: '🔥 旺角長龍名店', target: 1600 },
+  { name: '👑 全港兩餸飯之王', target: 3800 }
+];
+
+const DAILY_EVENTS = [
+  { weather: '☀️ 陽光普照', title: '午市放飯大排長龍！', desc: '附近寫字樓準時放飯，打工仔同街坊湧入，快手連擊賺爆貼士！', bonusTag: null, extraBoost: null },
+  { weather: '🌧️ 落雨微涼', title: '落大雨暖胃菜最搶手！', desc: '天氣濕冷，凡係「辣味餸（🌶️）」或「例湯（🥣）」每份額外賺 +$4！', bonusTag: 'spicy', extraBoost: 'soup' },
+  { weather: '🥵 酷熱警告', title: '熱到溶！酸甜開胃＋凍飲大賣！', desc: '大熱天冇胃口？「酸甜餸（🍯）」同「凍飲（🧃）」每份額外賺 +$4！', bonusTag: 'sweet', extraBoost: 'drink' },
+  { weather: '💼 星期五 Happy Friday', title: '放工慰勞自己！食肉獸出動！', desc: '今日個個想食好啲！「肉類＆海鮮餸」每份額外賺 +$4，大食客增多！', bonusTag: 'meat', extraBoost: null },
+  { weather: '📺 街坊群組爆紅', title: '網民力推你間兩餸飯！', desc: '今日極高機率遇見 👑 美食 KOL！小心服侍，觸發爆場 Fever 賺到笑！', bonusTag: null, extraBoost: null, kolBoost: true }
+];
+
+/* ============================================================================
+   3. CUSTOM COMIC SVG ARTWORKS (Big-Head Characters + Tasty HK Dishes)
+============================================================================ */
+function renderCustomerSVG(id, mood = 'happy') {
+  const ink = '#241610';
+  const skinMap = { ol:'#FFE0C8', sienai:'#F8D3B8', worker:'#E5A87D', student:'#FFE3CD', pointer:'#F0C7A8', uncle:'#ECBA98', kol:'#FFE5D4' };
+  const skin = skinMap[id] || '#FFE0C8';
+  const blush = mood === 'angry' ? '#FF5E5E' : '#FF9999';
+
+  // Eyes & Brows by mood
+  let eyes = '';
+  let mouth = '';
+  let fx = '';
+
+  if (mood === 'ecstatic') {
+    eyes = `
+      <text x="27" y="54" font-size="15" text-anchor="middle">⭐</text>
+      <text x="63" y="54" font-size="15" text-anchor="middle">⭐</text>
+    `;
+    mouth = `<path d="M35 61 Q45 74 55 61 Z" fill="#E02E2E" stroke="${ink}" stroke-width="2.5"/>`;
+    fx = `<text x="74" y="25" font-size="16">💖</text>`;
+  } else if (mood === 'angry') {
+    eyes = `
+      <path d="M23 42 L36 47" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M67 42 L54 47" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="31" cy="51" r="3.5" fill="${ink}"/>
+      <circle cx="59" cy="51" r="3.5" fill="${ink}"/>
+    `;
+    mouth = `<path d="M35 67 Q45 58 55 67" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+    fx = `<text x="70" y="26" font-size="18">💢</text>`;
+  } else if (mood === 'hurry') {
+    eyes = `
+      <circle cx="31" cy="49" r="5" fill="#FFF" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="31" cy="49" r="2.2" fill="${ink}"/>
+      <circle cx="59" cy="49" r="5" fill="#FFF" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="59" cy="49" r="2.2" fill="${ink}"/>
+    `;
+    mouth = `<ellipse cx="45" cy="64" rx="5.5" ry="4" fill="#E02E2E" stroke="${ink}" stroke-width="2.5"/>`;
+    fx = `<path d="M74 30 Q79 39 74 43 Q69 39 74 30 Z" fill="#4FC3FF" stroke="${ink}" stroke-width="2"/>`;
+  } else if (mood === 'thinking') {
+    eyes = `
+      <circle cx="33" cy="48" r="3.5" fill="${ink}"/>
+      <circle cx="61" cy="48" r="3.5" fill="${ink}"/>
+      <path d="M24 41 Q31 38 36 42" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M54 40 Q60 36 66 40" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>
+    `;
+    mouth = `<path d="M38 64 Q45 61 52 65" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`;
+    fx = `<text x="72" y="24" font-size="17" font-weight="900" fill="#E02E2E">?</text>`;
+  } else {
+    eyes = `
+      <circle cx="31" cy="49" r="3.8" fill="${ink}"/>
+      <circle cx="32.3" cy="47.6" r="1.2" fill="#FFF"/>
+      <circle cx="59" cy="49" r="3.8" fill="${ink}"/>
+      <circle cx="60.3" cy="47.6" r="1.2" fill="#FFF"/>
+    `;
+    mouth = `<path d="M36 61 Q45 69 54 61" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+  }
+
+  // Distinct Comic Hair / Hats / Props per Archetype
+  let backLayer = '';
+  let frontLayer = '';
+  let shirt = '#4A90E2';
+
+  if (id === 'ol') {
+    shirt = '#FFFFFF';
+    backLayer = `<path d="M14 48 Q12 20 45 18 Q78 20 76 48 L74 68 L16 68 Z" fill="#3B231A" stroke="${ink}" stroke-width="3"/>`;
+    frontLayer = `
+      <path d="M18 42 Q32 28 48 33 Q64 26 72 42 Q68 20 45 18 Q22 20 18 42 Z" fill="#3B231A" stroke="${ink}" stroke-width="3"/>
+      <rect x="21" y="42" width="19" height="13" rx="4" fill="rgba(255,255,255,0.28)" stroke="${ink}" stroke-width="2.4"/>
+      <rect x="50" y="42" width="19" height="13" rx="4" fill="rgba(255,255,255,0.28)" stroke="${ink}" stroke-width="2.4"/>
+      <line x1="40" y1="48" x2="50" y2="48" stroke="${ink}" stroke-width="2.4"/>
+      <path d="M41 75 L45 86 L49 75 Z" fill="#E02E2E" stroke="${ink}" stroke-width="2"/>
+    `;
+  } else if (id === 'sienai') {
+    shirt = '#FF6FA5';
+    backLayer = `
+      <circle cx="22" cy="29" r="14" fill="#4E3529" stroke="${ink}" stroke-width="3"/>
+      <circle cx="45" cy="20" r="16" fill="#4E3529" stroke="${ink}" stroke-width="3"/>
+      <circle cx="68" cy="29" r="14" fill="#4E3529" stroke="${ink}" stroke-width="3"/>
+      <circle cx="17" cy="46" r="11" fill="#4E3529" stroke="${ink}" stroke-width="3"/>
+      <circle cx="73" cy="46" r="11" fill="#4E3529" stroke="${ink}" stroke-width="3"/>
+    `;
+    frontLayer = `
+      <rect x="37" y="13" width="16" height="9" rx="4" fill="#FF4B91" stroke="${ink}" stroke-width="2.2"/>
+      <rect x="17" y="21" width="13" height="8" rx="4" fill="#36D399" stroke="${ink}" stroke-width="2.2" transform="rotate(-25 23 25)"/>
+      <circle cx="15" cy="57" r="3.5" fill="#FFD23F" stroke="${ink}" stroke-width="2"/>
+      <circle cx="75" cy="57" r="3.5" fill="#FFD23F" stroke="${ink}" stroke-width="2"/>
+    `;
+  } else if (id === 'worker') {
+    shirt = '#FF7A1A';
+    frontLayer = `
+      <path d="M16 39 Q18 11 45 11 Q72 11 74 39 Z" fill="#FFD23F" stroke="${ink}" stroke-width="3"/>
+      <rect x="11" y="34" width="68" height="8" rx="4" fill="#F2A900" stroke="${ink}" stroke-width="3"/>
+      <rect x="39" y="12" width="12" height="22" rx="4" fill="#FFF2A6" stroke="${ink}" stroke-width="2.5"/>
+      <path d="M24 41 L37 43" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M66 41 L53 43" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M27 75 Q45 83 63 75" fill="none" stroke="#FFF" stroke-width="6" stroke-linecap="round"/>
+    `;
+  } else if (id === 'student') {
+    shirt = '#FFF';
+    frontLayer = `
+      <path d="M16 44 Q18 16 45 16 Q72 16 74 44 L68 35 L58 41 L47 31 L36 42 L25 34 Z" fill="#2A2220" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M32 76 L45 85 L58 76" fill="none" stroke="#1E5BB8" stroke-width="5"/>
+    `;
+  } else if (id === 'pointer') {
+    shirt = '#56A868';
+    frontLayer = `
+      <path d="M16 37 Q22 16 48 16 Q72 16 74 36 Z" fill="#5A6C7D" stroke="${ink}" stroke-width="3"/>
+      <path d="M14 36 Q45 31 82 37 Q62 42 14 36 Z" fill="#3D4C59" stroke="${ink}" stroke-width="2.8"/>
+      <rect x="21" y="43" width="19" height="11" rx="5" fill="#241610"/>
+      <rect x="50" y="43" width="19" height="11" rx="5" fill="#241610"/>
+      <line x1="40" y1="48" x2="50" y2="48" stroke="#241610" stroke-width="2.8"/>
+      <text x="69" y="76" font-size="22">☝️</text>
+    `;
+    if (mood === 'happy' || mood === 'hurry') eyes = '';
+  } else if (id === 'uncle') {
+    shirt = '#8C6239';
+    frontLayer = `
+      <path d="M15 44 Q14 30 24 27 Q20 38 22 47 Z" fill="#5B5B5B" stroke="${ink}" stroke-width="2.5"/>
+      <path d="M75 44 Q76 30 66 27 Q70 38 68 47 Z" fill="#5B5B5B" stroke="${ink}" stroke-width="2.5"/>
+      <path d="M38 22 Q45 14 52 22" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M31 58 Q45 53 59 58 Q52 63 45 60 Q38 63 31 58 Z" fill="#4A4A4A" stroke="${ink}" stroke-width="2"/>
+    `;
+  } else if (id === 'kol') {
+    shirt = '#FF4D6D';
+    backLayer = `<path d="M14 52 Q12 22 45 20 Q78 22 76 52 L79 74 L11 74 Z" fill="#B55239" stroke="${ink}" stroke-width="3"/>`;
+    frontLayer = `
+      <ellipse cx="47" cy="22" rx="31" ry="12" fill="#E02E2E" stroke="${ink}" stroke-width="3" transform="rotate(-7 47 22)"/>
+      <circle cx="48" cy="10" r="3.5" fill="${ink}"/>
+      <path d="M21 43 L41 43 L38 54 L24 54 Z" fill="#FFD23F" stroke="${ink}" stroke-width="2.5"/>
+      <path d="M49 43 L69 43 L66 54 L52 54 Z" fill="#FFD23F" stroke="${ink}" stroke-width="2.5"/>
+      <line x1="41" y1="47" x2="49" y2="47" stroke="${ink}" stroke-width="2.5"/>
+      <text x="68" y="75" font-size="20">📸</text>
+    `;
+    if (mood !== 'ecstatic' && mood !== 'angry') eyes = '';
+  }
+
+  return `<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    ${backLayer}
+    <path d="M20 88 Q22 70 45 70 Q68 70 70 88 Z" fill="${shirt}" stroke="${ink}" stroke-width="3"/>
+    <circle cx="18" cy="52" r="6" fill="${skin}" stroke="${ink}" stroke-width="2.8"/>
+    <circle cx="72" cy="52" r="6" fill="${skin}" stroke="${ink}" stroke-width="2.8"/>
+    <rect x="19" y="23" width="52" height="51" rx="24" fill="${skin}" stroke="${ink}" stroke-width="3.2"/>
+    <ellipse cx="26" cy="56" rx="5" ry="3" fill="${blush}" opacity="0.65"/>
+    <ellipse cx="64" cy="56" rx="5" ry="3" fill="${blush}" opacity="0.65"/>
+    ${eyes}
+    ${mouth}
+    ${frontLayer}
+    ${fx}
+  </svg>`;
+}
+
+function renderDishSVG(id) {
+  const ink = '#241610';
+  const map = {
+    tomato_egg: `
+      <ellipse cx="45" cy="36" rx="36" ry="20" fill="#FFE052" stroke="${ink}" stroke-width="3"/>
+      <path d="M16 32 Q25 18 39 24 Q49 14 61 25 Q74 21 76 35 Q68 48 45 48 Q22 48 16 32 Z" fill="#FFD028" stroke="${ink}" stroke-width="2.5"/>
+      <path d="M20 34 Q27 21 37 31 Q30 41 20 34 Z" fill="#EE3324" stroke="${ink}" stroke-width="2.3"/>
+      <path d="M48 25 Q59 17 67 29 Q57 38 48 25 Z" fill="#EE3324" stroke="${ink}" stroke-width="2.3"/>
+      <path d="M36 41 Q47 31 57 42 Q47 50 36 41 Z" fill="#FF4B3A" stroke="${ink}" stroke-width="2.3"/>
+      <circle cx="43" cy="27" r="2.4" fill="#2BB656"/>
+      <circle cx="62" cy="39" r="2.4" fill="#2BB656"/>
+      <circle cx="31" cy="39" r="2.4" fill="#2BB656"/>
+    `,
+    veg: `
+      <ellipse cx="45" cy="37" rx="36" ry="18" fill="#89E07B" stroke="${ink}" stroke-width="3"/>
+      <path d="M18 39 Q32 23 54 27" fill="none" stroke="#22A84A" stroke-width="9" stroke-linecap="round"/>
+      <path d="M22 44 Q42 32 68 35" fill="none" stroke="#188A3A" stroke-width="9" stroke-linecap="round"/>
+      <path d="M30 29 Q52 17 72 28" fill="none" stroke="#30C75D" stroke-width="8" stroke-linecap="round"/>
+      <path d="M18 39 Q32 23 54 27 M22 44 Q42 32 68 35 M30 29 Q52 17 72 28" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="42" cy="29" r="3.5" fill="#FFF3B0" stroke="${ink}" stroke-width="1.8"/>
+      <circle cx="56" cy="35" r="3" fill="#FFF3B0" stroke="${ink}" stroke-width="1.8"/>
+      <circle cx="33" cy="40" r="3" fill="#FFF3B0" stroke="${ink}" stroke-width="1.8"/>
+    `,
+    tofu: `
+      <ellipse cx="45" cy="36" rx="36" ry="20" fill="#C92A1E" stroke="${ink}" stroke-width="3"/>
+      <rect x="20" y="25" width="16" height="14" rx="3" fill="#FFFDF5" stroke="${ink}" stroke-width="2.4"/>
+      <rect x="40" y="20" width="16" height="14" rx="3" fill="#FFFDF5" stroke="${ink}" stroke-width="2.4"/>
+      <rect x="55" y="29" width="16" height="14" rx="3" fill="#FFFDF5" stroke="${ink}" stroke-width="2.4"/>
+      <rect x="33" y="34" width="16" height="14" rx="3" fill="#FFFDF5" stroke="${ink}" stroke-width="2.4"/>
+      <circle cx="28" cy="42" r="2.6" fill="#2BB656"/>
+      <circle cx="48" cy="31" r="2.6" fill="#2BB656"/>
+      <circle cx="63" cy="25" r="2.6" fill="#2BB656"/>
+    `,
+    corn_pork: `
+      <ellipse cx="45" cy="36" rx="36" ry="20" fill="#FFE87C" stroke="${ink}" stroke-width="3"/>
+      <circle cx="26" cy="32" r="4.5" fill="#FFC400" stroke="${ink}" stroke-width="1.8"/>
+      <circle cx="38" cy="25" r="4.5" fill="#FFC400" stroke="${ink}" stroke-width="1.8"/>
+      <circle cx="54" cy="26" r="4.5" fill="#FFC400" stroke="${ink}" stroke-width="1.8"/>
+      <circle cx="64" cy="35" r="4.5" fill="#FFC400" stroke="${ink}" stroke-width="1.8"/>
+      <circle cx="46" cy="43" r="4.5" fill="#FFC400" stroke="${ink}" stroke-width="1.8"/>
+      <rect x="28" y="36" width="11" height="9" rx="3" fill="#C87544" stroke="${ink}" stroke-width="2"/>
+      <rect x="44" y="29" width="12" height="9" rx="3" fill="#C87544" stroke="${ink}" stroke-width="2"/>
+      <rect x="53" y="38" width="10" height="8" rx="3" fill="#C87544" stroke="${ink}" stroke-width="2"/>
+    `,
+    sweet_sour: `
+      <ellipse cx="45" cy="36" rx="36" ry="20" fill="#FF6B2B" stroke="${ink}" stroke-width="3"/>
+      <circle cx="29" cy="31" r="9" fill="#E03A1E" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="48" cy="26" r="9" fill="#E84522" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="62" cy="35" r="9" fill="#D93218" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="42" cy="41" r="9" fill="#F04E26" stroke="${ink}" stroke-width="2.5"/>
+      <polygon points="22,42 32,37 30,47" fill="#FFE135" stroke="${ink}" stroke-width="2"/>
+      <polygon points="54,23 64,20 62,30" fill="#FFE135" stroke="${ink}" stroke-width="2"/>
+      <rect x="47" y="35" width="9" height="7" rx="2" fill="#22B555" stroke="${ink}" stroke-width="2"/>
+    `,
+    eggplant: `
+      <ellipse cx="45" cy="36" rx="36" ry="20" fill="#8E3B2B" stroke="${ink}" stroke-width="3"/>
+      <rect x="17" y="25" width="28" height="11" rx="5" fill="#7B3FA0" stroke="${ink}" stroke-width="2.4" transform="rotate(-12 31 30)"/>
+      <rect x="41" y="22" width="29" height="11" rx="5" fill="#682E8C" stroke="${ink}" stroke-width="2.4" transform="rotate(14 55 27)"/>
+      <rect x="27" y="36" width="32" height="11" rx="5" fill="#8B4AB5" stroke="${ink}" stroke-width="2.4" transform="rotate(-4 43 41)"/>
+      <circle cx="45" cy="33" r="3" fill="#FF4B3A"/>
+      <circle cx="58" cy="40" r="2.8" fill="#2BB656"/>
+    `,
+    curry_chicken: `
+      <ellipse cx="45" cy="36" rx="36" ry="20" fill="#E59A00" stroke="${ink}" stroke-width="3"/>
+      <ellipse cx="30" cy="34" rx="11" ry="8" fill="#FFE285" stroke="${ink}" stroke-width="2.4"/>
+      <ellipse cx="58" cy="30" rx="11" ry="8" fill="#C97335" stroke="${ink}" stroke-width="2.4"/>
+      <ellipse cx="46" cy="41" rx="12" ry="8" fill="#D9823B" stroke="${ink}" stroke-width="2.4"/>
+      <circle cx="38" cy="24" r="5" fill="#FF5E3A" stroke="${ink}" stroke-width="2"/>
+      <circle cx="62" cy="41" r="4.5" fill="#FFE285" stroke="${ink}" stroke-width="2"/>
+    `,
+    meicai_pork: `
+      <ellipse cx="45" cy="36" rx="36" ry="20" fill="#4A321E" stroke="${ink}" stroke-width="3"/>
+      <rect x="20" y="21" width="50" height="9" rx="4" fill="#9E4A24" stroke="${ink}" stroke-width="2.4"/>
+      <rect x="18" y="30" width="54" height="9" rx="4" fill="#B85B2E" stroke="${ink}" stroke-width="2.4"/>
+      <rect x="22" y="39" width="46" height="9" rx="4" fill="#8C3E1C" stroke="${ink}" stroke-width="2.4"/>
+      <line x1="25" y1="25" x2="65" y2="25" stroke="#F7D5B0" stroke-width="2.2"/>
+      <line x1="23" y1="34" x2="67" y2="34" stroke="#F7D5B0" stroke-width="2.2"/>
+    `,
+    beef_broc: `
+      <ellipse cx="45" cy="36" rx="36" ry="20" fill="#7D4928" stroke="${ink}" stroke-width="3"/>
+      <circle cx="27" cy="31" r="9" fill="#22A84A" stroke="${ink}" stroke-width="2.4"/>
+      <circle cx="59" cy="29" r="9" fill="#1D9440" stroke="${ink}" stroke-width="2.4"/>
+      <circle cx="44" cy="42" r="8" fill="#29BD55" stroke="${ink}" stroke-width="2.4"/>
+      <ellipse cx="43" cy="28" rx="12" ry="7" fill="#6E301B" stroke="${ink}" stroke-width="2.4"/>
+      <ellipse cx="59" cy="40" rx="11" ry="7" fill="#5E2715" stroke="${ink}" stroke-width="2.4"/>
+      <ellipse cx="29" cy="42" rx="10" ry="6" fill="#7A361F" stroke="${ink}" stroke-width="2.4"/>
+    `,
+    char_siu: `
+      <ellipse cx="45" cy="36" rx="36" ry="20" fill="#FFE4B5" stroke="${ink}" stroke-width="3"/>
+      <rect x="17" y="25" width="16" height="24" rx="6" fill="#C92424" stroke="${ink}" stroke-width="2.5" transform="rotate(-14 25 37)"/>
+      <rect x="33" y="22" width="16" height="26" rx="6" fill="#D92E2E" stroke="${ink}" stroke-width="2.5" transform="rotate(-6 41 35)"/>
+      <rect x="49" y="23" width="16" height="25" rx="6" fill="#B81D1D" stroke="${ink}" stroke-width="2.5" transform="rotate(8 57 35)"/>
+      <path d="M23 28 L27 45 M40 26 L41 44 M57 27 L55 44" stroke="#FFAA88" stroke-width="2.4" stroke-linecap="round"/>
+    `,
+    salt_squid: `
+      <ellipse cx="45" cy="36" rx="36" ry="20" fill="#FFF0C4" stroke="${ink}" stroke-width="3"/>
+      <circle cx="29" cy="32" r="9" fill="#FFBE3B" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="29" cy="32" r="3.5" fill="#FFF0C4" stroke="${ink}" stroke-width="2"/>
+      <circle cx="52" cy="28" r="9" fill="#FFAE24" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="52" cy="28" r="3.5" fill="#FFF0C4" stroke="${ink}" stroke-width="2"/>
+      <circle cx="44" cy="42" r="9" fill="#FFC847" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="44" cy="42" r="3.5" fill="#FFF0C4" stroke="${ink}" stroke-width="2"/>
+      <circle cx="64" cy="38" r="7.5" fill="#FFBE3B" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="64" cy="38" r="2.8" fill="#FFF0C4" stroke="${ink}" stroke-width="1.8"/>
+      <circle cx="40" cy="26" r="2.5" fill="#E02E2E"/>
+      <circle cx="58" cy="44" r="2.5" fill="#22B555"/>
+    `,
+    garlic_shrimp: `
+      <ellipse cx="45" cy="36" rx="36" ry="20" fill="#F2B138" stroke="${ink}" stroke-width="3"/>
+      <path d="M20 35 Q24 19 42 23 Q50 26 45 36 Q37 32 31 39 Z" fill="#FF5A24" stroke="${ink}" stroke-width="2.6"/>
+      <path d="M46 27 Q63 18 71 32 Q72 44 58 44 Q59 35 49 35 Z" fill="#FF4814" stroke="${ink}" stroke-width="2.6"/>
+      <path d="M27 44 Q38 35 52 44 Q42 52 27 44 Z" fill="#FF6E38" stroke="${ink}" stroke-width="2.4"/>
+      <circle cx="38" cy="34" r="2.5" fill="#FFF2A6"/>
+      <circle cx="55" cy="36" r="2.5" fill="#FFF2A6"/>
+      <circle cx="47" cy="24" r="2.5" fill="#E02E2E"/>
+    `
+  };
+  return `<svg viewBox="0 0 90 62" xmlns="http://www.w3.org/2000/svg">${map[id] || map.tomato_egg}</svg>`;
+}
+
+/* ============================================================================
+   4. PERSISTENT STATE & RUNTIME ENGINE
+============================================================================ */
+const SAVE_KEY = 'hk_two_dish_rice_save_v1';
+
+function defaultSave() {
+  return {
+    day: 1,
+    money: 60,
+    totalEarned: 0,
+    unlockedDishes: ['tomato_egg', 'veg', 'tofu', 'corn_pork'],
+    activeMenu: ['tomato_egg', 'veg', 'tofu', 'corn_pork'],
+    dishLevels: { tomato_egg: 1, veg: 1, tofu: 1, corn_pork: 1 },
+    unlockedExtras: ['sauce'],
+    equip: { slots: 0, traySize: 0, threeDish: 0, riceCooker: 0, heatLamp: 0, octopus: 0 },
+    staff: { chef: 0, helper: 0 },
+    seenCustomers: ['ol', 'sienai', 'worker']
+  };
+}
+
+let save = defaultSave();
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    save = {
+      ...defaultSave(),
+      ...parsed,
+      equip: { ...defaultSave().equip, ...(parsed.equip || {}) },
+      staff: { ...defaultSave().staff, ...(parsed.staff || {}) },
+      dishLevels: { ...defaultSave().dishLevels, ...(parsed.dishLevels || {}) }
+    };
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function persistSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+}
+
+function getSlotLimit() {
+  return [4, 6, 9][save.equip.slots] || 4;
+}
+function getTrayCapacity() {
+  return [6, 9, 13, 18][save.equip.traySize] || 6;
+}
+function getPatienceMult() {
+  return [1, 1.2, 1.4, 1.65][save.equip.heatLamp] || 1;
+}
+function getOctopusBonus() {
+  return [0, 3, 6, 11][save.equip.octopus] || 0;
+}
+function getDishUnitBonus(dishId) {
+  const d = DISH_MAP[dishId];
+  const lv = save.dishLevels[dishId] || 1;
+  return d.bonusPrice + (lv - 1) * 4;
+}
+function getCurrentRank() {
+  let rank = SHOP_RANKS[0];
+  for (const r of SHOP_RANKS) {
+    if (save.totalEarned >= r.target) rank = r;
+  }
+  return rank;
+}
+function getNextRank() {
+  for (const r of SHOP_RANKS) {
+    if (save.totalEarned < r.target) return r;
+  }
+  return null;
+}
+
+// Runtime daily state
+const DAY_DURATION = 75;
+let rt = {
+  running: false,
+  paused: false,
+  timeLeft: DAY_DURATION,
+  lastTick: 0,
+  spawnTimer: 1.0,
+  event: DAILY_EVENTS[0],
+  trays: [],          // { dishId, stock, maxStock, cooking, cookRemain, cookTotal }
+  slots: [null, null],// 2 active front counter slots
+  queueCount: 0,
+  selectedSlot: 0,
+  box: { rice: 'normal', dishes: [], extras: [] },
+  combo: 0,
+  maxCombo: 0,
+  feverTimer: 0,
+  closingBellPlayed: false,
+  stats: { rev: 0, cost: 0, tips: 0, served: 0, lost: 0 },
+  shopTab: 'dishes'
+};
+
+/* ============================================================================
+   5. GRID POSITION LABELS (For "手指指神秘客")
+============================================================================ */
+function getPosLabel(index, total) {
+  const cols = total <= 4 ? 2 : 3;
+  const rows = Math.ceil(total / cols);
+  const r = Math.floor(index / cols);
+  const c = index % cols;
+
+  if (cols === 2) {
+    const rNames = ['上', '下'];
+    const cNames = ['左', '右'];
+    return `${rNames[r] || '下'}${cNames[c]}角`;
+  }
+  const rNames = rows === 2 ? ['上排', '下排'] : ['上排', '中排', '下排'];
+  const cNames = ['左', '中', '右'];
+  if (rows === 3 && r === 1 && c === 1) return '正中間';
+  return `${rNames[r] || '下排'}${cNames[c]}`;
+}
+
+/* ============================================================================
+   6. CUSTOMER SPAWNING & ORDER GENERATION
+============================================================================ */
+function pickCustomerArchetype() {
+  const pool = CUSTOMERS.filter(c => c.minDay <= save.day);
+  let totalW = 0;
+  const weighted = pool.map(c => {
+    let w = c.weight;
+    if (c.vip && rt.event.kolBoost) w *= 2.6;
+    if (c.id === 'worker' && rt.event.bonusTag === 'meat') w *= 1.5;
+    totalW += w;
+    return { c, w };
+  });
+  let roll = Math.random() * totalW;
+  for (const item of weighted) {
+    roll -= item.w;
+    if (roll <= 0) return item.c;
+  }
+  return pool[0];
+}
+
+function generateOrder(arch) {
+  const menu = save.activeMenu.slice(0, getSlotLimit());
+  const wantThree = save.equip.threeDish > 0 && menu.length >= 3 && (
+    (arch.id === 'worker' && Math.random() < 0.72) ||
+    (arch.vip && Math.random() < 0.75) ||
+    Math.random() < 0.22
+  );
+  const dishCount = wantThree ? 3 : 2;
+
+  // Pick distinct indices from active menu
+  const indices = menu.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, dishCount);
+
+  // Rice preference
+  let rice = 'normal';
+  if (arch.id === 'ol') {
+    rice = Math.random() < 0.65 ? 'less' : 'normal';
+  } else if (arch.id === 'worker') {
+    rice = Math.random() < 0.8 ? 'more' : 'normal';
+  } else if (arch.id === 'sienai') {
+    rice = save.day >= 2 && Math.random() < 0.42 ? 'none' : (Math.random() < 0.5 ? 'normal' : 'less');
+  } else {
+    const rRoll = Math.random();
+    if (rRoll < 0.2) rice = 'less';
+    else if (rRoll < 0.75) rice = 'normal';
+    else if (rRoll < 0.92) rice = 'more';
+    else if (save.day >= 2) rice = 'none';
+  }
+
+  // Extras preference
+  const extras = [];
+  if (rice !== 'none') {
+    const sauceChance = arch.id === 'sienai' ? 0.68 : (arch.id === 'worker' ? 0.4 : 0.28);
+    if (Math.random() < sauceChance) extras.push('sauce');
+  }
+  const paidExtras = save.unlockedExtras.filter(e => e !== 'sauce');
+  if (paidExtras.length > 0) {
+    const wantExtraChance = arch.id === 'worker' || arch.vip ? 0.75 : 0.4;
+    if (Math.random() < wantExtraChance) {
+      let chosen = paidExtras[Math.floor(Math.random() * paidExtras.length)];
+      if (rt.event.extraBoost && paidExtras.includes(rt.event.extraBoost) && Math.random() < 0.65) {
+        chosen = rt.event.extraBoost;
+      }
+      extras.push(chosen);
+    }
+  }
+
+  // Build dish requirements
+  let quote = arch.quotes[Math.floor(Math.random() * arch.quotes.length)];
+  const reqs = indices.map((trayIdx, k) => {
+    const dishId = menu[trayIdx];
+    const dish = DISH_MAP[dishId];
+
+    // Fuzzy student: first dish is a flavor/color clue!
+    if (arch.fuzzy && k === 0) {
+      const validTags = dish.tags.filter(t => TAG_CLUES[t]);
+      if (validTags.length > 0) {
+        const tag = validTags[Math.floor(Math.random() * validTags.length)];
+        const clue = TAG_CLUES[tag];
+        quote = clue.quotes[Math.floor(Math.random() * clue.quotes.length)];
+        return { type: 'fuzzy', tag, label: clue.label, sampleId: dishId };
+      }
+    }
+
+    // Positional pointer: uses tray coordinate!
+    if (arch.positional) {
+      const posLabel = getPosLabel(trayIdx, menu.length);
+      return { type: 'pos', dishId, label: `📍${posLabel}` };
+    }
+
+    return { type: 'exact', dishId, label: dish.name };
+  });
+
+  if (arch.positional) {
+    quote = `唔該要「${reqs.map(r => r.label.replace('📍', '')).join('」同「')}」！`;
+  }
+
+  const maxPatience = arch.patience * getPatienceMult() * (save.day === 1 ? 1.15 : 1);
+
+  return {
+    uid: Math.random().toString(36).slice(2, 9),
+    archId: arch.id,
+    name: arch.name,
+    role: arch.role,
+    vip: !!arch.vip,
+    switcher: !!arch.switcher,
+    switched: false,
+    quote,
+    rice,
+    reqs,
+    extras,
+    patience: maxPatience,
+    maxPatience,
+    spawnTime: performance.now(),
+    state: 'waiting' // waiting | happy | angry
+  };
+}
+
+function trySeatCustomer() {
+  const emptyIdx = rt.slots.findIndex(s => s === null);
+  if (emptyIdx === -1) return false;
+  const arch = pickCustomerArchetype();
+  if (!save.seenCustomers.includes(arch.id)) {
+    save.seenCustomers.push(arch.id);
+  }
+  const order = generateOrder(arch);
+  rt.slots[emptyIdx] = order;
+
+  // Auto-select if current slot is empty
+  if (!rt.slots[rt.selectedSlot] || rt.slots[rt.selectedSlot].state !== 'waiting') {
+    rt.selectedSlot = emptyIdx;
+    autoAssistForSelected();
+  }
+  renderCustomers();
+  renderPrepStation();
+  return true;
+}
+
+function autoAssistForSelected() {
+  const target = rt.slots[rt.selectedSlot];
+  if (!target || target.state !== 'waiting') return;
+  if (save.equip.riceCooker > 0 && rt.box.dishes.length === 0) {
+    rt.box.rice = target.rice;
+  }
+  if (save.staff.helper > 0 && rt.box.dishes.length === 0) {
+    rt.box.extras = [...target.extras];
+  }
+}
+
+/* ============================================================================
+   7. MATCHING LOGIC & SERVING
+============================================================================ */
+function matchDishesToReqs(boxDishes, reqs) {
+  // Returns array of booleans matching each req index, plus whether all match strictly
+  const used = new Array(boxDishes.length).fill(false);
+  const reqMatched = new Array(reqs.length).fill(false);
+
+  // Pass 1: Match exact and positional requirements first
+  reqs.forEach((req, ri) => {
+    if (req.type !== 'fuzzy') {
+      const bi = boxDishes.findIndex((did, idx) => !used[idx] && did === req.dishId);
+      if (bi !== -1) {
+        used[bi] = true;
+        reqMatched[ri] = true;
+      }
+    }
+  });
+
+  // Pass 2: Match fuzzy tag requirements
+  reqs.forEach((req, ri) => {
+    if (req.type === 'fuzzy') {
+      const bi = boxDishes.findIndex((did, idx) => !used[idx] && DISH_MAP[did].tags.includes(req.tag));
+      if (bi !== -1) {
+        used[bi] = true;
+        reqMatched[ri] = true;
+      }
+    }
+  });
+
+  const allReqsMet = reqMatched.every(Boolean);
+  const exactCount = boxDishes.length === reqs.length;
+  return { reqMatched, perfect: allReqsMet && exactCount };
+}
+
+function serveSelectedCustomer() {
+  if (!rt.running || rt.paused) return;
+  const cust = rt.slots[rt.selectedSlot];
+  if (!cust || cust.state !== 'waiting') {
+    spawnSfx('未有客呀！', '50%', '45%', 'bad');
+    Sound.error();
+    return;
+  }
+
+  const slotEl = document.querySelector(`.cust-card[data-slot="${rt.selectedSlot}"]`);
+  const rect = slotEl ? slotEl.getBoundingClientRect() : null;
+  const appRect = document.getElementById('app').getBoundingClientRect();
+  const fxX = rect ? (rect.left - appRect.left + rect.width / 2) + 'px' : '50%';
+  const fxY = rect ? (rect.top - appRect.top + 36) + 'px' : '25%';
+
+  // Validate rice
+  if (rt.box.rice !== cust.rice) {
+    handleServeMistake(cust, `唔係「${RICE_LABELS[rt.box.rice]}」呀！要${RICE_LABELS[cust.rice]}！`, fxX, fxY);
+    return;
+  }
+
+  // Validate dishes
+  const dishCheck = matchDishesToReqs(rt.box.dishes, cust.reqs);
+  if (rt.box.dishes.length < cust.reqs.length) {
+    handleServeMistake(cust, `唔夠餸呀！要 ${cust.reqs.length} 個餸！`, fxX, fxY);
+    return;
+  }
+  if (!dishCheck.perfect) {
+    handleServeMistake(cust, '夾錯餸呀阿姐！', fxX, fxY);
+    return;
+  }
+
+  // Validate extras
+  const extraOk =
+    cust.extras.length === rt.box.extras.length &&
+    cust.extras.every(e => rt.box.extras.includes(e));
+  if (!extraOk) {
+    const missing = cust.extras.find(e => !rt.box.extras.includes(e));
+    const msg = missing ? `漏咗「${EXTRA_MAP[missing].name}」呀！` : '我冇叫加配喎！';
+    handleServeMistake(cust, msg, fxX, fxY);
+    return;
+  }
+
+  // === PERFECT SERVE! ===
+  const basePrice = cust.rice === 'none' ? 36 : (cust.reqs.length === 3 ? 42 : 32);
+  let dishBonusTotal = 0;
+  let ingCost = cust.rice === 'none' ? 2 : 4;
+
+  rt.box.dishes.forEach(did => {
+    const d = DISH_MAP[did];
+    dishBonusTotal += getDishUnitBonus(did);
+    ingCost += d.cost;
+    if (rt.event.bonusTag && d.tags.includes(rt.event.bonusTag)) {
+      dishBonusTotal += 4;
+    }
+  });
+
+  let extraRev = 0;
+  cust.extras.forEach(eid => {
+    const ex = EXTRA_MAP[eid];
+    extraRev += ex.price;
+    ingCost += ex.cost;
+    if (rt.event.extraBoost === eid) extraRev += 4;
+  });
+
+  // Tips: speed + combo + octopus + closing rush + fever
+  rt.combo++;
+  if (rt.combo > rt.maxCombo) rt.maxCombo = rt.combo;
+
+  const arch = CUST_MAP[cust.archId];
+  const patienceRatio = cust.patience / cust.maxPatience;
+  let tip = Math.round((patienceRatio > 0.55 ? 6 : 2) * arch.tipMult);
+  if (cust.switched) tip += 8;
+  tip += getOctopusBonus();
+  if (rt.combo >= 5) tip += 5;
+  if (rt.timeLeft <= 15) tip += 5; // Closing rush bonus!
+
+  let rev = basePrice + dishBonusTotal + extraRev;
+  if (rt.feverTimer > 0) {
+    tip += Math.round(rev * 0.5);
+  }
+
+  const totalGain = rev + tip;
+  save.money += totalGain - ingCost;
+  save.totalEarned += totalGain;
+  rt.stats.rev += rev;
+  rt.stats.tips += tip;
+  rt.stats.cost += ingCost;
+  rt.stats.served++;
+
+  // Reset lunchbox
+  rt.box = { rice: 'normal', dishes: [], extras: [] };
+
+  // Customer ecstatic celebration
+  cust.state = 'happy';
+  const happyPraise = ['嘟！正呀！', '好抵食呀！', '滿瀉好足料！', '世一兩餸飯！', '下次再幫襯！'];
+  cust.quote = happyPraise[Math.floor(Math.random() * happyPraise.length)];
+
+  Sound.octopus();
+  spawnSfx(`嘟！+$${totalGain}`, fxX, fxY, cust.vip ? 'vip' : 'good');
+
+  // VIP KOL triggers Fever!
+  if (cust.vip) {
+    rt.feverTimer = 12;
+    Sound.fever();
+    spawnSfx('🔥 KOL 打卡爆場！全單+50%！', '50%', '42%', 'vip');
+    rt.queueCount += 3;
+  } else if (rt.combo === 5) {
+    Sound.fever();
+    spawnSfx('🔥 摩打手連擊 x5！', '50%', '46%', 'vip');
+  }
+
+  const servedIdx = rt.selectedSlot;
+  renderCustomers();
+  renderHud();
+  renderPrepStation();
+
+  setTimeout(() => {
+    if (rt.slots[servedIdx] && rt.slots[servedIdx].uid === cust.uid) {
+      rt.slots[servedIdx] = null;
+      // Pull from queue immediately if anyone waiting
+      if (rt.queueCount > 0 && rt.running) {
+        rt.queueCount--;
+        trySeatCustomer();
+      } else {
+        // Switch selection to other active customer if present
+        const other = rt.slots.findIndex(s => s && s.state === 'waiting');
+        if (other !== -1) {
+          rt.selectedSlot = other;
+          autoAssistForSelected();
+        }
+        renderCustomers();
+        renderPrepStation();
+      }
+    }
+  }, 460);
+}
+
+function handleServeMistake(cust, message, fxX, fxY) {
+  Sound.error();
+  rt.combo = 0;
+  cust.patience = Math.max(0.5, cust.patience - cust.maxPatience * 0.22);
+  cust.quote = message;
+
+  // Clear wrong box with tiny waste penalty so player can immediately remake
+  if (rt.box.dishes.length > 0) {
+    rt.stats.cost += 3;
+    save.money = Math.max(0, save.money - 3);
+  }
+  rt.box = { rice: save.equip.riceCooker > 0 ? cust.rice : 'normal', dishes: [], extras: save.staff.helper > 0 ? [...cust.extras] : [] };
+
+  spawnSfx(`💢 ${message}`, fxX, fxY, 'bad');
+  renderCustomers();
+  renderHud();
+  renderPrepStation();
+}
+
+/* ============================================================================
+   8. SCOOPING & REFILLING TRAYS
+============================================================================ */
+function handleTrayTap(trayIndex, ev) {
+  if (!rt.running || rt.paused) return;
+  const tray = rt.trays[trayIndex];
+  if (!tray) return;
+
+  // If empty -> trigger refill!
+  if (tray.stock <= 0) {
+    if (!tray.cooking) startRefill(trayIndex);
+    return;
+  }
+
+  const maxDishes = save.equip.threeDish > 0 ? 3 : 2;
+  if (rt.box.dishes.length >= maxDishes) {
+    Sound.error();
+    spawnSfx(`飯盒滿晒啦（最多${maxDishes}餸）！`, '50%', '72%', 'bad');
+    return;
+  }
+
+  // Scoop dish!
+  tray.stock--;
+  rt.box.dishes.push(tray.dishId);
+  Sound.scoop();
+
+  // Fly food animation from tray to lunchbox
+  if (ev && ev.currentTarget) {
+    animateFlyFood(ev.currentTarget, tray.dishId);
+  }
+
+  // Chef auto-refill check
+  if (save.staff.chef >= 2 && tray.stock <= 1 && !tray.cooking) {
+    startRefill(trayIndex, true);
+  } else if (save.staff.chef >= 1 && tray.stock <= 0 && !tray.cooking) {
+    startRefill(trayIndex, true);
+  }
+
+  renderTrays();
+  renderPrepStation();
+  renderCustomers(); // Updates green checkmark chips live!
+}
+
+function startRefill(trayIndex, silent = false) {
+  const tray = rt.trays[trayIndex];
+  if (!tray || tray.cooking) return;
+  const dish = DISH_MAP[tray.dishId];
+  const speedMult = save.staff.chef === 2 ? 0.35 : (save.staff.chef === 1 ? 0.6 : 1.0);
+  const lvSpeed = 1 - ((save.dishLevels[tray.dishId] || 1) - 1) * 0.12;
+  tray.cooking = true;
+  tray.cookTotal = Math.max(0.8, dish.cookTime * speedMult * lvSpeed);
+  tray.cookRemain = tray.cookTotal;
+  if (!silent) {
+    Sound.wok();
+    spawnSfx('🔥 鑊氣補餸中!', '50%', '55%', 'good');
+  }
+  renderTrays();
+}
+
+function animateFlyFood(fromEl, dishId) {
+  const appRect = document.getElementById('app').getBoundingClientRect();
+  const fRect = fromEl.getBoundingClientRect();
+  const toEl = document.getElementById('lunchbox-view');
+  const tRect = toEl.getBoundingClientRect();
+
+  const el = document.createElement('div');
+  el.className = 'fly-food';
+  el.innerHTML = renderDishSVG(dishId);
+  const startX = fRect.left - appRect.left + fRect.width / 2 - 22;
+  const startY = fRect.top - appRect.top + fRect.height / 2 - 22;
+  const dx = (tRect.left - appRect.left + tRect.width / 2 - 22) - startX;
+  const dy = (tRect.top - appRect.top + tRect.height / 2 - 22) - startY;
+
+  el.style.left = startX + 'px';
+  el.style.top = startY + 'px';
+  document.getElementById('fx-layer').appendChild(el);
+
+  requestAnimationFrame(() => {
+    el.style.transform = `translate(${dx}px, ${dy}px) scale(0.55) rotate(12deg)`;
+    el.style.opacity = '0.2';
+  });
+  setTimeout(() => el.remove(), 260);
+}
+
+function spawnSfx(text, x, y, cls = '') {
+  const el = document.createElement('div');
+  el.className = `float-sfx ${cls}`;
+  el.textContent = text;
+  el.style.left = x;
+  el.style.top = y;
+  document.getElementById('fx-layer').appendChild(el);
+  setTimeout(() => el.remove(), 960);
+}
+
+/* ============================================================================
+   9. MAIN GAME LOOP (requestAnimationFrame)
+============================================================================ */
+function gameLoop(now) {
+  if (!rt.running) return;
+  const dt = Math.min(0.1, (now - rt.lastTick) / 1000);
+  rt.lastTick = now;
+
+  if (!rt.paused) {
+    // Day countdown
+    rt.timeLeft = Math.max(0, rt.timeLeft - dt);
+
+    // Closing rush announcement at 15s
+    if (rt.timeLeft <= 15 && !rt.closingBellPlayed) {
+      rt.closingBellPlayed = true;
+      Sound.bell();
+      spawnSfx('🏷️ 最後 15 秒衝刺！每單貼士+$5！', '50%', '38%', 'vip');
+    }
+
+    // Fever countdown
+    if (rt.feverTimer > 0) {
+      rt.feverTimer = Math.max(0, rt.feverTimer - dt);
+    }
+
+    // Spawning customers (faster as days progress & during fever)
+    rt.spawnTimer -= dt;
+    if (rt.spawnTimer <= 0 && rt.timeLeft > 4) {
+      const baseInterval = Math.max(2.6, 5.4 - save.day * 0.25);
+      rt.spawnTimer = rt.feverTimer > 0 ? baseInterval * 0.55 : baseInterval * (0.85 + Math.random() * 0.35);
+      if (rt.slots.some(s => s === null)) {
+        trySeatCustomer();
+      } else if (rt.queueCount < 8) {
+        rt.queueCount++;
+      }
+    }
+
+    // Update tray refills
+    let traysChanged = false;
+    rt.trays.forEach(t => {
+      if (t.cooking) {
+        t.cookRemain -= dt;
+        if (t.cookRemain <= 0) {
+          t.cooking = false;
+          t.stock = t.maxStock;
+          Sound.refillDone();
+          traysChanged = true;
+        }
+      }
+    });
+    if (traysChanged) renderTrays();
+    else updateCookingTimers();
+
+    // Update customer patience & switcher events
+    let custNeedsRender = false;
+    rt.slots.forEach((c, idx) => {
+      if (!c || c.state !== 'waiting') return;
+      const drainRate = rt.feverTimer > 0 ? 0.45 : 1.0;
+      c.patience -= dt * drainRate;
+
+      // Switcher Uncle mid-wait order twist!
+      if (c.switcher && !c.switched && c.patience < c.maxPatience * 0.72) {
+        c.switched = true;
+        const menu = save.activeMenu.slice(0, getSlotLimit());
+        const currentIds = c.reqs.map(r => r.dishId);
+        const alt = menu.filter(id => !currentIds.includes(id));
+        if (alt.length > 0) {
+          const newId = alt[Math.floor(Math.random() * alt.length)];
+          const oldName = c.reqs[0].label;
+          c.reqs[0] = { type: 'exact', dishId: newId, label: DISH_MAP[newId].name };
+          c.quote = `等等！唔要${oldName}，轉${DISH_MAP[newId].name}！`;
+          c.justSwitched = true;
+          Sound.switchOrder();
+          spawnSfx(`💢 發叔轉餸：${DISH_MAP[newId].name}！`, idx === 0 ? '28%' : '72%', '24%', 'bad');
+          custNeedsRender = true;
+          setTimeout(() => { c.justSwitched = false; }, 500);
+        }
+      }
+
+      // Customer runs out of patience -> leaves angry!
+      if (c.patience <= 0) {
+        c.state = 'angry';
+        c.quote = '等咁耐食風咩！唔幫襯！';
+        rt.combo = 0;
+        rt.stats.lost++;
+        Sound.error();
+        spawnSfx('💢 等太耐走人！', idx === 0 ? '26%' : '74%', '26%', 'bad');
+        custNeedsRender = true;
+
+        const leftUid = c.uid;
+        setTimeout(() => {
+          if (rt.slots[idx] && rt.slots[idx].uid === leftUid) {
+            rt.slots[idx] = null;
+            if (rt.queueCount > 0 && rt.running) {
+              rt.queueCount--;
+              trySeatCustomer();
+            } else {
+              const other = rt.slots.findIndex(s => s && s.state === 'waiting');
+              if (other !== -1) {
+                rt.selectedSlot = other;
+                autoAssistForSelected();
+              }
+              renderCustomers();
+              renderPrepStation();
+            }
+          }
+        }, 420);
+      }
+    });
+
+    if (custNeedsRender) renderCustomers();
+    else updatePatienceBars();
+
+    renderHud();
+
+    // End of day!
+    if (rt.timeLeft <= 0) {
+      finishDay();
+      return;
+    }
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+/* ============================================================================
+   10. RENDERING FUNCTIONS (HUD, Customers, Trays, Prep Bench)
+============================================================================ */
+function renderHud() {
+  document.getElementById('hud-day').textContent = `第${save.day}日`;
+  const sec = Math.ceil(rt.timeLeft);
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  const timerEl = document.getElementById('hud-timer');
+  timerEl.textContent = `⏱ ${m}:${s}`;
+  timerEl.classList.toggle('urgent', sec <= 15);
+
+  document.getElementById('hud-money').textContent = `💰 $${save.money}`;
+  document.getElementById('hud-shop-rank').textContent = getCurrentRank().name;
+  document.getElementById('hud-queue').textContent = `👥 排隊中：${rt.queueCount}人`;
+
+  const hud = document.getElementById('hud');
+  const banner = document.getElementById('combo-banner');
+  if (rt.feverTimer > 0) {
+    hud.classList.add('fever-hud');
+    banner.textContent = `🔥 KOL 爆場 FEVER ${Math.ceil(rt.feverTimer)}s (+50% 收入)`;
+    banner.classList.add('show');
+  } else if (rt.combo >= 3) {
+    hud.classList.toggle('fever-hud', rt.combo >= 5);
+    banner.textContent = rt.combo >= 5 ? `🔥 摩打手連擊 x${rt.combo} (+$5 貼士)` : `⚡ 連擊 x${rt.combo}`;
+    banner.classList.add('show');
+  } else {
+    hud.classList.remove('fever-hud');
+    banner.classList.remove('show');
+  }
+}
+
+function renderCustomers() {
+  const container = document.getElementById('customer-slots');
+  container.innerHTML = '';
+
+  rt.slots.forEach((c, idx) => {
+    if (!c) {
+      const div = document.createElement('div');
+      div.className = 'cust-card empty-slot';
+      div.innerHTML = `<span>👀 等緊客人行埋嚟…</span>`;
+      container.appendChild(div);
+      return;
+    }
+
+    const isSelected = idx === rt.selectedSlot && c.state === 'waiting';
+    const ratio = Math.max(0, c.patience / c.maxPatience);
+    let mood = 'happy';
+    if (c.state === 'happy') mood = 'ecstatic';
+    else if (c.state === 'angry') mood = 'angry';
+    else if (ratio < 0.25) mood = 'angry';
+    else if (ratio < 0.5) mood = 'hurry';
+    else if (CUST_MAP[c.archId].fuzzy) mood = 'thinking';
+
+    const card = document.createElement('div');
+    card.className = 'cust-card'
+      + (isSelected ? ' selected' : '')
+      + (c.vip ? ' vip-card' : '')
+      + (c.justSwitched ? ' switching' : '')
+      + (c.state === 'happy' ? ' leaving-happy' : '')
+      + (c.state === 'angry' ? ' leaving-angry' : '');
+    card.dataset.slot = idx;
+
+    // Live checkmarks when this customer is selected!
+    const riceDone = isSelected && rt.box.rice === c.rice;
+    const dishMatch = isSelected ? matchDishesToReqs(rt.box.dishes, c.reqs).reqMatched : c.reqs.map(() => false);
+
+    const chipsHtml = [
+      `<span class="o-chip rice-chip ${riceDone ? 'done' : ''}">🍚${RICE_LABELS[c.rice]}${riceDone ? '✓' : ''}</span>`,
+      ...c.reqs.map((r, ri) => {
+        const isClue = r.type !== 'exact';
+        const done = dishMatch[ri];
+        return `<span class="o-chip ${isClue ? 'clue-chip' : ''} ${done ? 'done' : ''}">${r.label}${done ? '✓' : ''}</span>`;
+      }),
+      ...c.extras.map(eid => {
+        const ex = EXTRA_MAP[eid];
+        const done = isSelected && rt.box.extras.includes(eid);
+        return `<span class="o-chip extra-chip ${done ? 'done' : ''}">${ex.icon}${ex.name}${done ? '✓' : ''}</span>`;
+      })
+    ].join('');
+
+    const barCls = ratio < 0.25 ? 'low' : (ratio < 0.5 ? 'mid' : '');
+
+    card.innerHTML = `
+      ${isSelected ? '<div class="target-badge">👇 夾俾佢</div>' : ''}
+      <div class="cust-top">
+        <div class="cust-avatar ${mood === 'hurry' || mood === 'angry' ? 'hurry-bob' : ''}">
+          ${renderCustomerSVG(c.archId, mood)}
+        </div>
+        <div class="cust-info">
+          <div class="cust-name">${c.name}</div>
+          <div class="cust-role">${c.role}</div>
+          <div class="patience-wrap">
+            <div class="patience-fill ${barCls}" data-pbar="${idx}" style="width:${Math.round(ratio * 100)}%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="speech-bubble">
+        <div class="speech-quote">「${c.quote}」</div>
+        <div class="order-chips">${chipsHtml}</div>
+      </div>
+    `;
+
+    card.addEventListener('click', () => {
+      if (c.state !== 'waiting') return;
+      rt.selectedSlot = idx;
+      Sound.click();
+      autoAssistForSelected();
+      renderCustomers();
+      renderPrepStation();
+    });
+
+    container.appendChild(card);
+  });
+}
+
+function updatePatienceBars() {
+  rt.slots.forEach((c, idx) => {
+    if (!c || c.state !== 'waiting') return;
+    const bar = document.querySelector(`[data-pbar="${idx}"]`);
+    if (!bar) return;
+    const ratio = Math.max(0, c.patience / c.maxPatience);
+    bar.style.width = `${Math.round(ratio * 100)}%`;
+    bar.className = 'patience-fill ' + (ratio < 0.25 ? 'low' : (ratio < 0.5 ? 'mid' : ''));
+  });
+}
+
+function renderTrays() {
+  const grid = document.getElementById('tray-grid');
+  const count = rt.trays.length;
+  grid.className = count <= 4 ? 'cols-2' : (count <= 6 ? 'cols-3-r2' : 'cols-3-r3');
+  grid.innerHTML = '';
+
+  rt.trays.forEach((t, idx) => {
+    const d = DISH_MAP[t.dishId];
+    const pct = Math.round((t.stock / t.maxStock) * 100);
+    const fillCls = t.stock === 0 ? 'zero' : (pct <= 30 ? 'low' : '');
+    const unitBonus = getDishUnitBonus(t.dishId);
+    const posLabel = getPosLabel(idx, count);
+
+    const card = document.createElement('div');
+    card.className = 'tray-card'
+      + (d.premium ? ' premium-tray' : '')
+      + (t.stock <= 0 ? ' empty' : '')
+      + (t.cooking ? ' cooking' : '');
+
+    let overlayHtml = '';
+    if (t.cooking) {
+      overlayHtml = `<div class="refill-overlay">
+        <div class="cooking-tag" data-cook="${idx}">🍳 炒緊 ${t.cookRemain.toFixed(1)}s</div>
+      </div>`;
+    } else if (t.stock <= 0) {
+      overlayHtml = `<div class="refill-overlay">
+        <div class="refill-btn-tag">🔥 叫廚房補餸</div>
+      </div>`;
+    }
+
+    card.innerHTML = `
+      <div class="tray-top-row">
+        <span class="tray-pos-tag">${posLabel}</span>
+        <span class="tray-price-tag ${d.premium ? 'prem' : ''}">${d.premium ? '⭐' : ''}+$${unitBonus}</span>
+      </div>
+      <div class="tray-art">${renderDishSVG(t.dishId)}</div>
+      <div class="tray-name">${d.name}</div>
+      <div class="tray-stock-bar">
+        <div class="tray-stock-fill ${fillCls}" style="width:${pct}%"></div>
+      </div>
+      ${overlayHtml}
+    `;
+
+    card.addEventListener('click', (ev) => handleTrayTap(idx, ev));
+    grid.appendChild(card);
+  });
+}
+
+function updateCookingTimers() {
+  rt.trays.forEach((t, idx) => {
+    if (!t.cooking) return;
+    const el = document.querySelector(`[data-cook="${idx}"]`);
+    if (el) el.textContent = `🍳 炒緊 ${Math.max(0, t.cookRemain).toFixed(1)}s`;
+  });
+}
+
+function renderPrepStation() {
+  const maxDishes = save.equip.threeDish > 0 ? 3 : 2;
+  document.getElementById('box-dish-count').textContent = `${rt.box.dishes.length} / ${maxDishes} 餸`;
+
+  const contents = document.getElementById('box-contents');
+  const pills = [];
+  pills.push(`<span class="box-item-pill rice">🍚 ${RICE_LABELS[rt.box.rice]}</span>`);
+  rt.box.dishes.forEach(did => {
+    pills.push(`<span class="box-item-pill">${DISH_MAP[did].name}</span>`);
+  });
+  rt.box.extras.forEach(eid => {
+    const ex = EXTRA_MAP[eid];
+    pills.push(`<span class="box-item-pill extra">${ex.icon}${ex.name}</span>`);
+  });
+  if (rt.box.dishes.length === 0) {
+    pills.push(`<span class="box-empty-hint">👆 篤上面餸盆夾餸</span>`);
+  }
+  contents.innerHTML = pills.join('');
+
+  // Rice buttons active state
+  document.querySelectorAll('#rice-controls .ctrl-pill').forEach(btn => {
+    btn.classList.toggle('active-rice', btn.dataset.rice === rt.box.rice);
+  });
+
+  // Extras buttons (only show unlocked so buttons stay HUGE on mobile!)
+  const extraStrip = document.getElementById('extra-controls');
+  extraStrip.innerHTML = '';
+  save.unlockedExtras.forEach(eid => {
+    const ex = EXTRA_MAP[eid];
+    const btn = document.createElement('button');
+    btn.className = 'ctrl-pill' + (rt.box.extras.includes(eid) ? ' active-extra' : '');
+    btn.innerHTML = `${ex.icon} ${ex.name}${ex.price > 0 ? ` <small>+$${ex.price}</small>` : ''}`;
+    btn.addEventListener('click', () => {
+      Sound.click();
+      if (rt.box.extras.includes(eid)) {
+        rt.box.extras = rt.box.extras.filter(x => x !== eid);
+      } else {
+        rt.box.extras.push(eid);
+      }
+      renderPrepStation();
+      renderCustomers();
+    });
+    extraStrip.appendChild(btn);
+  });
+}
+
+/* ============================================================================
+   11. DAY FLOW: BRIEFING -> PLAY -> REPORT -> SHOP
+============================================================================ */
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function showDailyBriefing() {
+  rt.event = DAILY_EVENTS[(save.day - 1) % DAILY_EVENTS.length];
+  document.getElementById('brief-title').textContent = `☀️ 第 ${save.day} 日・準備開檔`;
+  document.getElementById('brief-weather').textContent = rt.event.weather;
+  document.getElementById('brief-headline').textContent = rt.event.title;
+  document.getElementById('brief-desc').textContent = rt.event.desc;
+  document.getElementById('brief-rank-name').textContent = getCurrentRank().name;
+  document.getElementById('brief-cash').textContent = `💰 $${save.money}`;
+  const activeNames = save.activeMenu.slice(0, getSlotLimit()).map(id => DISH_MAP[id].name).join('、');
+  document.getElementById('brief-menu-preview').textContent = `今日熱盤（${save.activeMenu.length}/${getSlotLimit()} 格）：${activeNames}`;
+  openModal('modal-briefing');
+}
+
+function startDayShift() {
+  closeModal('modal-briefing');
+  closeModal('modal-shop');
+  document.getElementById('title-screen').classList.add('hidden');
+
+  const limit = getSlotLimit();
+  // Ensure activeMenu is valid and full up to unlocked dishes
+  save.activeMenu = save.activeMenu.filter(id => save.unlockedDishes.includes(id)).slice(0, limit);
+  if (save.activeMenu.length < Math.min(limit, save.unlockedDishes.length)) {
+    for (const id of save.unlockedDishes) {
+      if (save.activeMenu.length >= limit) break;
+      if (!save.activeMenu.includes(id)) save.activeMenu.push(id);
+    }
+  }
+
+  const cap = getTrayCapacity();
+  rt.trays = save.activeMenu.map(dishId => ({
+    dishId, stock: cap, maxStock: cap, cooking: false, cookRemain: 0, cookTotal: 2
+  }));
+  rt.slots = [null, null];
+  rt.queueCount = 1;
+  rt.selectedSlot = 0;
+  rt.box = { rice: 'normal', dishes: [], extras: [] };
+  rt.timeLeft = DAY_DURATION;
+  rt.spawnTimer = 1.4;
+  rt.combo = 0;
+  rt.maxCombo = 0;
+  rt.feverTimer = 0;
+  rt.closingBellPlayed = false;
+  rt.stats = { rev: 0, cost: 0, tips: 0, served: 0, lost: 0 };
+  rt.running = true;
+  rt.paused = false;
+  rt.lastTick = performance.now();
+
+  Sound.bell();
+  trySeatCustomer();
+  renderTrays();
+  renderPrepStation();
+  renderHud();
+  requestAnimationFrame(gameLoop);
+}
+
+function finishDay() {
+  rt.running = false;
+  Sound.fever();
+
+  const netProfit = rt.stats.rev + rt.stats.tips - rt.stats.cost;
+  const totalCust = rt.stats.served + rt.stats.lost;
+  const ratio = totalCust > 0 ? rt.stats.served / totalCust : 1;
+  let stars = 5;
+  if (rt.stats.served === 0) stars = 1;
+  else if (ratio < 0.5) stars = 2;
+  else if (ratio < 0.72) stars = 3;
+  else if (ratio < 0.9) stars = 4;
+
+  const comments = [
+    '今日拍烏蠅呀老闆…聽日加油！',
+    '街坊嫌有啲慢，快啲升級設備啦！',
+    '唔錯唔錯，街坊開始記得你個檔口！',
+    '大受歡迎！隔離舖都葡萄你呀！',
+    '🔥 滿分爆場！全區兩餸飯天花板！'
+  ];
+
+  document.getElementById('rep-title').textContent = `🌙 第 ${save.day} 日收市結算`;
+  document.getElementById('rep-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(5 - stars);
+  document.getElementById('rep-comment').textContent = comments[stars - 1];
+  document.getElementById('rep-rev').textContent = `+$${rt.stats.rev}`;
+  document.getElementById('rep-cost').textContent = `-$${rt.stats.cost}`;
+  document.getElementById('rep-tips').textContent = `+$${rt.stats.tips}`;
+  const profitEl = document.getElementById('rep-profit');
+  profitEl.textContent = `${netProfit >= 0 ? '+' : ''}$${netProfit}`;
+  profitEl.className = 'stat-val ' + (netProfit >= 0 ? 'pos' : 'neg');
+
+  document.getElementById('rep-served').textContent = `✅ 服務：${rt.stats.served} 人｜💢 走失：${rt.stats.lost} 人`;
+  document.getElementById('rep-max-combo').textContent = `🔥 最高連擊：${rt.maxCombo}`;
+
+  const curRank = getCurrentRank();
+  const nextRank = getNextRank();
+  document.getElementById('rep-rank-label').textContent = curRank.name;
+  if (nextRank) {
+    const pct = Math.min(100, Math.round(((save.totalEarned - curRank.target) / (nextRank.target - curRank.target)) * 100));
+    document.getElementById('rep-rank-next').textContent = `累計 $${save.totalEarned} / $${nextRank.target} 升「${nextRank.name.slice(2)}」`;
+    document.getElementById('rep-rank-fill').style.width = `${Math.max(6, pct)}%`;
+  } else {
+    document.getElementById('rep-rank-next').textContent = `👑 已登頂！（累計 $${save.totalEarned}）`;
+    document.getElementById('rep-rank-fill').style.width = '100%';
+  }
+
+  save.day++;
+  persistSave();
+  openModal('modal-report');
+}
+
+/* ============================================================================
+   12. SHOP, MENU ARRANGEMENT & CODEX
+============================================================================ */
+function openShop(tab = 'dishes') {
+  rt.shopTab = tab;
+  closeModal('modal-report');
+  closeModal('modal-briefing');
+  renderShop();
+  openModal('modal-shop');
+}
+
+function renderShop() {
+  document.getElementById('shop-cash-pill').textContent = `💰 $${save.money}`;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === rt.shopTab);
+  });
+
+  const body = document.getElementById('shop-body');
+  const limit = getSlotLimit();
+
+  if (rt.shopTab === 'dishes') {
+    let html = `
+      <div class="menu-bar-banner">
+        <span>🍱 今日熱盤：${save.activeMenu.length} / ${limit} 格</span>
+        <button class="comic-btn btn-gold" style="height:34px; padding:0 10px; font-size:13px;" id="btn-auto-best">⚡ 自動上最貴餸</button>
+      </div>
+      <div class="shop-list">
+    `;
+
+    DISHES.forEach(d => {
+      const unlocked = save.unlockedDishes.includes(d.id);
+      const equipped = save.activeMenu.includes(d.id);
+      const lv = save.dishLevels[d.id] || 1;
+      const upgradeCost = Math.round((95 + d.tier * 85) * lv);
+      const curBonus = getDishUnitBonus(d.id);
+      const tierCls = d.tier === 3 ? 't3' : (d.tier === 2 ? 't2' : '');
+      const tierTxt = d.tier === 3 ? 'T3 特級' : (d.tier === 2 ? 'T2 招牌' : 'T1 基本');
+
+      let actions = '';
+      if (!unlocked) {
+        const canBuy = save.money >= d.unlockCost;
+        actions = `<button class="comic-btn btn-gold shop-buy-btn" ${canBuy ? '' : 'disabled'} data-unlock-dish="${d.id}">解鎖 $${d.unlockCost}</button>`;
+      } else {
+        const toggleBtn = `<button class="comic-btn ${equipped ? 'btn-green' : ''} shop-buy-btn" data-toggle-dish="${d.id}">${equipped ? '✅ 上架中' : '＋ 上熱盤'}</button>`;
+        const lvBtn = lv < 3
+          ? `<button class="comic-btn btn-orange shop-buy-btn" style="height:32px; font-size:12px;" ${save.money >= upgradeCost ? '' : 'disabled'} data-lv-dish="${d.id}">改良Lv${lv+1} $${upgradeCost}</button>`
+          : `<span style="font-size:12px; font-weight:900; color:#15823B;">⭐ 滿級名菜</span>`;
+        actions = toggleBtn + lvBtn;
+      }
+
+      html += `
+        <div class="shop-card ${equipped ? 'equipped' : ''}">
+          <div class="shop-icon-box">${renderDishSVG(d.id)}</div>
+          <div class="shop-info">
+            <div class="shop-title">
+              <span>${d.name}</span>
+              <span class="tier-badge ${tierCls}">${tierTxt}</span>
+              ${unlocked ? `<span class="tier-badge">Lv.${lv} (+$${curBonus})</span>` : `<span class="tier-badge">+$${d.bonusPrice}</span>`}
+            </div>
+            <div class="shop-desc">${d.desc}</div>
+          </div>
+          <div class="shop-actions">${actions}</div>
+        </div>
+      `;
+    });
+
+    html += '</div>';
+    body.innerHTML = html;
+
+    // Bind events
+    document.getElementById('btn-auto-best').addEventListener('click', () => {
+      Sound.click();
+      const sorted = [...save.unlockedDishes].sort((a, b) => getDishUnitBonus(b) - getDishUnitBonus(a));
+      save.activeMenu = sorted.slice(0, limit);
+      persistSave();
+      renderShop();
+    });
+
+    body.querySelectorAll('[data-unlock-dish]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.unlockDish;
+        const d = DISH_MAP[id];
+        if (save.money < d.unlockCost) return;
+        save.money -= d.unlockCost;
+        save.unlockedDishes.push(id);
+        save.dishLevels[id] = 1;
+        if (save.activeMenu.length < limit) {
+          save.activeMenu.push(id);
+        } else {
+          // Replace lowest-profit active dish automatically!
+          const lowest = [...save.activeMenu].sort((a, b) => getDishUnitBonus(a) - getDishUnitBonus(b))[0];
+          save.activeMenu = save.activeMenu.map(x => x === lowest ? id : x);
+        }
+        Sound.buy();
+        persistSave();
+        renderShop();
+      });
+    });
+
+    body.querySelectorAll('[data-toggle-dish]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.toggleDish;
+        if (save.activeMenu.includes(id)) {
+          if (save.activeMenu.length <= 2) {
+            Sound.error();
+            return;
+          }
+          save.activeMenu = save.activeMenu.filter(x => x !== id);
+        } else {
+          if (save.activeMenu.length >= limit) {
+            Sound.error();
+            return;
+          }
+          save.activeMenu.push(id);
+        }
+        Sound.click();
+        persistSave();
+        renderShop();
+      });
+    });
+
+    body.querySelectorAll('[data-lv-dish]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.lvDish;
+        const d = DISH_MAP[id];
+        const lv = save.dishLevels[id] || 1;
+        const cost = Math.round((95 + d.tier * 85) * lv);
+        if (lv >= 3 || save.money < cost) return;
+        save.money -= cost;
+        save.dishLevels[id] = lv + 1;
+        Sound.buy();
+        persistSave();
+        renderShop();
+      });
+    });
+
+  } else if (rt.shopTab === 'equip') {
+    let html = '<div class="shop-list">';
+    // Paid Extras first (high profit!)
+    EXTRAS.filter(e => e.unlockCost > 0).forEach(ex => {
+      const owned = save.unlockedExtras.includes(ex.id);
+      html += `
+        <div class="shop-card ${owned ? 'equipped' : ''}">
+          <div class="shop-icon-box">${ex.icon}</div>
+          <div class="shop-info">
+            <div class="shop-title">${ex.name} <span class="tier-badge t2">副食利潤神器</span></div>
+            <div class="shop-desc">${ex.desc}</div>
+          </div>
+          <div class="shop-actions">
+            ${owned
+              ? '<span style="font-size:13px;font-weight:900;color:#15823B;">✅ 已上架</span>'
+              : `<button class="comic-btn btn-gold shop-buy-btn" ${save.money >= ex.unlockCost ? '' : 'disabled'} data-buy-extra="${ex.id}">$${ex.unlockCost}</button>`}
+          </div>
+        </div>
+      `;
+    });
+
+    EQUIPMENT.forEach(eq => {
+      const lv = save.equip[eq.id] || 0;
+      const isMax = lv >= eq.maxLv;
+      const cost = isMax ? 0 : eq.costs[lv];
+      const desc = isMax ? eq.descs[eq.maxLv - 1] : eq.descs[lv];
+      html += `
+        <div class="shop-card ${isMax ? 'equipped' : ''}">
+          <div class="shop-icon-box">${eq.icon}</div>
+          <div class="shop-info">
+            <div class="shop-title">${eq.name} <span class="tier-badge">Lv.${lv}/${eq.maxLv}</span></div>
+            <div class="shop-desc">${desc}</div>
+          </div>
+          <div class="shop-actions">
+            ${isMax
+              ? '<span style="font-size:13px;font-weight:900;color:#15823B;">⭐ 滿級</span>'
+              : `<button class="comic-btn btn-gold shop-buy-btn" ${save.money >= cost ? '' : 'disabled'} data-buy-eq="${eq.id}">升級 $${cost}</button>`}
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+    body.innerHTML = html;
+
+    body.querySelectorAll('[data-buy-extra]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ex = EXTRA_MAP[btn.dataset.buyExtra];
+        if (save.money < ex.unlockCost) return;
+        save.money -= ex.unlockCost;
+        save.unlockedExtras.push(ex.id);
+        Sound.buy();
+        persistSave();
+        renderShop();
+      });
+    });
+
+    body.querySelectorAll('[data-buy-eq]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const eq = EQUIPMENT.find(e => e.id === btn.dataset.buyEq);
+        const lv = save.equip[eq.id] || 0;
+        const cost = eq.costs[lv];
+        if (lv >= eq.maxLv || save.money < cost) return;
+        save.money -= cost;
+        save.equip[eq.id] = lv + 1;
+        // If slots expanded, auto-fill new slots with unlocked dishes if available
+        if (eq.id === 'slots') {
+          const newLimit = getSlotLimit();
+          for (const did of save.unlockedDishes) {
+            if (save.activeMenu.length >= newLimit) break;
+            if (!save.activeMenu.includes(did)) save.activeMenu.push(did);
+          }
+        }
+        Sound.buy();
+        persistSave();
+        renderShop();
+      });
+    });
+
+  } else if (rt.shopTab === 'staff') {
+    let html = '<div class="shop-list">';
+    STAFF.forEach(st => {
+      const lv = save.staff[st.id] || 0;
+      const isMax = lv >= st.maxLv;
+      const cost = isMax ? 0 : st.costs[lv];
+      const desc = isMax ? st.descs[st.maxLv - 1] : st.descs[lv];
+      html += `
+        <div class="shop-card ${isMax ? 'equipped' : ''}">
+          <div class="shop-icon-box">${st.icon}</div>
+          <div class="shop-info">
+            <div class="shop-title">${st.name} <span class="tier-badge t2">Lv.${lv}/${st.maxLv}</span></div>
+            <div class="shop-desc">${desc}</div>
+          </div>
+          <div class="shop-actions">
+            ${isMax
+              ? '<span style="font-size:13px;font-weight:900;color:#15823B;">✅ 已聘用</span>'
+              : `<button class="comic-btn btn-gold shop-buy-btn" ${save.money >= cost ? '' : 'disabled'} data-buy-staff="${st.id}">聘請 $${cost}</button>`}
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+    body.innerHTML = html;
+
+    body.querySelectorAll('[data-buy-staff]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const st = STAFF.find(s => s.id === btn.dataset.buyStaff);
+        const lv = save.staff[st.id] || 0;
+        const cost = st.costs[lv];
+        if (lv >= st.maxLv || save.money < cost) return;
+        save.money -= cost;
+        save.staff[st.id] = lv + 1;
+        Sound.buy();
+        persistSave();
+        renderShop();
+      });
+    });
+
+  } else {
+    // Codex (Customer Gallery)
+    let html = `<div class="menu-bar-banner"><span>👥 街坊圖鑑：已遇見 ${save.seenCustomers.length} / ${CUSTOMERS.length} 位</span><span>👑 ${getCurrentRank().name}</span></div><div class="shop-list">`;
+    CUSTOMERS.forEach(c => {
+      const seen = save.seenCustomers.includes(c.id);
+      html += `
+        <div class="shop-card" style="${seen ? '' : 'opacity:0.65;'}">
+          <div class="shop-icon-box">${seen ? renderCustomerSVG(c.id, 'happy') : '❓'}</div>
+          <div class="shop-info">
+            <div class="shop-title">${seen ? c.name : '？？？神秘街坊'} <span class="tier-badge ${c.vip ? 't3' : ''}">${seen ? c.role : `第 ${c.minDay} 日起登場`}</span></div>
+            <div class="shop-desc">${seen ? c.lore : '繼續開檔營業就會撞到佢幫襯！'}</div>
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+    body.innerHTML = html;
+  }
+}
+
+/* ============================================================================
+   13. INITIALIZATION & UI EVENT BINDING
+============================================================================ */
+function initApp() {
+  // Render hero cast on title screen
+  const castEl = document.getElementById('title-cast');
+  ['ol', 'worker', 'sienai', 'kol'].forEach(id => {
+    const w = document.createElement('div');
+    w.style.width = '76px';
+    w.style.height = '76px';
+    w.innerHTML = renderCustomerSVG(id, id === 'kol' ? 'ecstatic' : 'happy');
+    castEl.appendChild(w);
+  });
+
+  // Check existing save
+  const hasSave = loadSave();
+  if (hasSave && (save.day > 1 || save.totalEarned > 0)) {
+    const contBtn = document.getElementById('btn-continue');
+    contBtn.style.display = 'inline-flex';
+    contBtn.textContent = `▶ 繼續開檔（第 ${save.day} 日・$${save.money}）`;
+  }
+
+  document.getElementById('btn-continue').addEventListener('click', () => {
+    Sound.click();
+    document.getElementById('title-screen').classList.add('hidden');
+    showDailyBriefing();
+  });
+
+  document.getElementById('btn-new-game').addEventListener('click', () => {
+    Sound.click();
+    if (hasSave && save.day > 1) {
+      if (!confirm('重新開檔會清除舊進度，確定由第 1 日重新起家？')) return;
+    }
+    save = defaultSave();
+    persistSave();
+    document.getElementById('title-screen').classList.add('hidden');
+    showDailyBriefing();
+  });
+
+  document.getElementById('btn-how-to').addEventListener('click', () => {
+    Sound.click();
+    openModal('modal-help');
+  });
+
+  // Briefing buttons
+  document.getElementById('btn-start-day').addEventListener('click', startDayShift);
+  document.getElementById('btn-brief-shop').addEventListener('click', () => openShop('dishes'));
+
+  // Report -> Shop
+  document.getElementById('btn-go-shop').addEventListener('click', () => openShop('dishes'));
+
+  // Shop tabs & next day
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Sound.click();
+      rt.shopTab = btn.dataset.tab;
+      renderShop();
+    });
+  });
+  document.getElementById('btn-shop-next-day').addEventListener('click', () => {
+    Sound.click();
+    closeModal('modal-shop');
+    showDailyBriefing();
+  });
+
+  // Rice controls
+  document.querySelectorAll('#rice-controls .ctrl-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!rt.running || rt.paused) return;
+      Sound.click();
+      rt.box.rice = btn.dataset.rice;
+      renderPrepStation();
+      renderCustomers();
+    });
+  });
+
+  // Trash & Serve
+  document.getElementById('btn-trash').addEventListener('click', () => {
+    if (!rt.running || rt.paused) return;
+    if (rt.box.dishes.length > 0) {
+      rt.stats.cost += 2;
+      save.money = Math.max(0, save.money - 2);
+      spawnSfx('🗑️ 倒掉 -$2', '35%', '75%', 'bad');
+    }
+    Sound.click();
+    rt.box = { rice: 'normal', dishes: [], extras: [] };
+    autoAssistForSelected();
+    renderPrepStation();
+    renderCustomers();
+    renderHud();
+  });
+
+  document.getElementById('btn-serve').addEventListener('click', serveSelectedCustomer);
+
+  // Sound & Pause
+  document.getElementById('btn-sound').addEventListener('click', () => {
+    const m = Sound.toggle();
+    document.getElementById('btn-sound').textContent = m ? '🔇' : '🔊';
+  });
+
+  document.getElementById('btn-pause').addEventListener('click', () => {
+    if (!rt.running) return;
+    rt.paused = true;
+    openModal('modal-pause');
+  });
+
+  document.getElementById('btn-resume').addEventListener('click', () => {
+    closeModal('modal-pause');
+    rt.paused = false;
+    rt.lastTick = performance.now();
+  });
+
+  document.getElementById('btn-pause-title').addEventListener('click', () => {
+    closeModal('modal-pause');
+    rt.running = false;
+    document.getElementById('title-screen').classList.remove('hidden');
+    const contBtn = document.getElementById('btn-continue');
+    contBtn.style.display = 'inline-flex';
+    contBtn.textContent = `▶ 繼續開檔（第 ${save.day} 日・$${save.money}）`;
+  });
+
+  document.getElementById('btn-reset-save').addEventListener('click', () => {
+    if (!confirm('確定清除所有存檔，由第 1 日重新開始？')) return;
+    localStorage.removeItem(SAVE_KEY);
+    save = defaultSave();
+    rt.running = false;
+    closeModal('modal-pause');
+    document.getElementById('btn-continue').style.display = 'none';
+    document.getElementById('title-screen').classList.remove('hidden');
+  });
+
+  // Keyboard shortcuts for desktop testing (1-9 scoop, Space serve)
+  window.addEventListener('keydown', (e) => {
+    if (!rt.running || rt.paused) return;
+    if (e.key >= '1' && e.key <= '9') {
+      const idx = parseInt(e.key, 10) - 1;
+      if (idx < rt.trays.length) handleTrayTap(idx, null);
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      serveSelectedCustomer();
+    }
+  });
+}
+
+initApp();
+</script>
+</body>
+</html>
