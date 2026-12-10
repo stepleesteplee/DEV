@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>香港四徑・破風山王 Ultimate (298K) — HK Trail Clicker v3</title>
-  <meta name="description" content="綜合三大版本精華的香港四大遠足徑 298K 跑山 Clicker / Idle 終極低熱省電版：實景 GPS Q版香港地圖、實時海拔橫切面、20張閃卡＋12張風景相簿、動態天氣寶礦力逆襲、拍打標高柱、金山野猴突襲、裝備質變＋行山隊友陣型＋大本營基地、16項成就、3系山藝技能樹與四徑輪迴！" />
+  <title>香港四徑・破風山王 Ultimate v2 (298K · 40閃卡耐玩版) — HK Trail Clicker</title>
+  <meta name="description" content="綜合三大版本精華的香港四大遠足徑 298K 跑山 Clicker / Idle 終極低熱耐玩版 v2：實景 GPS Q版香港地圖、實時海拔橫切面、40張香港山野閃卡＋12張風景相簿、動態天氣寶礦力逆襲、拍打標高柱、金山野猴突襲、裝備質變＋行山隊友陣型＋大本營基地、18項成就、3系山藝技能樹與四徑輪迴！" />
   <style>
     /* =========================================================
        HK TRAIL CLICKER v3 ULTIMATE — ZERO-OVERHEAT DESIGN SYSTEM
@@ -1684,32 +1684,32 @@ const CREW_ICONS = {
 
 const STAGES = [
         // TRAIL 1: HONG KONG TRAIL (50 km, H001-H100)
-        { stage: 1, trail: 'hk', rankZh: '行山初哥', rankEn: 'Trail Novice', zh: '港島徑 1 段·太平山盧吉道', en: 'HK Trail S1 · Lugard Rd', km: 7.0, elev: 220, stars: 1, postPrefix: 'H', postStart: 1, postEnd: 14, terrainZh: '維港平緩林道', terrainEn: 'Harbour Walk', goal: 1400, mult: 1.0, reqGear: 1, dropCard: null, photoId: 'p_peak_day', blessZh: '維港晨光 (+5% 步數)', blessEn: 'Harbour Dawn (+5% Pace)', skyTop: '#38bdf8', skyBot: '#fef3c7', hill: '#1f6f4c', weather: 'day', storyZh: '第一次穿登山鞋踏上山頂盧吉道！遠眺維港景色，在標距柱 H001 正式開啟你的香港四徑行山王之旅。', storyEn: 'Lacing up at H001 on Lugard Road overlooking Victoria Harbour — your HK Trail Empire begins!' },
-        { stage: 2, trail: 'hk', rankZh: '行山初哥', rankEn: 'Trail Novice', zh: '港島徑 2–3 段·薄扶林至香港仔', en: 'HK Trail S2–3 · Pok Fu Lam', km: 11.0, elev: 360, stars: 1, postPrefix: 'H', postStart: 15, postEnd: 36, terrainZh: '蔭涼引水道', terrainEn: 'Shaded Trail', goal: 7200, mult: 1.25, reqGear: 2, dropCard: null, photoId: 'p_forest_shade', blessZh: null, skyTop: '#60a5fa', skyBot: '#e0f2fe', hill: '#166534', weather: 'day', storyZh: '穿梭樹蔭水塘山腰，你開始習慣穩定呼吸與配速，不再走幾步就氣喘吁吁。', storyEn: 'Gliding along shaded reservoir contours, you learn steady breathing and rhythmic pacing.' },
-        { stage: 3, trail: 'hk', rankZh: '郊野新手', rankEn: 'Park Hiker', zh: '港島徑 4–5 段·灣仔峽至渣甸山', en: 'HK Trail S4–5 · Jardine’s', km: 11.5, elev: 520, stars: 2, postPrefix: 'H', postStart: 37, postEnd: 59, terrainZh: '初嘗爬升石級', terrainEn: 'First Steps', goal: 35000, mult: 1.55, reqGear: 2, dropCard: null, photoId: null, blessZh: null, skyTop: '#0284c7', skyBot: '#fed7aa', hill: '#047857', weather: 'day', storyZh: '登上渣甸山與畢拿山！汗水濕透上衣，但回望整個港島北岸的那一刻令你徹底愛上行山。', storyEn: 'Climbing Jardine’s Lookout — sweat pours down, yet the skyline panorama hooks you on hiking.' },
-        { stage: 4, trail: 'hk', rankZh: '郊野新手', rankEn: 'Park Hiker', zh: '港島徑 6–7 段·大潭水塘古橋', en: 'HK Trail S6–7 · Tai Tam', km: 12.0, elev: 310, stars: 2, postPrefix: 'H', postStart: 60, postEnd: 83, terrainZh: '水塘引水緩跑', terrainEn: 'Reservoir Run', goal: 165000, mult: 1.95, reqGear: 3, dropCard: null, photoId: null, blessZh: null, skyTop: '#0ea5e9', skyBot: '#fef9c3', hill: '#065f46', weather: 'day', storyZh: '走過百年大潭水塘石橋，換上越野水袋背包並招募隊友後，十多公里變得輕鬆寫意！', storyEn: 'Crossing historic Tai Tam masonry bridges with your hydration pack and crew!' },
-        { stage: 5, trail: 'hk', rankZh: '港島完走者', rankEn: 'HK Trail Finisher', zh: '港島徑 8 段·龍脊 → 大浪灣', en: 'HK Trail S8 · Dragon’s Back', km: 8.5, elev: 380, stars: 2, postPrefix: 'H', postStart: 84, postEnd: 100, terrainZh: '海風山脊衝刺', terrainEn: 'Coastal Ridge', goal: 800000, mult: 2.5, reqGear: 3, dropCard: 'dragons_back', photoId: 'p_dragon_sea', blessZh: '🌬️ 海風祝福 (+8% 全速)', blessEn: '🌬️ Sea Breeze (+8% Pace)', skyTop: '#0284c7', skyBot: '#fde68a', hill: '#10b981', weather: 'coastal', storyZh: '迎著石澳海風在龍脊上奔馳，衝落大浪灣 H100 終點！成功完走第一條 50K 港島徑，大嶼山雲霧正式散開！', storyEn: 'Flying across Dragon’s Back into Big Wave Bay at H100 — 50K conquered, Lantau unlocked!' },
+        { stage: 1, trail: 'hk', rankZh: '行山初哥', rankEn: 'Trail Novice', zh: '港島徑 1 段·太平山盧吉道', en: 'HK Trail S1 · Lugard Rd', km: 7.0, elev: 220, stars: 1, postPrefix: 'H', postStart: 1, postEnd: 14, terrainZh: '維港平緩林道', terrainEn: 'Harbour Walk', goal: 2500, mult: 1.0, reqGear: 1, dropCard: 'lugard_view', photoId: 'p_peak_day', blessZh: '維港晨光 (+5% 步數)', blessEn: 'Harbour Dawn (+5% Pace)', skyTop: '#38bdf8', skyBot: '#fef3c7', hill: '#1f6f4c', weather: 'day', storyZh: '第一次穿登山鞋踏上山頂盧吉道！遠眺維港景色，在標距柱 H001 正式開啟你的香港四徑行山王之旅。', storyEn: 'Lacing up at H001 on Lugard Road overlooking Victoria Harbour — your HK Trail Empire begins!' },
+        { stage: 2, trail: 'hk', rankZh: '行山初哥', rankEn: 'Trail Novice', zh: '港島徑 2–3 段·薄扶林至香港仔', en: 'HK Trail S2–3 · Pok Fu Lam', km: 11.0, elev: 360, stars: 1, postPrefix: 'H', postStart: 15, postEnd: 36, terrainZh: '蔭涼引水道', terrainEn: 'Shaded Trail', goal: 16000, mult: 1.15, reqGear: 2, dropCard: 'ham_egg_noodle', photoId: 'p_forest_shade', blessZh: null, skyTop: '#60a5fa', skyBot: '#e0f2fe', hill: '#166534', weather: 'day', storyZh: '穿梭樹蔭水塘山腰，你開始習慣穩定呼吸與配速，不再走幾步就氣喘吁吁。', storyEn: 'Gliding along shaded reservoir contours, you learn steady breathing and rhythmic pacing.' },
+        { stage: 3, trail: 'hk', rankZh: '郊野新手', rankEn: 'Park Hiker', zh: '港島徑 4–5 段·灣仔峽至渣甸山', en: 'HK Trail S4–5 · Jardine’s', km: 11.5, elev: 520, stars: 2, postPrefix: 'H', postStart: 37, postEnd: 59, terrainZh: '初嘗爬升石級', terrainEn: 'First Steps', goal: 110000, mult: 1.32, reqGear: 2, dropCard: 'tai_tam_dam', photoId: null, blessZh: null, skyTop: '#0284c7', skyBot: '#fed7aa', hill: '#047857', weather: 'day', storyZh: '登上渣甸山與畢拿山！汗水濕透上衣，但回望整個港島北岸的那一刻令你徹底愛上行山。', storyEn: 'Climbing Jardine’s Lookout — sweat pours down, yet the skyline panorama hooks you on hiking.' },
+        { stage: 4, trail: 'hk', rankZh: '郊野新手', rankEn: 'Park Hiker', zh: '港島徑 6–7 段·大潭水塘古橋', en: 'HK Trail S6–7 · Tai Tam', km: 12.0, elev: 310, stars: 2, postPrefix: 'H', postStart: 60, postEnd: 83, terrainZh: '水塘引水緩跑', terrainEn: 'Reservoir Run', goal: 780000, mult: 1.52, reqGear: 3, dropCard: 'cape_daguilar', photoId: null, blessZh: null, skyTop: '#0ea5e9', skyBot: '#fef9c3', hill: '#065f46', weather: 'day', storyZh: '走過百年大潭水塘石橋，換上越野水袋背包並招募隊友後，十多公里變得輕鬆寫意！', storyEn: 'Crossing historic Tai Tam masonry bridges with your hydration pack and crew!' },
+        { stage: 5, trail: 'hk', rankZh: '港島完走者', rankEn: 'HK Trail Finisher', zh: '港島徑 8 段·龍脊 → 大浪灣', en: 'HK Trail S8 · Dragon’s Back', km: 8.5, elev: 380, stars: 2, postPrefix: 'H', postStart: 84, postEnd: 100, terrainZh: '海風山脊衝刺', terrainEn: 'Coastal Ridge', goal: 5600000, mult: 1.75, reqGear: 3, dropCard: 'dragons_back', photoId: 'p_dragon_sea', blessZh: '🌬️ 海風祝福 (+8% 全速)', blessEn: '🌬️ Sea Breeze (+8% Pace)', skyTop: '#0284c7', skyBot: '#fde68a', hill: '#10b981', weather: 'coastal', storyZh: '迎著石澳海風在龍脊上奔馳，衝落大浪灣 H100 終點！成功完走第一條 50K 港島徑，大嶼山雲霧正式散開！', storyEn: 'Flying across Dragon’s Back into Big Wave Bay at H100 — 50K conquered, Lantau unlocked!' },
 
         // TRAIL 2: LANTAU TRAIL (70 km, L001-L139)
-        { stage: 6, trail: 'lantau', rankZh: '山野進階者', rankEn: 'Ridge Climber', zh: '鳳凰徑 1 段·梅窩 → 南山', en: 'Lantau S1 · Mui Wo Start', km: 2.5, elev: 160, stars: 2, postPrefix: 'L', postStart: 1, postEnd: 5, terrainZh: '離島熱身山道', terrainEn: 'Island Warmup', goal: 3.8e6, mult: 3.15, reqGear: 4, dropCard: null, photoId: 'p_lantau_cow', blessZh: null, skyTop: '#0284c7', skyBot: '#fed7aa', hill: '#0f766e', weather: 'day', storyZh: '乘渡輪來到梅窩碼頭，遠望銀礦灣那座傳奇綠色郵筒——鳳凰徑 70K 試煉正式展開！', storyEn: 'Stepping off the ferry at Mui Wo past the iconic Green Postbox — the 70km Lantau Trail begins!' },
-        { stage: 7, trail: 'lantau', rankZh: '山野進階者', rankEn: 'Ridge Climber', zh: '鳳凰徑 2 段·大東山 869m', en: 'Lantau S2 · Sunset Peak', km: 6.5, elev: 760, stars: 4, postPrefix: 'L', postStart: 6, postEnd: 18, terrainZh: '芒草陡坡天梯', terrainEn: 'Steep Miscanthus', goal: 1.8e7, mult: 4.0, reqGear: 4, dropCard: null, photoId: 'p_sunset_grass', blessZh: '🌾 黃金日落 (+10% 步數)', blessEn: '🌾 Golden Sunset (+10% Pace)', skyTop: '#0369a1', skyBot: '#f59e0b', hill: '#92400e', weather: 'sunset', storyZh: '連綿天梯直上 869m 大東山！金黃芒草與爛頭營石屋在夕陽下閃耀，碳纖行山杖大派用場！', storyEn: 'Pushing up endless steps to 869m Sunset Peak — golden miscanthus glows at twilight!' },
-        { stage: 8, trail: 'lantau', rankZh: '攻頂挑戰者', rankEn: 'Peak Challenger', zh: '鳳凰徑 3 段·鳳凰山 934m', en: 'Lantau S3 · Lantau Peak', km: 4.5, elev: 680, stars: 4, postPrefix: 'L', postStart: 19, postEnd: 27, terrainZh: '香港第二高峰天梯', terrainEn: '934m Summit', goal: 8.8e7, mult: 5.1, reqGear: 5, dropCard: null, photoId: 'p_lantau_clouds', blessZh: '🌅 破曉登山者 (+12% 步數)', blessEn: '🌅 Dawn Climber (+12% Pace)', skyTop: '#1e3a8a', skyBot: '#fb923c', hill: '#78350f', weather: 'sunset', storyZh: '由伯公坳一口氣攀上 934m 鳳凰山頂！強風中迎來萬丈日出雲海，你已不再是初哥！', storyEn: 'Grinding from Pak Kung Au to 934m Lantau Peak — above the clouds at sunrise!' },
-        { stage: 9, trail: 'lantau', rankZh: '攻頂挑戰者', rankEn: 'Peak Challenger', zh: '鳳凰徑 4–8 段·昂坪 → 大澳 → 分流', en: 'Lantau S4–8 · Tai O & Fan Lau', km: 28.5, elev: 980, stars: 3, postPrefix: 'L', postStart: 28, postEnd: 84, terrainZh: '長距離海岸古道', terrainEn: 'Coastal Endurance', goal: 4.2e8, mult: 6.5, reqGear: 5, dropCard: null, photoId: null, blessZh: null, skyTop: '#0ea5e9', skyBot: '#bae6fd', hill: '#0f766e', weather: 'coastal', storyZh: '經過天壇大佛與大澳水鄉，沿南大嶼海岸古道前行，體會長距離山野的節奏與寧靜。', storyEn: 'Passing Big Buddha and Tai O stilt houses along remote southern coves.' },
-        { stage: 10, trail: 'lantau', rankZh: '鳳凰完走者', rankEn: 'Lantau Finisher', zh: '鳳凰徑 9–12 段·石壁 → 貝澳 → 梅窩', en: 'Lantau S9–12 · Back to Mui Wo', km: 28.0, elev: 850, stars: 3, postPrefix: 'L', postStart: 85, postEnd: 139, terrainZh: '大嶼山環島收官', terrainEn: 'Island Loop Finale', goal: 2.0e9, mult: 8.3, reqGear: 6, dropCard: 'lantau_trig', photoId: null, blessZh: null, skyTop: '#0c4a6e', skyBot: '#fde047', hill: '#065f46', weather: 'sunset', storyZh: '繞行大嶼山一周衝回梅窩 L139！收下鳳凰山 934m 標高柱閃卡，九龍與衛奕信徑雲霧散去！', storyEn: 'Completing the 70km loop back to Mui Wo at L139! Wilson Trail unlocked!' },
+        { stage: 6, trail: 'lantau', rankZh: '山野進階者', rankEn: 'Ridge Climber', zh: '鳳凰徑 1 段·梅窩 → 南山', en: 'Lantau S1 · Mui Wo Start', km: 2.5, elev: 160, stars: 2, postPrefix: 'L', postStart: 1, postEnd: 5, terrainZh: '離島熱身山道', terrainEn: 'Island Warmup', goal: 42000000, mult: 2.05, reqGear: 4, dropCard: 'cattle', photoId: 'p_lantau_cow', blessZh: null, skyTop: '#0284c7', skyBot: '#fed7aa', hill: '#0f766e', weather: 'day', storyZh: '乘渡輪來到梅窩碼頭，遠望銀礦灣那座傳奇綠色郵筒——鳳凰徑 70K 試煉正式展開！', storyEn: 'Stepping off the ferry at Mui Wo past the iconic Green Postbox — the 70km Lantau Trail begins!' },
+        { stage: 7, trail: 'lantau', rankZh: '山野進階者', rankEn: 'Ridge Climber', zh: '鳳凰徑 2 段·大東山 869m', en: 'Lantau S2 · Sunset Peak', km: 6.5, elev: 760, stars: 4, postPrefix: 'L', postStart: 6, postEnd: 18, terrainZh: '芒草陡坡天梯', terrainEn: 'Steep Miscanthus', goal: 340000000, mult: 2.4, reqGear: 4, dropCard: 'miscanthus', photoId: 'p_sunset_grass', blessZh: '🌾 黃金日落 (+10% 步數)', blessEn: '🌾 Golden Sunset (+10% Pace)', skyTop: '#0369a1', skyBot: '#f59e0b', hill: '#92400e', weather: 'sunset', storyZh: '連綿天梯直上 869m 大東山！金黃芒草與爛頭營石屋在夕陽下閃耀，碳纖行山杖大派用場！', storyEn: 'Pushing up endless steps to 869m Sunset Peak — golden miscanthus glows at twilight!' },
+        { stage: 8, trail: 'lantau', rankZh: '攻頂挑戰者', rankEn: 'Peak Challenger', zh: '鳳凰徑 3 段·鳳凰山 934m', en: 'Lantau S3 · Lantau Peak', km: 4.5, elev: 680, stars: 4, postPrefix: 'L', postStart: 19, postEnd: 27, terrainZh: '香港第二高峰天梯', terrainEn: '934m Summit', goal: 2900000000, mult: 2.8, reqGear: 5, dropCard: 'sunrise', photoId: 'p_lantau_clouds', blessZh: '🌅 破曉登山者 (+12% 步數)', blessEn: '🌅 Dawn Climber (+12% Pace)', skyTop: '#1e3a8a', skyBot: '#fb923c', hill: '#78350f', weather: 'sunset', storyZh: '由伯公坳一口氣攀上 934m 鳳凰山頂！強風中迎來萬丈日出雲海，你已不再是初哥！', storyEn: 'Grinding from Pak Kung Au to 934m Lantau Peak — above the clouds at sunrise!' },
+        { stage: 9, trail: 'lantau', rankZh: '攻頂挑戰者', rankEn: 'Peak Challenger', zh: '鳳凰徑 4–8 段·昂坪 → 大澳 → 分流', en: 'Lantau S4–8 · Tai O & Fan Lau', km: 28.5, elev: 980, stars: 3, postPrefix: 'L', postStart: 28, postEnd: 84, terrainZh: '長距離海岸古道', terrainEn: 'Coastal Endurance', goal: 26000000000, mult: 3.3, reqGear: 5, dropCard: 'tai_o_stilt', photoId: null, blessZh: null, skyTop: '#0ea5e9', skyBot: '#bae6fd', hill: '#0f766e', weather: 'coastal', storyZh: '經過天壇大佛與大澳水鄉，沿南大嶼海岸古道前行，體會長距離山野的節奏與寧靜。', storyEn: 'Passing Big Buddha and Tai O stilt houses along remote southern coves.' },
+        { stage: 10, trail: 'lantau', rankZh: '鳳凰完走者', rankEn: 'Lantau Finisher', zh: '鳳凰徑 9–12 段·石壁 → 貝澳 → 梅窩', en: 'Lantau S9–12 · Back to Mui Wo', km: 28.0, elev: 850, stars: 3, postPrefix: 'L', postStart: 85, postEnd: 139, terrainZh: '大嶼山環島收官', terrainEn: 'Island Loop Finale', goal: 250000000000, mult: 3.9, reqGear: 6, dropCard: 'lantau_trig', photoId: null, blessZh: null, skyTop: '#0c4a6e', skyBot: '#fde047', hill: '#065f46', weather: 'sunset', storyZh: '繞行大嶼山一周衝回梅窩 L139！收下鳳凰山 934m 標高柱閃卡，九龍與衛奕信徑雲霧散去！', storyEn: 'Completing the 70km loop back to Mui Wo at L139! Wilson Trail unlocked!' },
 
         // TRAIL 3: WILSON TRAIL (78 km, W001-W137 — Unlocks HK4TUC Prestige!)
-        { stage: 11, trail: 'wilson', rankZh: '鐵腿硬核跑手', rankEn: 'Iron-Leg Runner', zh: '衛奕信徑 1 段·孖崗山千級天梯', en: 'Wilson S1 · The Twins Stairs', km: 4.8, elev: 620, stars: 4, postPrefix: 'W', postStart: 1, postEnd: 9, terrainZh: '奪命千級石梯', terrainEn: '1000-Step Hell', goal: 9.8e9, mult: 10.6, reqGear: 6, dropCard: null, photoId: 'p_twins_dusk', blessZh: null, skyTop: '#7f1d1d', skyBot: '#fb923c', hill: '#451a03', weather: 'sunset', storyZh: '赤柱起步即遇「孖崗山千級天梯」！大腿灼熱如火，同時正式解鎖「📮 登山傳奇轉生」系統！', storyEn: 'Instant vertical torture up The Twins from Stanley! HK4TUC Legend Prestige is now unlocked!' },
-        { stage: 12, trail: 'wilson', rankZh: '鐵腿硬核跑手', rankEn: 'Iron-Leg Runner', zh: '衛奕信徑 2–3 段·陽明山莊 → 魔鬼山', en: 'Wilson S2–3 · Devil’s Peak', km: 15.9, elev: 720, stars: 3, postPrefix: 'W', postStart: 10, postEnd: 32, terrainZh: '跨海接駁戰線', terrainEn: 'Harbour Crossing', goal: 4.6e10, mult: 13.5, reqGear: 6, dropCard: null, photoId: null, blessZh: null, skyTop: '#1e293b', skyBot: '#f97316', hill: '#334155', weather: 'night', storyZh: '越過渣甸山再跨海直上魔鬼山砲台，衛奕信徑獨有的城市越野魅力！', storyEn: 'Crossing Victoria Harbour to climb Devil’s Peak battery — iconic urban-trail magic!' },
-        { stage: 13, trail: 'wilson', rankZh: '夜山悍將', rankEn: 'Night Trail Vet', zh: '衛奕信徑 4 段·井欄樹 → 飛鵝山', en: 'Wilson S4 · Kowloon Peak', km: 8.0, elev: 680, stars: 4, postPrefix: 'W', postStart: 33, postEnd: 46, terrainZh: '夜跑頭燈山脊', terrainEn: 'Night Headlamp', goal: 2.2e11, mult: 17.5, reqGear: 7, dropCard: null, photoId: 'p_harbour_night', blessZh: null, skyTop: '#0f172a', skyBot: '#334155', hill: '#1e293b', weather: 'night', storyZh: '夜幕降臨，打開超亮頭燈橫越大老山與飛鵝山脊，山下萬家燈火陪你前行。', storyEn: 'Night falls — beam cutting across Tate’s Cairn with Kowloon glittering below.' },
-        { stage: 14, trail: 'wilson', rankZh: '夜山悍將', rankEn: 'Night Trail Vet', zh: '衛奕信徑 5–8 段·金山 → 鉛礦坳 → 大埔', en: 'Wilson S5–8 · Kam Shan & Lead Mine', km: 29.7, elev: 1350, stars: 3, postPrefix: 'W', postStart: 47, postEnd: 99, terrainZh: '長途水塘與陡降', terrainEn: 'Ultra Endurance', goal: 1.05e12, mult: 22.5, reqGear: 7, dropCard: null, photoId: 'p_monkey_hill', blessZh: null, skyTop: '#0f172a', skyBot: '#0e7490', hill: '#134e4a', weather: 'night', storyZh: '穿越金山猴群與城門水塘，越過鉛礦坳長驅直下大埔，行山隊伍成為你的最強後盾！', storyEn: 'Dodging Kam Shan monkeys and pounding through Lead Mine Pass with your crew!' },
-        { stage: 15, trail: 'wilson', rankZh: '衛徑征服者', rankEn: 'Wilson Finisher', zh: '衛奕信徑 9–10 段·八仙嶺連走八峰', en: 'Wilson S9–10 · Pat Sin Leng', km: 19.6, elev: 1060, stars: 4, postPrefix: 'W', postStart: 100, postEnd: 137, terrainZh: '八峰連綿起伏地獄', terrainEn: '8-Peak Rollercoaster', goal: 5.0e12, mult: 29.5, reqGear: 8, dropCard: 'pat_sin_leng', photoId: 'p_patsin_rainbow', blessZh: '⛰️ 八仙鐵腿 (+15% 全速)', blessEn: '⛰️ 8-Peak Grit (+15% Pace)', skyTop: '#450a0a', skyBot: '#f59e0b', hill: '#7c2d12', weather: 'sunset', storyZh: '連續上落八座仙峰！咬牙衝過純陽峰直抵南涌 W137，西貢與麥理浩徑 100K 終極地圖全面展開！', storyEn: 'Eight relentless peaks conquered! MacLehose 100K is now unveiled on your HK map!' },
+        { stage: 11, trail: 'wilson', rankZh: '鐵腿硬核跑手', rankEn: 'Iron-Leg Runner', zh: '衛奕信徑 1 段·孖崗山千級天梯', en: 'Wilson S1 · The Twins Stairs', km: 4.8, elev: 620, stars: 4, postPrefix: 'W', postStart: 1, postEnd: 9, terrainZh: '奪命千級石梯', terrainEn: '1000-Step Hell', goal: 2500000000000, mult: 4.6, reqGear: 6, dropCard: 'lion_rock', photoId: 'p_twins_dusk', blessZh: null, skyTop: '#7f1d1d', skyBot: '#fb923c', hill: '#451a03', weather: 'sunset', storyZh: '赤柱起步即遇「孖崗山千級天梯」！大腿灼熱如火，同時正式解鎖「📮 登山傳奇轉生」系統！', storyEn: 'Instant vertical torture up The Twins from Stanley! HK4TUC Legend Prestige is now unlocked!' },
+        { stage: 12, trail: 'wilson', rankZh: '鐵腿硬核跑手', rankEn: 'Iron-Leg Runner', zh: '衛奕信徑 2–3 段·陽明山莊 → 魔鬼山', en: 'Wilson S2–3 · Devil’s Peak', km: 15.9, elev: 720, stars: 3, postPrefix: 'W', postStart: 10, postEnd: 32, terrainZh: '跨海接駁戰線', terrainEn: 'Harbour Crossing', goal: 27000000000000, mult: 5.5, reqGear: 6, dropCard: 'devil_peak', photoId: null, blessZh: null, skyTop: '#1e293b', skyBot: '#f97316', hill: '#334155', weather: 'night', storyZh: '越過渣甸山再跨海直上魔鬼山砲台，衛奕信徑獨有的城市越野魅力！', storyEn: 'Crossing Victoria Harbour to climb Devil’s Peak battery — iconic urban-trail magic!' },
+        { stage: 13, trail: 'wilson', rankZh: '夜山悍將', rankEn: 'Night Trail Vet', zh: '衛奕信徑 4 段·井欄樹 → 飛鵝山', en: 'Wilson S4 · Kowloon Peak', km: 8.0, elev: 680, stars: 4, postPrefix: 'W', postStart: 33, postEnd: 46, terrainZh: '夜跑頭燈山脊', terrainEn: 'Night Headlamp', goal: 300000000000000, mult: 6.6, reqGear: 7, dropCard: 'kite', photoId: 'p_harbour_night', blessZh: null, skyTop: '#0f172a', skyBot: '#334155', hill: '#1e293b', weather: 'night', storyZh: '夜幕降臨，打開超亮頭燈橫越大老山與飛鵝山脊，山下萬家燈火陪你前行。', storyEn: 'Night falls — beam cutting across Tate’s Cairn with Kowloon glittering below.' },
+        { stage: 14, trail: 'wilson', rankZh: '夜山悍將', rankEn: 'Night Trail Vet', zh: '衛奕信徑 5–8 段·金山 → 鉛礦坳 → 大埔', en: 'Wilson S5–8 · Kam Shan & Lead Mine', km: 29.7, elev: 1350, stars: 3, postPrefix: 'W', postStart: 47, postEnd: 99, terrainZh: '長途水塘與陡降', terrainEn: 'Ultra Endurance', goal: 3600000000000000, mult: 8.0, reqGear: 7, dropCard: 'monkey', photoId: 'p_monkey_hill', blessZh: null, skyTop: '#0f172a', skyBot: '#0e7490', hill: '#134e4a', weather: 'night', storyZh: '穿越金山猴群與城門水塘，越過鉛礦坳長驅直下大埔，行山隊伍成為你的最強後盾！', storyEn: 'Dodging Kam Shan monkeys and pounding through Lead Mine Pass with your crew!' },
+        { stage: 15, trail: 'wilson', rankZh: '衛徑征服者', rankEn: 'Wilson Finisher', zh: '衛奕信徑 9–10 段·八仙嶺連走八峰', en: 'Wilson S9–10 · Pat Sin Leng', km: 19.6, elev: 1060, stars: 4, postPrefix: 'W', postStart: 100, postEnd: 137, terrainZh: '八峰連綿起伏地獄', terrainEn: '8-Peak Rollercoaster', goal: 45000000000000000, mult: 9.8, reqGear: 8, dropCard: 'pat_sin_leng', photoId: 'p_patsin_rainbow', blessZh: '⛰️ 八仙鐵腿 (+15% 全速)', blessEn: '⛰️ 8-Peak Grit (+15% Pace)', skyTop: '#450a0a', skyBot: '#f59e0b', hill: '#7c2d12', weather: 'sunset', storyZh: '連續上落八座仙峰！咬牙衝過純陽峰直抵南涌 W137，西貢與麥理浩徑 100K 終極地圖全面展開！', storyEn: 'Eight relentless peaks conquered! MacLehose 100K is now unveiled on your HK map!' },
 
         // TRAIL 4: MACLEHOSE TRAIL (100 km, M001-M200)
-        { stage: 16, trail: 'maclehose', rankZh: '百K 殿堂跑手', rankEn: '100K Contender', zh: '麥理浩徑 1–2 段·萬宜東壩 → 鹹田灣', en: 'MacLehose S1–2 · Sai Kung Coast', km: 24.1, elev: 720, stars: 3, postPrefix: 'M', postStart: 1, postEnd: 48, terrainZh: '六角岩柱與大浪四灣', terrainEn: 'Geo Park & Bays', goal: 2.4e13, mult: 38, reqGear: 8, dropCard: null, photoId: 'p_saikung_bay', blessZh: null, skyTop: '#0369a1', skyBot: '#7dd3fc', hill: '#0f766e', weather: 'coastal', storyZh: '終於站上北潭涌 M001！奔過萬宜水庫六角岩柱與絕美鹹田灣，百公里神聖殿堂正式開啟！', storyEn: 'Standing at Pak Tam Chung M001! Passing hexagonal columns and Ham Tin Bay!' },
-        { stage: 17, trail: 'maclehose', rankZh: '百K 殿堂跑手', rankEn: '100K Contender', zh: '麥理浩徑 3 段·雞公山硬核石級', en: 'MacLehose S3 · Kai Kung Shan', km: 10.2, elev: 850, stars: 5, postPrefix: 'M', postStart: 49, postEnd: 68, terrainZh: '五星地獄連環上落', terrainEn: '5-Star Brutal Climb', goal: 1.15e14, mult: 50, reqGear: 8, dropCard: null, photoId: null, blessZh: null, skyTop: '#451a03', skyBot: '#ea580c', hill: '#78350f', weather: 'sunset', storyZh: '毅行者公認最磨人的麥三！牛耳石山、畫眉山、雷打石、雞公山連番轟炸，絕不能放棄！', storyEn: 'Infamous Section 3! Relentless boulder climbs over Kai Kung Shan test veteran grit!' },
-        { stage: 18, trail: 'maclehose', rankZh: '毅行老手', rankEn: 'Trailwalker Vet', zh: '麥理浩徑 4 段·馬鞍山 → 昂平大草原', en: 'MacLehose S4 · Ma On Shan', km: 12.7, elev: 820, stars: 5, postPrefix: 'M', postStart: 69, postEnd: 94, terrainZh: '五星馬鞍山脊大風', terrainEn: '5-Star Exposed Ridge', goal: 5.5e14, mult: 64, reqGear: 8, dropCard: null, photoId: null, blessZh: null, skyTop: '#1e3a8a', skyBot: '#f59e0b', hill: '#065f46', weather: 'sunset', storyZh: '攻上馬鞍山脊迎著強風奔過昂平草原！善用行山基地、傳奇技能與閃卡加成突破極限！', storyEn: 'Charging along the windswept Ma On Shan ridge across Ngong Ping plateau!' },
-        { stage: 19, trail: 'maclehose', rankZh: '針草帽王者', rankEn: 'Needle-Grassy Ace', zh: '麥理浩徑 5–7 段·獅子山 → 針山', en: 'MacLehose S5–7 · Lion Rock & Needle', km: 21.4, elev: 1240, stars: 5, postPrefix: 'M', postStart: 95, postEnd: 136, terrainZh: '獅子山精神與針山天梯', terrainEn: 'Lion Rock & Needle Hill', goal: 2.6e15, mult: 80, reqGear: 9, dropCard: null, photoId: null, blessZh: '🦁 獅子山精神 (+20% 全速)', blessEn: '🦁 Lion Rock Spirit (+20% Pace)', skyTop: '#0f172a', skyBot: '#0284c7', hill: '#1e293b', weather: 'night', storyZh: '掠過香港精神「獅子山」，迎戰經典「針草帽」首關——陡峭如牆的針山天梯！', storyEn: 'Passing iconic Lion Rock straight into the vertical wall of Needle Hill!' },
-        { stage: 20, trail: 'maclehose', rankZh: '香港四徑山王', rankEn: 'HK4T Mountain King', zh: '麥理浩徑 8–10 段·大帽山 957m → 屯門', en: 'MacLehose S8–10 · Tai Mo Shan 957m', km: 31.6, elev: 1220, stars: 5, postPrefix: 'M', postStart: 137, postEnd: 200, terrainZh: '香港最高峰夜霧決戰', terrainEn: '957m Highest Peak', goal: 1.25e16, mult: 100, reqGear: 9, dropCard: 'tms_radar', photoId: 'p_tms_sunrise', blessZh: '👑 香港山王 (+25% 全速)', blessEn: '👑 Mountain King (+25% Pace)', skyTop: '#020617', skyBot: '#38bdf8', hill: '#0f172a', weather: 'fog', storyZh: '頂著寒霧直登香港最高峰 957m 大帽山白波，一路狂奔至屯門 M200 終點！由行山新手正式登基「香港四徑山王」！', storyEn: 'Through mist to Hong Kong’s 957m roof at Tai Mo Shan and Tuen Mun M200 — true HK Mountain King!' }
+        { stage: 16, trail: 'maclehose', rankZh: '百K 殿堂跑手', rankEn: '100K Contender', zh: '麥理浩徑 1–2 段·萬宜東壩 → 鹹田灣', en: 'MacLehose S1–2 · Sai Kung Coast', km: 24.1, elev: 720, stars: 3, postPrefix: 'M', postStart: 1, postEnd: 48, terrainZh: '六角岩柱與大浪四灣', terrainEn: 'Geo Park & Bays', goal: 600000000000000000, mult: 12.0, reqGear: 8, dropCard: 'east_dam_hex', photoId: 'p_saikung_bay', blessZh: null, skyTop: '#0369a1', skyBot: '#7dd3fc', hill: '#0f766e', weather: 'coastal', storyZh: '終於站上北潭涌 M001！奔過萬宜水庫六角岩柱與絕美鹹田灣，百公里神聖殿堂正式開啟！', storyEn: 'Standing at Pak Tam Chung M001! Passing hexagonal columns and Ham Tin Bay!' },
+        { stage: 17, trail: 'maclehose', rankZh: '百K 殿堂跑手', rankEn: '100K Contender', zh: '麥理浩徑 3 段·雞公山硬核石級', en: 'MacLehose S3 · Kai Kung Shan', km: 10.2, elev: 850, stars: 5, postPrefix: 'M', postStart: 49, postEnd: 68, terrainZh: '五星地獄連環上落', terrainEn: '5-Star Brutal Climb', goal: 8500000000000000000, mult: 14.8, reqGear: 8, dropCard: 'tai_lam_islands', photoId: null, blessZh: null, skyTop: '#451a03', skyBot: '#ea580c', hill: '#78350f', weather: 'sunset', storyZh: '毅行者公認最磨人的麥三！牛耳石山、畫眉山、雷打石、雞公山連番轟炸，絕不能放棄！', storyEn: 'Infamous Section 3! Relentless boulder climbs over Kai Kung Shan test veteran grit!' },
+        { stage: 18, trail: 'maclehose', rankZh: '毅行老手', rankEn: 'Trailwalker Vet', zh: '麥理浩徑 4 段·馬鞍山 → 昂平大草原', en: 'MacLehose S4 · Ma On Shan', km: 12.7, elev: 820, stars: 5, postPrefix: 'M', postStart: 69, postEnd: 94, terrainZh: '五星馬鞍山脊大風', terrainEn: '5-Star Exposed Ridge', goal: 125000000000000000000, mult: 18.2, reqGear: 8, dropCard: 'ngong_ping_camp', photoId: null, blessZh: null, skyTop: '#1e3a8a', skyBot: '#f59e0b', hill: '#065f46', weather: 'sunset', storyZh: '攻上馬鞍山脊迎著強風奔過昂平草原！善用行山基地、傳奇技能與閃卡加成突破極限！', storyEn: 'Charging along the windswept Ma On Shan ridge across Ngong Ping plateau!' },
+        { stage: 19, trail: 'maclehose', rankZh: '針草帽王者', rankEn: 'Needle-Grassy Ace', zh: '麥理浩徑 5–7 段·獅子山 → 針山', en: 'MacLehose S5–7 · Lion Rock & Needle', km: 21.4, elev: 1240, stars: 5, postPrefix: 'M', postStart: 95, postEnd: 136, terrainZh: '獅子山精神與針山天梯', terrainEn: 'Lion Rock & Needle Hill', goal: 2000000000000000000000, mult: 22.5, reqGear: 9, dropCard: 'sharp_peak', photoId: null, blessZh: '🦁 獅子山精神 (+20% 全速)', blessEn: '🦁 Lion Rock Spirit (+20% Pace)', skyTop: '#0f172a', skyBot: '#0284c7', hill: '#1e293b', weather: 'night', storyZh: '掠過香港精神「獅子山」，迎戰經典「針草帽」首關——陡峭如牆的針山天梯！', storyEn: 'Passing iconic Lion Rock straight into the vertical wall of Needle Hill!' },
+        { stage: 20, trail: 'maclehose', rankZh: '香港四徑山王', rankEn: 'HK4T Mountain King', zh: '麥理浩徑 8–10 段·大帽山 957m → 屯門', en: 'MacLehose S8–10 · Tai Mo Shan 957m', km: 31.6, elev: 1220, stars: 5, postPrefix: 'M', postStart: 137, postEnd: 200, terrainZh: '香港最高峰夜霧決戰', terrainEn: '957m Highest Peak', goal: 35000000000000000000000, mult: 28.0, reqGear: 9, dropCard: 'tms_radar', photoId: 'p_tms_sunrise', blessZh: '👑 香港山王 (+25% 全速)', blessEn: '👑 Mountain King (+25% Pace)', skyTop: '#020617', skyBot: '#38bdf8', hill: '#0f172a', weather: 'fog', storyZh: '頂著寒霧直登香港最高峰 957m 大帽山白波，一路狂奔至屯門 M200 終點！由行山新手正式登基「香港四徑山王」！', storyEn: 'Through mist to Hong Kong’s 957m roof at Tai Mo Shan and Tuen Mun M200 — true HK Mountain King!' }
       ];
 
 const CARDS = [
@@ -1751,18 +1751,203 @@ const PHOTOS = [
         { id: 'p_tms_sunrise', trail: 'maclehose', minStage: 19, rarity: 'mythic', zh: '大帽山 957m 金光日出', en: 'Tai Mo Shan 957m Sunrise', loreZh: '香港最高峰的雷達白波沐浴在金色朝霞下，傳奇的見證！', loreEn: 'Hong Kong’s 957m summit dome bathed in legendary golden dawn.', svg: `<svg viewBox="0 0 160 100" width="100%" height="100%"><defs><linearGradient id="ph12" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="52%" stop-color="#d97706"/><stop offset="100%" stop-color="#fef08a"/></linearGradient></defs><rect width="160" height="100" fill="url(#ph12)"/><circle cx="118" cy="40" r="16" fill="#fef08a"/><path d="M0 100 L66 44 L160 100 Z" fill="#1e293b"/><rect x="58" y="34" width="16" height="14" fill="#cbd5e1"/><circle cx="66" cy="26" r="13" fill="#ffffff" stroke="#475569" stroke-width="2"/></svg>` }
       ];
 
+const EXTRA_20_CARDS = [
+  {
+    id: 'pineapple_rock', minStage: 1, rarity: 'common', weight: 22,
+    zh: '橋咀洲菠蘿包石', en: 'Pineapple Bun Rock',
+    loreZh: '西貢橋咀洲連島沙洲的奇特石英二長岩，裂紋酷似新鮮出爐港式菠蘿包，打卡兼睇地質！',
+    loreEn: 'Weathered quartz monzonite boulder on Sharp Island resembling a crispy HK pineapple bun!',
+    passiveType: 'spc', passivePerLv: 0.04, passiveZh: '點擊步數 +4%/等', passiveEn: 'Click Steps +4%/Lv',
+    rewardType: 'steps', rewardSec: 22, glow: 'rgba(245,158,11,0.7)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#38bdf8"/><rect x="8" y="54" width="74" height="24" rx="4" fill="#fde68a"/><ellipse cx="45" cy="52" rx="26" ry="20" fill="#d97706" stroke="#78350f" stroke-width="2.2"/><path d="M25 46 L65 46 M29 38 L61 38 M35 33 L32 62 M45 32 L45 64 M55 33 L58 62" stroke="#fef08a" stroke-width="2" opacity="0.85"/></svg>`
+  },
+  {
+    id: 'ham_egg_noodle', minStage: 1, rarity: 'common', weight: 22, storeBubble: true,
+    zh: '士多餐蛋麵', en: 'Store Spam & Egg Noodles',
+    loreZh: '香港山友心中人間雋品：焦脆午餐肉配金黃荷包蛋，在荒郊士多食完一碗即時滿血！',
+    loreEn: 'Crispy luncheon meat & sunny-side-up egg over hot noodles at a remote trail store!',
+    passiveType: 'sps', passivePerLv: 0.03, passiveZh: '自動步速 +3%/等', passiveEn: 'Auto SPS +3%/Lv',
+    rewardType: 'frenzy', rewardMult: 2.0, clickMult: 1.5, rewardSec: 18, glow: 'rgba(234,88,12,0.75)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#fef3c7"/><path d="M16 44 Q45 80 74 44 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/><ellipse cx="45" cy="44" rx="29" ry="11" fill="#fde047" stroke="#b45309" stroke-width="1.8"/><rect x="25" y="37" width="18" height="10" rx="2" fill="#f87171" stroke="#991b1b" stroke-width="1.4"/><circle cx="55" cy="42" r="8" fill="#ffffff"/><circle cx="55" cy="42" r="4" fill="#f59e0b"/></svg>`
+  },
+  {
+    id: 'lugard_view', minStage: 2, rarity: 'common', weight: 20,
+    zh: '盧吉道百年棧道', en: 'Lugard Road Path',
+    loreZh: '建於 1913 年的太平山懸空棧道，漫步古樹濃蔭俯瞰維多利亞港兩岸摩天大樓！',
+    loreEn: 'Historic 1913 cliffside walkway on Victoria Peak overlooking the Victoria Harbour skyline.',
+    passiveType: 'offline', passivePerLv: 0.04, passiveZh: '離線效率 +4%/等', passiveEn: 'Offline Eff +4%/Lv',
+    rewardType: 'steps', rewardSec: 25, glow: 'rgba(16,185,129,0.7)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#0284c7"/><rect x="8" y="46" width="74" height="32" fill="#0369a1"/><rect x="20" y="28" width="8" height="22" fill="#e2e8f0"/><rect x="32" y="22" width="9" height="28" fill="#cbd5e1"/><rect x="46" y="26" width="8" height="24" fill="#f8fafc"/><rect x="59" y="30" width="10" height="20" fill="#e2e8f0"/><path d="M8 62 Q45 52 82 66 L82 78 L8 78 Z" fill="#15803d"/><path d="M8 60 Q45 50 82 64" fill="none" stroke="#fef08a" stroke-width="3"/></svg>`
+  },
+  {
+    id: 'garden_hill', minStage: 2, rarity: 'common', weight: 19,
+    zh: '嘉頓山日落梯級', en: 'Garden Hill Sunset',
+    loreZh: '石硤尾 8 分鐘快閃登頂的文青秘境，黃昏時分吹著晚風看深水埗萬家燈火亮起！',
+    loreEn: 'Beloved 8-minute urban summit in Sham Shui Po with golden-hour city views.',
+    passiveType: 'crit', passivePerLv: 0.015, passiveZh: '暴擊率 +1.5%/等', passiveEn: 'Crit Rate +1.5%/Lv',
+    rewardType: 'frenzy', rewardMult: 2.1, clickMult: 1.6, rewardSec: 18, glow: 'rgba(251,146,60,0.75)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#f97316"/><circle cx="62" cy="30" r="10" fill="#fef08a"/><path d="M8 58 L36 38 L82 54 L82 78 L8 78 Z" fill="#1e293b"/><path d="M20 74 L30 66 L30 60 L40 52 L40 46 L50 39" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/><circle cx="58" cy="64" r="2" fill="#fde047"/><circle cx="66" cy="68" r="2" fill="#fde047"/><circle cx="72" cy="62" r="2" fill="#fde047"/></svg>`
+  },
+  {
+    id: 'tai_tam_dam', minStage: 3, rarity: 'rare', weight: 16,
+    zh: '大潭篤水塘主壩', en: 'Tai Tam Tuk Dam',
+    loreZh: '百年花崗岩法定古蹟水壩，雨季排洪如白練飛瀉，港島徑與衛奕信徑交匯的經典地標！',
+    loreEn: 'Century-old granite monument dam in Tai Tam with dramatic stone arches and spillway.',
+    passiveType: 'sps', passivePerLv: 0.04, passiveZh: '自動步速 +4%/等', passiveEn: 'Auto SPS +4%/Lv',
+    rewardType: 'steps', rewardSec: 28, glow: 'rgba(14,165,233,0.75)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#7dd3fc"/><path d="M8 46 Q45 30 82 46 L82 78 L8 78 Z" fill="#15803d"/><rect x="14" y="42" width="62" height="24" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><path d="M22 66 A7 11 0 0 1 36 66 M38 66 A7 11 0 0 1 52 66 M54 66 A7 11 0 0 1 68 66" fill="#0284c7"/><rect x="8" y="66" width="74" height="12" fill="#0284c7"/></svg>`
+  },
+  {
+    id: 'cape_daguilar', minStage: 4, rarity: 'rare', weight: 16,
+    zh: '鶴咀燈塔與蟹洞', en: "Cape D'Aguilar Lighthouse",
+    loreZh: '香港現存最古老的白色燈塔配海蝕拱門蟹洞，浪花拍岸宛如香港天涯海角！',
+    loreEn: "Hong Kong's oldest surviving lighthouse beside the roaring coastal sea arch of Crab Cave.",
+    passiveType: 'crit_dmg', passivePerLv: 0.08, passiveZh: '暴擊傷害 +8%/等', passiveEn: 'Crit Dmg +8%/Lv',
+    rewardType: 'frenzy', rewardMult: 2.2, clickMult: 1.8, rewardSec: 18, glow: 'rgba(56,189,248,0.8)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#0ea5e9"/><rect x="8" y="58" width="74" height="20" fill="#0369a1"/><path d="M12 62 L38 44 L54 62 Z" fill="#64748b"/><path d="M22 62 A8 10 0 0 1 38 62 Z" fill="#0ea5e9"/><rect x="52" y="24" width="12" height="34" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/><polygon points="50,24 66,24 58,15" fill="#dc2626"/><circle cx="58" cy="21" r="2.5" fill="#fef08a"/></svg>`
+  },
+  {
+    id: 'high_west', minStage: 4, rarity: 'rare', weight: 15,
+    zh: '西高山 494m 夕陽', en: 'High West 494m Sunset',
+    loreZh: '270 度無敵環海與日落觀景台，從山頂廣場漫步直上，盡覽南丫島與青馬大橋晚霞！',
+    loreEn: '270-degree panoramic summit west of The Peak famous for fiery harbor sunsets.',
+    passiveType: 'spc', passivePerLv: 0.05, passiveZh: '點擊步數 +5%/等', passiveEn: 'Click Steps +5%/Lv',
+    rewardType: 'steps', rewardSec: 30, glow: 'rgba(249,115,22,0.8)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#fb923c"/><circle cx="45" cy="40" r="14" fill="#fef08a"/><rect x="8" y="52" width="74" height="26" fill="#0284c7"/><path d="M8 78 L34 48 L60 78 Z" fill="#14532d"/><rect x="31" y="38" width="6" height="11" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/></svg>`
+  },
+  {
+    id: 'checkerboard', minStage: 5, rarity: 'rare', weight: 15,
+    zh: '格仔山紅白棋盤', en: 'Checkerboard Hill',
+    loreZh: '昔日啟德機場客機低飛急轉降落的經典紅白導航棋盤，承載一代香港航空集體回憶！',
+    loreEn: 'Iconic red-and-white aviation checkerboard that guided legendary Kai Tak landings.',
+    passiveType: 'crit', passivePerLv: 0.02, passiveZh: '暴擊率 +2%/等', passiveEn: 'Crit Rate +2%/Lv',
+    rewardType: 'frenzy', rewardMult: 2.3, clickMult: 1.7, rewardSec: 18, glow: 'rgba(220,38,38,0.75)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#bae6fd"/><path d="M8 78 L24 30 L66 30 L82 78 Z" fill="#15803d"/><g transform="translate(26,34)"><rect width="38" height="28" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/><rect x="0" y="0" width="9.5" height="9.3" fill="#dc2626"/><rect x="19" y="0" width="9.5" height="9.3" fill="#dc2626"/><rect x="9.5" y="9.3" width="9.5" height="9.3" fill="#dc2626"/><rect x="28.5" y="9.3" width="9.5" height="9.3" fill="#dc2626"/><rect x="0" y="18.6" width="9.5" height="9.4" fill="#dc2626"/><rect x="19" y="18.6" width="9.5" height="9.4" fill="#dc2626"/></g></svg>`
+  },
+  {
+    id: 'shing_mun_trees', minStage: 6, rarity: 'rare', weight: 15,
+    zh: '城門水塘白千層林', en: 'Shing Mun Paperbarks',
+    loreZh: '水浸白千層與湖光倒影交織出夢幻森林秘境，麥理浩徑六段最受歡迎的療癒打卡位！',
+    loreEn: 'Enchanting flooded paperbark forest reflecting in the tranquil waters of Shing Mun Reservoir.',
+    passiveType: 'offline', passivePerLv: 0.05, passiveZh: '離線效率 +5%/等', passiveEn: 'Offline Eff +5%/Lv',
+    rewardType: 'steps', rewardSec: 32, glow: 'rgba(16,185,129,0.8)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#d1fae5"/><rect x="8" y="54" width="74" height="24" fill="#38bdf8" opacity="0.75"/><rect x="22" y="24" width="6" height="44" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/><rect x="42" y="20" width="7" height="50" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/><rect x="62" y="26" width="6" height="42" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/><circle cx="25" cy="24" r="11" fill="#10b981"/><circle cx="45" cy="20" r="13" fill="#059669"/><circle cx="65" cy="26" r="11" fill="#10b981"/></svg>`
+  },
+  {
+    id: 'ngong_ping_camp', minStage: 7, rarity: 'epic', weight: 12,
+    zh: '馬鞍山昂平滑翔傘', en: 'Ma On Shan Paragliders',
+    loreZh: '香港少有的 400 米高山大草原，露營看七彩滑翔傘乘風掠過西貢海灣！',
+    loreEn: 'Elevated mountain grassland in Ma On Shan famous for colorful paragliders over Sai Kung.',
+    passiveType: 'sps', passivePerLv: 0.05, passiveZh: '自動步速 +5%/等', passiveEn: 'Auto SPS +5%/Lv',
+    rewardType: 'frenzy', rewardMult: 2.5, clickMult: 1.8, rewardSec: 20, glow: 'rgba(168,85,247,0.8)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#60a5fa"/><path d="M8 58 Q45 44 82 56 L82 78 L8 78 Z" fill="#4ade80"/><path d="M26 30 Q45 14 64 30 Q45 26 26 30 Z" fill="#f43f5e" stroke="#881337" stroke-width="1.6"/><path d="M30 29 L45 45 L60 29" fill="none" stroke="#1e293b" stroke-width="1.2"/><circle cx="45" cy="46" r="3" fill="#1e293b"/><polygon points="22,68 32,54 42,68" fill="#f59e0b"/></svg>`
+  },
+  {
+    id: 'tai_o_stilt', minStage: 8, rarity: 'rare', weight: 14, storeBubble: true,
+    zh: '大澳棚屋魚蛋補給', en: 'Tai O Stilt Village',
+    loreZh: '走完鳳凰徑落山必逛東方威尼斯水鄉，歎一串炭燒巨型魚蛋配鹹蛋黃茶果！',
+    loreEn: 'Historic Lantau stilt-house fishing village—perfect post-trail reward of giant fishballs!',
+    passiveType: 'both', passivePerLv: 0.035, passiveZh: '自動＆點擊 +3.5%/等', passiveEn: 'SPS & Click +3.5%/Lv',
+    rewardType: 'steps', rewardSec: 34, glow: 'rgba(245,158,11,0.8)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#bae6fd"/><rect x="8" y="56" width="74" height="22" fill="#0284c7"/><line x1="24" y1="50" x2="24" y2="70" stroke="#78350f" stroke-width="2.5"/><line x1="46" y1="50" x2="46" y2="70" stroke="#78350f" stroke-width="2.5"/><line x1="66" y1="50" x2="66" y2="70" stroke="#78350f" stroke-width="2.5"/><rect x="18" y="34" width="32" height="20" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"/><polygon points="15,34 53,34 34,22" fill="#b45309"/><rect x="52" y="38" width="22" height="16" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/></svg>`
+  },
+  {
+    id: 'chuen_lung_tea', minStage: 9, rarity: 'epic', weight: 12, storeBubble: true,
+    zh: '川龍端記自助飲茶', en: 'Chuen Lung Tea House',
+    loreZh: '大帽山腳晨運客聖地，自己沖茶拎蒸籠點心與山水西洋菜，歎完一盅兩件再攻頂！',
+    loreEn: 'Legendary self-serve dim sum tea house at the foot of Tai Mo Shan with fresh watercress.',
+    passiveType: 'offline', passivePerLv: 0.06, passiveZh: '離線效率 +6%/等', passiveEn: 'Offline Eff +6%/Lv',
+    rewardType: 'frenzy', rewardMult: 2.4, clickMult: 1.8, rewardSec: 20, glow: 'rgba(16,185,129,0.85)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#fef3c7"/><ellipse cx="34" cy="54" rx="16" ry="12" fill="#15803d" stroke="#064e3b" stroke-width="2"/><path d="M50 50 C58 46, 58 60, 49 58" fill="none" stroke="#064e3b" stroke-width="2.5"/><rect x="54" y="46" width="22" height="18" rx="4" fill="#d97706" stroke="#78350f" stroke-width="1.8"/><circle cx="61" cy="45" r="4" fill="#fffbeb"/><circle cx="69" cy="45" r="4" fill="#fffbeb"/><path d="M30 34 Q34 26 30 20 M38 34 Q42 26 38 20" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: 'devil_peak', minStage: 10, rarity: 'rare', weight: 14,
+    zh: '魔鬼山百年炮台', en: "Devil's Peak Battery",
+    loreZh: '油塘鯉魚門山頭的歷史軍事碉堡遺跡，衛奕信徑三段必經，黃昏遠眺東維港一流！',
+    loreEn: 'Historic colonial stone fort ruins overlooking Lei Yue Mun along Wilson Trail Section 3.',
+    passiveType: 'crit_dmg', passivePerLv: 0.09, passiveZh: '暴擊傷害 +9%/等', passiveEn: 'Crit Dmg +9%/Lv',
+    rewardType: 'steps', rewardSec: 36, glow: 'rgba(234,88,12,0.8)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#fb7185"/><circle cx="26" cy="28" r="9" fill="#fef08a"/><path d="M8 78 L8 52 L82 58 L82 78 Z" fill="#334155"/><rect x="26" y="38" width="40" height="22" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/><rect x="34" y="45" width="10" height="8" fill="#0f172a"/><rect x="50" y="45" width="10" height="8" fill="#0f172a"/></svg>`
+  },
+  {
+    id: 'lion_rock', minStage: 11, rarity: 'epic', weight: 11,
+    zh: '獅子山 495m 香港精神', en: 'Lion Rock 495m Spirit',
+    loreZh: '傲視九龍半島的經典獅頭山脊，每一步攀登都是永不言棄的香港獅子山精神！',
+    loreEn: 'The legendary Lion-shaped ridge above Kowloon—an enduring symbol of Hong Kong resilience.',
+    passiveType: 'both', passivePerLv: 0.05, passiveZh: '自動＆點擊 +5%/等', passiveEn: 'SPS & Click +5%/Lv',
+    rewardType: 'frenzy', rewardMult: 2.8, clickMult: 2.0, rewardSec: 22, glow: 'rgba(245,158,11,0.9)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#f59e0b"/><circle cx="66" cy="26" r="9" fill="#fef08a"/><path d="M8 78 L16 58 L32 52 L42 32 L54 30 L60 40 L72 48 L82 64 L82 78 Z" fill="#1e293b"/><path d="M16 66 L74 66" stroke="#fde047" stroke-width="2" stroke-dasharray="3 4"/></svg>`
+  },
+  {
+    id: 'lau_shui_heung', minStage: 12, rarity: 'epic', weight: 11,
+    zh: '流水響天空之鏡', en: 'Lau Shui Heung Mirror',
+    loreZh: '八仙嶺郊野公園冬季限定絕景：金紅落羽松倒映碧綠湖水，被譽為港版天空之鏡！',
+    loreEn: 'Autumn bald cypress trees reflected like glass across Lau Shui Heung Reservoir.',
+    passiveType: 'sps', passivePerLv: 0.055, passiveZh: '自動步速 +5.5%/等', passiveEn: 'Auto SPS +5.5%/Lv',
+    rewardType: 'steps', rewardSec: 40, glow: 'rgba(234,88,12,0.85)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#bae6fd"/><rect x="8" y="48" width="74" height="30" fill="#0d9488"/><polygon points="22,48 30,22 38,48" fill="#ea580c"/><polygon points="40,48 48,18 56,48" fill="#dc2626"/><polygon points="58,48 66,25 74,48" fill="#f59e0b"/><polygon points="22,48 30,70 38,48" fill="#ea580c" opacity="0.45"/><polygon points="40,48 48,74 56,48" fill="#dc2626" opacity="0.45"/><polygon points="58,48 66,68 74,48" fill="#f59e0b" opacity="0.45"/></svg>`
+  },
+  {
+    id: 'brides_pool', minStage: 13, rarity: 'epic', weight: 11,
+    zh: '新娘潭飛瀑清泉', en: "Bride's Pool Waterfall",
+    loreZh: '船灣郊野公園飛流直下的 15 米瀑布與翠綠深潭，盛夏行山聽水聲最消暑降溫！',
+    loreEn: 'Refreshing 15-meter cascading waterfall into an emerald pool in Plover Cove Country Park.',
+    passiveType: 'spc', passivePerLv: 0.065, passiveZh: '點擊步數 +6.5%/等', passiveEn: 'Click Steps +6.5%/Lv',
+    rewardType: 'frenzy', rewardMult: 2.6, clickMult: 2.2, rewardSec: 20, glow: 'rgba(14,165,233,0.85)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#065f46"/><path d="M8 12 L34 12 L28 62 L8 62 Z" fill="#475569"/><path d="M56 12 L82 12 L82 62 L62 62 Z" fill="#475569"/><rect x="36" y="16" width="18" height="46" fill="#e0f2fe"/><path d="M40 20 L40 58 M45 18 L45 60 M50 22 L50 58" stroke="#38bdf8" stroke-width="2"/><ellipse cx="45" cy="66" rx="28" ry="10" fill="#06b6d4"/></svg>`
+  },
+  {
+    id: 'high_junk_peak', minStage: 14, rarity: 'epic', weight: 10,
+    zh: '釣魚翁香港三尖', en: 'High Junk Peak',
+    loreZh: '西貢「香港三尖」之一！344 米陡峭尖峰盡覽清水灣與將軍澳壯闊海景，極具成就感！',
+    loreEn: 'One of Hong Kong’s famed Three Sharp Peaks, offering sweeping Clear Water Bay ridges.',
+    passiveType: 'crit', passivePerLv: 0.03, passiveZh: '暴擊率 +3%/等', passiveEn: 'Crit Rate +3%/Lv',
+    rewardType: 'steps', rewardSec: 42, glow: 'rgba(139,92,246,0.85)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#38bdf8"/><rect x="8" y="56" width="74" height="22" fill="#0284c7"/><polygon points="14,78 45,20 76,78" fill="#15803d" stroke="#064e3b" stroke-width="2"/><polygon points="45,20 56,42 38,38" fill="#86efac" opacity="0.55"/><rect x="43" y="14" width="4" height="8" fill="#ffffff"/></svg>`
+  },
+  {
+    id: 'east_dam_hex', minStage: 16, rarity: 'mythic', weight: 8,
+    zh: '萬宜東壩六角岩柱', en: 'East Dam Hex Columns',
+    loreZh: '1.4 億年前超級火山形成的世界地質公園奇觀！巨型六角柱群與錨形防波堤震撼人心！',
+    loreEn: 'UNESCO Global Geopark giant 140-million-year-old hexagonal volcanic rock columns at East Dam.',
+    passiveType: 'both', passivePerLv: 0.065, passiveZh: '自動＆點擊 +6.5%/等', passiveEn: 'SPS & Click +6.5%/Lv',
+    rewardType: 'frenzy', rewardMult: 3.0, clickMult: 2.2, rewardSec: 24, glow: 'rgba(245,158,11,0.95)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#0284c7"/><rect x="16" y="24" width="12" height="54" fill="#d97706" stroke="#78350f" stroke-width="1.6"/><rect x="28" y="18" width="12" height="60" fill="#f59e0b" stroke="#78350f" stroke-width="1.6"/><rect x="40" y="22" width="12" height="56" fill="#b45309" stroke="#78350f" stroke-width="1.6"/><rect x="52" y="28" width="12" height="50" fill="#d97706" stroke="#78350f" stroke-width="1.6"/><rect x="64" y="34" width="10" height="44" fill="#92400e" stroke="#451a03" stroke-width="1.6"/><path d="M8 68 Q45 60 82 68 L82 78 L8 78 Z" fill="#38bdf8"/></svg>`
+  },
+  {
+    id: 'tai_lam_islands', minStage: 17, rarity: 'mythic', weight: 7,
+    zh: '大欖涌千島湖', en: 'Thousand Island Lake HK',
+    loreZh: '麥理浩徑十段旁清景台絕景：數十座翠綠小島散落碧波之中，宛如水墨畫中的港版千島湖！',
+    loreEn: 'Dozens of emerald islets scattered across Tai Lam Chung Reservoir beside MacLehose Sec 10.',
+    passiveType: 'sps', passivePerLv: 0.075, passiveZh: '自動步速 +7.5%/等', passiveEn: 'Auto SPS +7.5%/Lv',
+    rewardType: 'steps', rewardSec: 48, glow: 'rgba(16,185,129,0.95)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#0ea5e9"/><ellipse cx="26" cy="40" rx="11" ry="6" fill="#10b981"/><ellipse cx="56" cy="34" rx="14" ry="7" fill="#059669"/><ellipse cx="44" cy="54" rx="16" ry="8" fill="#16a34a"/><ellipse cx="70" cy="56" rx="9" ry="5" fill="#10b981"/><ellipse cx="22" cy="64" rx="12" ry="6" fill="#047857"/></svg>`
+  },
+  {
+    id: 'sharp_peak', minStage: 19, rarity: 'mythic', weight: 6,
+    zh: '蚺蛇尖 468m 第一險峰', en: 'Sharp Peak 468m',
+    loreZh: '傲立西貢大浪四灣之巔的「香港第一險峰」！唯有征服碎石陡坡者方能加冕真正山王！',
+    loreEn: "Hong Kong's fiercest summit towering above Tai Long Wan—the ultimate badge of honor!",
+    passiveType: 'both', passivePerLv: 0.08, passiveZh: '自動＆點擊 +8%/等', passiveEn: 'SPS & Click +8%/Lv',
+    rewardType: 'frenzy', rewardMult: 3.4, clickMult: 2.5, rewardSec: 25, glow: 'rgba(234,88,12,0.95)',
+    svg: `<svg viewBox="0 0 90 90" width="100%" height="100%"><rect x="8" y="12" width="74" height="66" rx="12" fill="#1e3a8a"/><circle cx="24" cy="26" r="7" fill="#fef08a"/><path d="M8 78 L28 46 L45 14 L62 48 L82 78 Z" fill="#15803d" stroke="#064e3b" stroke-width="2"/><path d="M45 14 L52 46 L39 42 Z" fill="#f59e0b" opacity="0.7"/><path d="M8 68 Q45 74 82 66 L82 78 L8 78 Z" fill="#0284c7"/></svg>`
+  }
+];
+
+CARDS.push(...EXTRA_20_CARDS);
+
 
       // =========================================================
       // GAME CONSTANTS & UNIFIED SYSTEMS (IDEA 1 + 2 + 3 FUSION)
       // =========================================================
-      const SAVE_KEY = 'hk_trail_clicker_v3_ultimate_save';
-      const COST_GROWTH = 1.15;
+      const SAVE_KEY = 'hk_trail_clicker_v3_ultimate_v2_save';
+      const COST_GROWTH = 1.20;
       const BASE_OFFLINE_CAP_SEC = 43200; // 12 hours
       const BASE_OFFLINE_EFF = 0.65;
       const WEATHER_DURATION_MS = 160000;
       const TRIGS_PER_STAGE = 5;
-      const TRIG_SLAP_CD_MS = 20000;
-      const PHOTO_SNAP_CD_MS = 45000;
+      const TRIG_SLAP_CD_MS = 30000;
+      const PHOTO_SNAP_CD_MS = 60000;
       const PITY_GUARANTEE_AFTER = 3;
       const EVO_THRESHOLDS = [10, 25, 50, 100];
 
@@ -1776,42 +1961,42 @@ const PHOTOS = [
       // 6 Personal Gear Items (Idea 2 perks + Idea 3 Evolution Tiers & Milestones!)
       const GEAR_UNITS = [
         {
-          id: 'shoes', baseCost: 20, baseSps: 0.45,
+          id: 'shoes', baseCost: 25, baseSps: 0.35,
           zh: '登山跑鞋', en: 'Trail Shoes',
           perkZh: '每次點擊 +1.5 基礎步數', perkEn: '+1.5 Base Click Steps',
           evoZh: ['入門行山鞋', 'Vibram 抓地鞋', 'HOKA 緩震跑鞋', '碳板競速越野鞋', '四徑破風神靴'],
           evoEn: ['Trail Sneakers', 'Vibram Grip', 'HOKA Cushion', 'Carbon Racers', 'HK4T Apex Boots']
         },
         {
-          id: 'poles', baseCost: 175, baseSps: 2.8,
+          id: 'poles', baseCost: 280, baseSps: 2.2,
           zh: '碳纖行山杖', en: 'Trekking Poles',
           perkZh: '全隊自動效率 +0.6%/等', perkEn: '+0.6% Global SPS / Lv',
           evoZh: ['鋁合金行山杖', '雙杖四驅組', '輕量碳纖摺疊杖', '陡坡推進流', '破風神杖'],
           evoEn: ['Alloy Poles', 'Dual-Pole Drive', 'Carbon Folding', 'Steep Climb Pro', 'Mythic Poles']
         },
         {
-          id: 'vest', baseCost: 1650, baseSps: 17,
+          id: 'vest', baseCost: 3400, baseSps: 14,
           zh: '越野水袋背心', en: 'Hydration Vest',
           perkZh: '奇遇與登頂獎勵 +1.5%/等', perkEn: '+1.5% Event & Summit / Lv',
           evoZh: ['輕便行山背囊', '雙軟水壺背心', '12L 越野賽包', '極速補給戰袍', '四徑全能神裝'],
           evoEn: ['Daypack', 'Soft-Flask Vest', '12L Race Pack', 'Speed Harness', 'HK4T Pro Vest']
         },
         {
-          id: 'hat', baseCost: 15500, baseSps: 105,
+          id: 'hat', baseCost: 48000, baseSps: 92,
           zh: '防曬山系帽', en: 'Trail Sun Hat',
           perkZh: '暴擊傷害 +4%/等 · 酷熱抗性', perkEn: '+4% Crit Dmg / Lv · Heat Guard',
           evoZh: ['透氣漁夫帽', '防曬快乾鴨舌帽', '山系機能帽', '破風降溫戰帽', '山王榮耀冠'],
           evoEn: ['Bucket Hat', 'Quick-Dry Cap', 'Tech Trail Hat', 'Cooling Pro Cap', 'Peak Crown']
         },
         {
-          id: 'bottle', baseCost: 155000, baseSps: 640,
+          id: 'bottle', baseCost: 750000, baseSps: 620,
           zh: '電解質補給樽', en: 'Electrolyte Flask',
           perkZh: '離線效率 +0.5%/等 · 寶礦力加速', perkEn: '+0.5% Offline / Lv · Faster Pocari',
           evoZh: ['運動軟水樽', '冰鎮保溫壺', '雙電解質戰樽', '極地鎖溫水壺', '仙泉補給壺'],
           evoEn: ['Soft Flask', 'Insulated Bottle', 'Dual Electrolyte', 'Alpine Thermos', 'Elixir Flask']
         },
         {
-          id: 'headlamp', baseCost: 1850000, baseSps: 4600,
+          id: 'headlamp', baseCost: 14000000, baseSps: 4800,
           zh: 'GPS 夜跑頭燈', en: 'GPS Night Headlamp',
           perkZh: '照亮夜山/大霧 · 隊友效率 +1.2%/等', perkEn: 'Night Beam · +1.2% Crew / Lv',
           evoZh: ['入門 LED 頭燈', '高流明夜行燈', '破霧雙光束頭燈', 'GPS 衛星導航燈', '星鏈夜跑神燈'],
@@ -1822,27 +2007,27 @@ const PHOTOS = [
       // 5 Recruitable HK Hiking Teammates (Idea 2 Crew + Idea 1 Formations + Visible on Map!)
       const CREW_UNITS = [
         {
-          id: 'novice', baseCost: 70, baseSps: 1.3, color: '#38bdf8',
+          id: 'novice', baseCost: 110, baseSps: 1.0, color: '#38bdf8',
           zh: '晨運阿伯 & 新手', en: 'Morning Uncle & Rookie',
           descZh: '收音機太極氣場，穩步拉升自動步速', descEn: 'Tai Chi radio pacing for steady SPS'
         },
         {
-          id: 'enthusiast', baseCost: 880, baseSps: 9.5, color: '#f59e0b',
+          id: 'enthusiast', baseCost: 1850, baseSps: 8.0, color: '#f59e0b',
           zh: '打卡文青 KOL', en: 'Scenic Trail KOL',
           descZh: '提升士多奇遇、發哥合照與風景相機率', descEn: 'Boosts Golden Store, Fat Gor & Photo odds'
         },
         {
-          id: 'runner', baseCost: 13500, baseSps: 78, color: '#ef4444',
+          id: 'runner', baseCost: 36000, baseSps: 68, color: '#ef4444',
           zh: '越野跑手 Pacer', en: 'Trail Pacer',
           descZh: '高速領跑，帶動全隊步頻與連擊爆發', descEn: 'High-cadence pacing & combo synergy'
         },
         {
-          id: 'guide', baseCost: 245000, baseSps: 720, color: '#10b981',
+          id: 'guide', baseCost: 850000, baseSps: 650, color: '#10b981',
           zh: '專業山藝領隊', en: 'Pro Trail Guide',
           descZh: '光環加成全隊 +5%/人，熟知四徑捷徑', descEn: '+5% Global Aura per Guide recruited'
         },
         {
-          id: 'master', baseCost: 4800000, baseSps: 6500, color: '#8b5cf6',
+          id: 'master', baseCost: 25000000, baseSps: 6800, color: '#8b5cf6',
           zh: '四徑支援隊 CP Crew', en: 'HK4T Support Crew',
           descZh: '終極四徑支援天團，解鎖最高隊伍陣型', descEn: 'Elite HK4T checkpoint support team'
         }
@@ -1850,11 +2035,11 @@ const PHOTOS = [
 
       // 5 Expandable Base Camp Facilities (Idea 2 Base Camp + Live SVG!)
       const BASE_FACILITIES = [
-        { id: 'store',  icon: '🏪', baseCost: 500,  growth: 2.5,  zh: '裝備士多店', en: 'Trail Gear Store',   descZh: '降低裝備與隊友費用 (-4%/等，上限36%)', descEn: '-4% Gear & Crew cost / Lv (max 36%)' },
-        { id: 'gym',    icon: '🏋️', baseCost: 800,  growth: 2.45, zh: '體能訓練場', en: 'Training Ground',    descZh: '每次點擊步數永久 +22%/等',            descEn: '+22% Click Steps per Lv' },
-        { id: 'rest',   icon: '⛺', baseCost: 1100, growth: 2.45, zh: '寶礦力冰櫃站', en: 'Pocari Chill Camp', descZh: '寶礦力充能加速 +12%/等 · 上限+1(每2等)', descEn: '+12% Pocari refill · +1 Cap per 2 Lv' },
-        { id: 'club',   icon: '🚩', baseCost: 2100, growth: 2.55, zh: '香港登山會', en: 'HK Hiking Club',     descZh: '全體行山隊友 SPS 永久 +20%/等',        descEn: '+20% Crew SPS per Lv' },
-        { id: 'studio', icon: '📷', baseCost: 3200, growth: 2.6,  zh: '山野攝影室', en: 'Scenic Photo Studio', descZh: '閃卡與相簿被動加成 +15%/等',          descEn: '+15% Card & Photo bonuses / Lv' }
+        { id: 'store',  icon: '🏪', baseCost: 1200,  growth: 2.85,  zh: '裝備士多店', en: 'Trail Gear Store',   descZh: '降低裝備與隊友費用 (-4%/等，上限36%)', descEn: '-4% Gear & Crew cost / Lv (max 36%)' },
+        { id: 'gym',    icon: '🏋️', baseCost: 2400,  growth: 2.80, zh: '體能訓練場', en: 'Training Ground',    descZh: '每次點擊步數永久 +22%/等',            descEn: '+22% Click Steps per Lv' },
+        { id: 'rest',   icon: '⛺', baseCost: 4200,  growth: 2.80, zh: '寶礦力冰櫃站', en: 'Pocari Chill Camp', descZh: '寶礦力充能加速 +12%/等 · 上限+1(每2等)', descEn: '+12% Pocari refill · +1 Cap per 2 Lv' },
+        { id: 'club',   icon: '🚩', baseCost: 9500,  growth: 2.90, zh: '香港登山會', en: 'HK Hiking Club',     descZh: '全體行山隊友 SPS 永久 +20%/等',        descEn: '+20% Crew SPS per Lv' },
+        { id: 'studio', icon: '📷', baseCost: 16000, growth: 2.95,  zh: '山野攝影室', en: 'Scenic Photo Studio', descZh: '閃卡與相簿被動加成 +15%/等',          descEn: '+15% Card & Photo bonuses / Lv' }
       ];
 
       // 4 Dynamic HK Weathers (Idea 3 Counterplay + Idea 1 Modal)
@@ -1880,8 +2065,8 @@ const PHOTOS = [
         {
           id: 'hot', icon: '☀️',
           zh: '酷熱天氣警告', en: 'Very Hot Warning',
-          effectZh: '自動步數 ×0.5！飲「🥤寶礦力」反轉成 ×4.0 逆襲爆發！', effectEn: 'Auto ×0.5! Drink Pocari to REVERSE into ×4.0 Surge!',
-          shortTag: '×0.5 / 🥤×4', spsMult: 0.5, clickMult: 0.85, critAdd: 0, critDmgMult: 1, encMult: 1.0
+          effectZh: '自動步數 ×0.5！飲「🥤寶礦力」反轉成 ×3.0 逆襲爆發！', effectEn: 'Auto ×0.5! Drink Pocari to REVERSE into ×3.0 Surge!',
+          shortTag: '×0.5 / 🥤×3', spsMult: 0.5, clickMult: 0.85, critAdd: 0, critDmgMult: 1, encMult: 1.0
         }
       ];
 
@@ -1937,16 +2122,18 @@ const PHOTOS = [
         { id: 'ach_lt70',      icon: '🌅', zh: '鳳凰徑 70K 完走', en: 'Lantau 70K',       descZh: '完成鳳凰徑全部 5 關',       descEn: 'Complete Lantau Trail (70K)',    req: (s) => s.highestStage >= 11 },
         { id: 'ach_wl78',      icon: '🔥', zh: '衛奕信徑 78K 完走', en: 'Wilson 78K',     descZh: '完成衛奕信徑全部 5 關',     descEn: 'Complete Wilson Trail (78K)',    req: (s) => s.highestStage >= 16 },
         { id: 'ach_mac100',    icon: '🏆', zh: '四徑 298K 全制霸', en: '298K Finisher',   descZh: '完走四大遠足徑 20 關！',    descEn: 'Conquer all 20 Stages (298K)',   req: (s) => s.epilogueShown || s.rebirths >= 1 },
-        { id: 'ach_rebirth1',  icon: '📮', zh: '親吻綠色郵筒',   en: 'Green Postbox',     descZh: '完成 1 次香港四徑輪迴',     descEn: 'Complete 1 HK4T Rebirth',        req: (s) => s.rebirths >= 1 }
+        { id: 'ach_rebirth1',  icon: '📮', zh: '親吻綠色郵筒',   en: 'Green Postbox',     descZh: '完成 1 次香港四徑輪迴',     descEn: 'Complete 1 HK4T Rebirth',        req: (s) => s.rebirths >= 1 },
+        { id: 'ach_cards20',   icon: '🎴', zh: '半百閃卡圖鑑',   en: '20-Card Archivist', descZh: '收集 20 種不同香港山野閃卡', descEn: 'Collect 20 unique HK Cards',     req: () => getOwnedCardTypesCount() >= 20 },
+        { id: 'ach_cards35',   icon: '👑', zh: '四徑閃卡大宗師', en: '35-Card Grandmaster', descZh: '收集 35 種不同香港山野閃卡', descEn: 'Collect 35 unique HK Cards',     req: () => getOwnedCardTypesCount() >= 35 }
       ];
 
       // Build 100 Paced Upgrades (60 Gear/Crew + 20 Trail Guides + 10 Click/Gel + 10 Synergy)
       function build100Upgrades() {
         const list = [];
         // 1. 30 Gear Upgrades (5 tiers per gear)
-        const gearMults = [2, 2, 2.2, 2.5, 3];
-        const gearLvs = [1, 5, 15, 35, 70];
-        const gearCostMul = [4, 24, 150, 1200, 9500];
+        const gearMults = [1.5, 1.6, 1.75, 1.9, 2.2];
+        const gearLvs = [1, 8, 20, 40, 75];
+        const gearCostMul = [6, 48, 420, 4200, 48000];
         for (const g of GEAR_UNITS) {
           for (let i = 0; i < 5; i++) {
             list.push({
@@ -1959,9 +2146,9 @@ const PHOTOS = [
           }
         }
         // 2. 30 Crew Upgrades (6 tiers per crew)
-        const crewMults = [2, 2, 2.2, 2.5, 2.8, 3.2];
-        const crewLvs = [1, 5, 12, 25, 50, 85];
-        const crewCostMul = [5, 30, 180, 1350, 11000, 85000];
+        const crewMults = [1.5, 1.6, 1.75, 1.9, 2.1, 2.4];
+        const crewLvs = [1, 8, 18, 35, 60, 95];
+        const crewCostMul = [8, 60, 540, 5200, 58000, 650000];
         for (const c of CREW_UNITS) {
           for (let i = 0; i < 6; i++) {
             list.push({
@@ -1976,41 +2163,41 @@ const PHOTOS = [
         // 3. 20 Trail Section Guides (1 per stage)
         for (const st of STAGES) {
           list.push({
-            id: `ust_${st.stage}`, type: 'global_mult', value: 1.25,
-            cost: Math.max(80, Math.round(st.goal * 0.45)),
+            id: `ust_${st.stage}`, type: 'global_mult', value: 1.12,
+            cost: Math.max(180, Math.round(st.goal * 0.72)),
             reqType: 'stage', reqLv: st.stage,
             zh: `${st.zh.split('·')[0]} 路線攻略`, en: `Stage ${st.stage} Field Guide`,
-            effZh: '全體步速 ×1.25', effEn: 'All SPS ×1.25'
+            effZh: '全體步速 ×1.12', effEn: 'All SPS ×1.12'
           });
         }
         // 4. 10 Click & Gel Upgrades
         const clickDefs = [
-          { id: 'uck_1', type: 'click_mult', value: 2,    cost: 60,        reqStage: 1,  zh: '步頻節拍器',     en: 'Cadence Metronome',  effZh: '點擊步數 ×2',           effEn: 'Click Steps ×2' },
-          { id: 'uck_2', type: 'click_sps',  value: 0.02, cost: 450,       reqStage: 2,  zh: '上下坡借力術',   en: 'Gravity Stride',     effZh: '每次點擊 +2% SPS',      effEn: 'Click +2% SPS' },
-          { id: 'uck_3', type: 'gel_tier',   value: 1,    cost: 1800,      reqStage: 3,  zh: '維他檸茶特飲',   en: 'VLT Surge Upgrade',  effZh: '能量技能升至 Lv.2 (×3.0)', effEn: 'Surge Skill Lv.2 (×3.0)' },
-          { id: 'uck_4', type: 'click_mult', value: 2.5,  cost: 9500,      reqStage: 5,  zh: '前掌落地跑法',   en: 'Forefoot Strike',    effZh: '點擊步數 ×2.5',         effEn: 'Click Steps ×2.5' },
-          { id: 'uck_5', type: 'click_sps',  value: 0.03, cost: 48000,     reqStage: 7,  zh: '大嶼山長坡耐力', en: 'Lantau Climb Drive', effZh: '每次點擊 +3% SPS',      effEn: 'Click +3% SPS' },
-          { id: 'uck_6', type: 'gel_tier',   value: 2,    cost: 240000,    reqStage: 9,  zh: '山頂豆花補給',   en: 'Summit Tofu Boost',  effZh: '能量技能升至 Lv.3 (×3.8)', effEn: 'Surge Skill Lv.3 (×3.8)' },
-          { id: 'uck_7', type: 'click_mult', value: 3,    cost: 1200000,   reqStage: 12, zh: '孖崗天梯爆發腿', en: 'Twins Stair Power',  effZh: '點擊步數 ×3',           effEn: 'Click Steps ×3' },
-          { id: 'uck_8', type: 'click_sps',  value: 0.04, cost: 6800000,   reqStage: 14, zh: '夜山破風步伐',   en: 'Night Wind Stride',  effZh: '每次點擊 +4% SPS',      effEn: 'Click +4% SPS' },
-          { id: 'uck_9', type: 'gel_tier',   value: 3,    cost: 42000000,  reqStage: 16, zh: '蓮姐燒賣能量秘方', en: 'Lin Jie Siu Mai Fuel', effZh: '能量技能升至 MAX (×4.5)', effEn: 'Surge Skill MAX (×4.5)' },
-          { id: 'uck_10', type: 'click_mult', value: 4,   cost: 280000000, reqStage: 18, zh: '大帽山雲巔神步', en: 'Tai Mo Shan Godstep', effZh: '點擊步數 ×4',          effEn: 'Click Steps ×4' }
+          { id: 'uck_1', type: 'click_mult', value: 1.6,  cost: 120,         reqStage: 1,  zh: '步頻節拍器',     en: 'Cadence Metronome',  effZh: '點擊步數 ×1.6',         effEn: 'Click Steps ×1.6' },
+          { id: 'uck_2', type: 'click_sps',  value: 0.015, cost: 1600,       reqStage: 2,  zh: '上下坡借力術',   en: 'Gravity Stride',     effZh: '每次點擊 +1.5% SPS',    effEn: 'Click +1.5% SPS' },
+          { id: 'uck_3', type: 'gel_tier',   value: 1,    cost: 22000,       reqStage: 3,  zh: '維他檸茶特飲',   en: 'VLT Surge Upgrade',  effZh: '能量技能升至 Lv.2 (×2.4)', effEn: 'Surge Skill Lv.2 (×2.4)' },
+          { id: 'uck_4', type: 'click_mult', value: 1.8,  cost: 420000,      reqStage: 5,  zh: '前掌落地跑法',   en: 'Forefoot Strike',    effZh: '點擊步數 ×1.8',         effEn: 'Click Steps ×1.8' },
+          { id: 'uck_5', type: 'click_sps',  value: 0.02, cost: 18000000,    reqStage: 7,  zh: '大嶼山長坡耐力', en: 'Lantau Climb Drive', effZh: '每次點擊 +2% SPS',      effEn: 'Click +2% SPS' },
+          { id: 'uck_6', type: 'gel_tier',   value: 2,    cost: 1200000000,  reqStage: 9,  zh: '山頂豆花補給',   en: 'Summit Tofu Boost',  effZh: '能量技能升至 Lv.3 (×2.8)', effEn: 'Surge Skill Lv.3 (×2.8)' },
+          { id: 'uck_7', type: 'click_mult', value: 2.0,  cost: 180000000000, reqStage: 12, zh: '孖崗天梯爆發腿', en: 'Twins Stair Power',  effZh: '點擊步數 ×2.0',         effEn: 'Click Steps ×2.0' },
+          { id: 'uck_8', type: 'click_sps',  value: 0.025, cost: 4e14,       reqStage: 14, zh: '夜山破風步伐',   en: 'Night Wind Stride',  effZh: '每次點擊 +2.5% SPS',    effEn: 'Click +2.5% SPS' },
+          { id: 'uck_9', type: 'gel_tier',   value: 3,    cost: 9e16,        reqStage: 16, zh: '蓮姐燒賣能量秘方', en: 'Lin Jie Siu Mai Fuel', effZh: '能量技能升至 MAX (×3.2)', effEn: 'Surge Skill MAX (×3.2)' },
+          { id: 'uck_10', type: 'click_mult', value: 2.5, cost: 2.5e19,      reqStage: 18, zh: '大帽山雲巔神步', en: 'Tai Mo Shan Godstep', effZh: '點擊步數 ×2.5',         effEn: 'Click Steps ×2.5' }
         ];
         for (const ck of clickDefs) {
           list.push({ ...ck, reqType: 'stage', reqLv: ck.reqStage });
         }
         // 5. 10 Synergy Upgrades
         const synDefs = [
-          { id: 'usy_1', type: 'syn_gear',  value: 0.008, cost: 1200,      reqStage: 2,  zh: '裝備輕量化協同', en: 'Ultralight Synergy', effZh: '每級裝備 +0.8% 全體 SPS', effEn: '+0.8% SPS per Gear Lv' },
-          { id: 'usy_2', type: 'card_amp',  value: 1.35,  cost: 5500,      reqStage: 4,  zh: '山野閃卡護貝套', en: 'Holo Card Sleeves',  effZh: '所有閃卡效果 ×1.35',      effEn: 'All Card bonuses ×1.35' },
-          { id: 'usy_3', type: 'syn_crew',  value: 0.012, cost: 28000,     reqStage: 6,  zh: '四徑隊友默契',   en: 'Squad Chemistry',    effZh: '每位隊友 +1.2% 全體 SPS', effEn: '+1.2% SPS per Teammate' },
-          { id: 'usy_4', type: 'syn_cards', value: 0.04,  cost: 140000,    reqStage: 8,  zh: '圖鑑達人光環',   en: 'Archivist Aura',     effZh: '每張閃卡/相片 +4% SPS',   effEn: '+4% SPS per Card/Photo' },
-          { id: 'usy_5', type: 'crew_all',  value: 1.5,   cost: 750000,    reqStage: 10, zh: '香港行山總會認證', en: 'HK Hiking Union',  effZh: '全體隊友 SPS ×1.5',       effEn: 'All Crew SPS ×1.5' },
-          { id: 'usy_6', type: 'syn_base',  value: 0.03,  cost: 3800000,   reqStage: 12, zh: '大本營後勤網',   en: 'Base Logistics',     effZh: '每級基地 +3% 全體 SPS',   effEn: '+3% SPS per Base Lv' },
-          { id: 'usy_7', type: 'card_amp',  value: 1.5,   cost: 22000000,  reqStage: 14, zh: '珍藏相冊裝幀',   en: 'Collector Edition',  effZh: '所有閃卡效果 ×1.5',       effEn: 'All Card bonuses ×1.5' },
-          { id: 'usy_8', type: 'syn_stages', value: 0.06, cost: 135000000, reqStage: 16, zh: '四徑經驗傳承',   en: 'Four-Trails Wisdom', effZh: '每過一關 +6% 全體 SPS',   effEn: '+6% SPS per Stage' },
-          { id: 'usy_9', type: 'crew_all',  value: 2.0,   cost: 850000000, reqStage: 18, zh: '全港跑山大聯盟', en: 'HK Trail Alliance',  effZh: '全體隊友 SPS ×2.0',       effEn: 'All Crew SPS ×2.0' },
-          { id: 'usy_10', type: 'global_mult', value: 2.5, cost: 4500000000, reqStage: 19, zh: '破風四徑終極領悟', en: 'HK4T Final Mastery', effZh: '全體步速 ×2.5！',      effEn: 'All SPS ×2.5!' }
+          { id: 'usy_1', type: 'syn_gear',  value: 0.005, cost: 4500,       reqStage: 2,  zh: '裝備輕量化協同', en: 'Ultralight Synergy', effZh: '每級裝備 +0.5% 全體 SPS', effEn: '+0.5% SPS per Gear Lv' },
+          { id: 'usy_2', type: 'card_amp',  value: 1.20,  cost: 120000,     reqStage: 4,  zh: '山野閃卡護貝套', en: 'Holo Card Sleeves',  effZh: '所有閃卡效果 ×1.20',      effEn: 'All Card bonuses ×1.20' },
+          { id: 'usy_3', type: 'syn_crew',  value: 0.008, cost: 8500000,    reqStage: 6,  zh: '四徑隊友默契',   en: 'Squad Chemistry',    effZh: '每位隊友 +0.8% 全體 SPS', effEn: '+0.8% SPS per Teammate' },
+          { id: 'usy_4', type: 'syn_cards', value: 0.025, cost: 6e8,        reqStage: 8,  zh: '圖鑑達人光環',   en: 'Archivist Aura',     effZh: '每張閃卡/相片 +2.5% SPS', effEn: '+2.5% SPS per Card/Photo' },
+          { id: 'usy_5', type: 'crew_all',  value: 1.35,  cost: 4.5e10,     reqStage: 10, zh: '香港行山總會認證', en: 'HK Hiking Union',  effZh: '全體隊友 SPS ×1.35',      effEn: 'All Crew SPS ×1.35' },
+          { id: 'usy_6', type: 'syn_base',  value: 0.02,  cost: 5e12,       reqStage: 12, zh: '大本營後勤網',   en: 'Base Logistics',     effZh: '每級基地 +2% 全體 SPS',   effEn: '+2% SPS per Base Lv' },
+          { id: 'usy_7', type: 'card_amp',  value: 1.30,  cost: 6e14,       reqStage: 14, zh: '珍藏相冊裝幀',   en: 'Collector Edition',  effZh: '所有閃卡效果 ×1.30',      effEn: 'All Card bonuses ×1.30' },
+          { id: 'usy_8', type: 'syn_stages', value: 0.04, cost: 1.2e17,     reqStage: 16, zh: '四徑經驗傳承',   en: 'Four-Trails Wisdom', effZh: '每過一關 +4% 全體 SPS',   effEn: '+4% SPS per Stage' },
+          { id: 'usy_9', type: 'crew_all',  value: 1.55,  cost: 2.5e19,     reqStage: 18, zh: '全港跑山大聯盟', en: 'HK Trail Alliance',  effZh: '全體隊友 SPS ×1.55',      effEn: 'All Crew SPS ×1.55' },
+          { id: 'usy_10', type: 'global_mult', value: 1.8, cost: 4e20,      reqStage: 19, zh: '破風四徑終極領悟', en: 'HK4T Final Mastery', effZh: '全體步速 ×1.8！',      effEn: 'All SPS ×1.8!' }
         ];
         for (const sy of synDefs) {
           list.push({ ...sy, reqType: 'stage', reqLv: sy.reqStage });
@@ -2121,7 +2308,7 @@ const PHOTOS = [
       function formatNum(n) {
         if (!Number.isFinite(n) || n < 0) return '0';
         if (n < 1000) return Math.floor(n).toLocaleString('en-US');
-        const units = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx'];
+        const units = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No'];
         let u = -1, v = n;
         while (v >= 1000 && u < units.length - 1) { v /= 1000; u++; }
         return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + units[u];
@@ -2176,7 +2363,7 @@ const PHOTOS = [
 
       function getGearEvoMult(lv) {
         const t = getGearEvoTier(lv);
-        return [1, 1.8, 3.6, 8.0, 20.0][t] || 1;
+        return [1, 1.5, 2.5, 4.5, 9.0][t] || 1;
       }
 
       function getGearDisplayName(g, lv) {
@@ -2253,7 +2440,7 @@ const PHOTOS = [
         for (const c of CARDS) {
           const lv = getCardLevel(c.id);
           if (lv <= 0) continue;
-          const v = c.passivePerLv * lv * amp;
+          const v = c.passivePerLv * Math.pow(lv, 0.85) * amp * 0.72;
           if (c.passiveType === 'sps') sps += v;
           else if (c.passiveType === 'spc') spc += v;
           else if (c.passiveType === 'offline') offline += v;
@@ -2263,18 +2450,18 @@ const PHOTOS = [
         }
         // Each Scenic Photo type gives +6% SPS & +4% SPC (amplified by Photo Studio!)
         const photoTypes = getOwnedPhotoTypesCount();
-        sps += photoTypes * 0.06 * amp;
-        spc += photoTypes * 0.04 * amp;
+        sps += photoTypes * 0.04 * amp;
+        spc += photoTypes * 0.03 * amp;
         return { sps, spc, offline, crit, critDmg };
       }
 
       function getTeamFormationInfo() {
         const types = CREW_UNITS.filter((c) => (state.crew[c.id] || 0) > 0).length;
         const tot = getTotalCrewCount();
-        if (types >= 5 && tot >= 25) return { mult: 1.75, zh: '🏆 四徑破風天團 ×1.75', en: '🏆 HK4T Apex Squad ×1.75' };
-        if (types >= 4 && tot >= 12) return { mult: 1.45, zh: '🚩 專業遠征隊 ×1.45', en: '🚩 Pro Expedition ×1.45' };
-        if (types >= 3 && tot >= 6)  return { mult: 1.25, zh: '🥾 黃金行山陣 ×1.25', en: '🥾 Golden Formation ×1.25' };
-        if (types >= 2 && tot >= 2)  return { mult: 1.12, zh: '👥 結伴山友組 ×1.12', en: '👥 Trail Buddies ×1.12' };
+        if (types >= 5 && tot >= 25) return { mult: 1.50, zh: '🏆 四徑破風天團 ×1.50', en: '🏆 HK4T Apex Squad ×1.50' };
+        if (types >= 4 && tot >= 12) return { mult: 1.32, zh: '🚩 專業遠征隊 ×1.32', en: '🚩 Pro Expedition ×1.32' };
+        if (types >= 3 && tot >= 6)  return { mult: 1.18, zh: '🥾 黃金行山陣 ×1.18', en: '🥾 Golden Formation ×1.18' };
+        if (types >= 2 && tot >= 2)  return { mult: 1.08, zh: '👥 結伴山友組 ×1.08', en: '👥 Trail Buddies ×1.08' };
         return { mult: 1.0, zh: '', en: '' };
       }
 
@@ -2378,7 +2565,7 @@ const PHOTOS = [
       function getWeatherMultipliers() {
         const w = getWeatherObj();
         if (w.id === 'hot' && isHeatReversed()) {
-          return { sps: 4.0, click: 2.5, critAdd: 0.12, critDmgMult: 1.4 };
+          return { sps: 3.0, click: 2.0, critAdd: 0.10, critDmgMult: 1.3 };
         }
         // Sun Trail Hat softens Very Hot penalty slightly!
         if (w.id === 'hot') {
@@ -2453,10 +2640,10 @@ const PHOTOS = [
         for (const u of UPGRADES) if (u.type === 'gel_tier' && hasUpgrade(u.id)) tier = Math.max(tier, u.value);
         const cdScale = Math.max(0.55, 1 - getSkillLv('sk_pocari') * 0.08);
         const defs = [
-          { mult: 2.5, clickMult: 1.8, sec: 15, cdMs: 75000 },
-          { mult: 3.0, clickMult: 2.0, sec: 17, cdMs: 70000 },
-          { mult: 3.8, clickMult: 2.3, sec: 19, cdMs: 65000 },
-          { mult: 4.5, clickMult: 2.6, sec: 22, cdMs: 60000 }
+          { mult: 2.0, clickMult: 1.5, sec: 14, cdMs: 95000 },
+          { mult: 2.4, clickMult: 1.7, sec: 16, cdMs: 90000 },
+          { mult: 2.8, clickMult: 1.9, sec: 18, cdMs: 85000 },
+          { mult: 3.2, clickMult: 2.1, sec: 20, cdMs: 80000 }
         ];
         const d = defs[tier] || defs[0];
         return { ...d, cdMs: Math.round(d.cdMs * cdScale) };
@@ -2468,7 +2655,7 @@ const PHOTOS = [
 
       function getPocariRefillMs() {
         const speed = 1 + (state.base.rest || 0) * 0.12 + (state.gear.bottle || 0) * 0.015;
-        return Math.max(18000, Math.round(52000 / speed));
+        return Math.max(25000, Math.round(75000 / speed));
       }
 
       function getPendingMedals() {
@@ -2659,24 +2846,24 @@ const PHOTOS = [
           activeBuffs = activeBuffs.filter((b) => b.id !== 'pocari_heat');
           activeBuffs.push({
             id: 'pocari_heat', sky: true,
-            zh: '🥤 酷熱逆襲 ×4.0', en: '🥤 Heat Reversal ×4.0',
-            spsMult: 1, clickMult: 1, endsAt: now + 22000
+            zh: '🥤 酷熱逆襲 ×3.0', en: '🥤 Heat Reversal ×3.0',
+            spsMult: 1, clickMult: 1, endsAt: now + 20000
           });
           playSummitFanfare();
           showToast(
             `🥤 ${pair('酷熱警告逆襲爆發！', 'Very Hot Heat Reversal!')}`,
-            pair('寶礦力將 ×0.5 罰則反轉成 ×4.0 極速 (22秒)！', 'Reversed heat penalty into ×4.0 Surge (22s)!'),
+            pair('寶礦力將 ×0.5 罰則反轉成 ×3.0 極速 (20秒)！', 'Reversed heat penalty into ×3.0 Surge (20s)!'),
             'sky'
           );
         } else {
           activeBuffs = activeBuffs.filter((b) => b.id !== 'pocari');
           activeBuffs.push({
             id: 'pocari', sky: true,
-            zh: '🥤 寶礦力 ×2.2', en: '🥤 Pocari ×2.2',
-            spsMult: 2.2, clickMult: 1.3, endsAt: now + 18000
+            zh: '🥤 寶礦力 ×1.8', en: '🥤 Pocari ×1.8',
+            spsMult: 1.8, clickMult: 1.25, endsAt: now + 15000
           });
           playBuySfx();
-          showToast(`🥤 ${pair('寶礦力電解質爆發！', 'Pocari Electrolyte Surge!')}`, 'SPS ×2.2 · Click ×1.3 (18s)', 'sky');
+          showToast(`🥤 ${pair('寶礦力電解質爆發！', 'Pocari Electrolyte Surge!')}`, 'SPS ×1.8 · Click ×1.25 (15s)', 'sky');
         }
         renderDynamicUI(true);
       }
@@ -2687,15 +2874,15 @@ const PHOTOS = [
         const now = Date.now();
         if (now < teaCdUntil) return;
         const cdScale = Math.max(0.55, 1 - getSkillLv('sk_pocari') * 0.08);
-        teaCdUntil = now + Math.round(60000 * cdScale);
+        teaCdUntil = now + Math.round(85000 * cdScale);
         activeBuffs = activeBuffs.filter((b) => b.id !== 'tea');
         activeBuffs.push({
           id: 'tea',
-          zh: '🍵 五花茶暴擊 ×4.5', en: '🍵 5-Flower Crit ×4.5',
-          spsMult: 1.2, clickMult: 4.5, critAdd: 0.30, endsAt: now + 18000
+          zh: '🍵 五花茶暴擊 ×3.0', en: '🍵 5-Flower Crit ×3.0',
+          spsMult: 1.15, clickMult: 3.0, critAdd: 0.25, endsAt: now + 15000
         });
         playBuySfx();
-        showToast(`🍵 ${pair('涼茶五花茶清熱暴擊！', '5-Flower Tea Crit Burst!')}`, 'Click ×4.5 · Crit +30% (18s)', 'amber');
+        showToast(`🍵 ${pair('涼茶五花茶清熱暴擊！', '5-Flower Tea Crit Burst!')}`, 'Click ×3.0 · Crit +25% (15s)', 'amber');
         renderDynamicUI(true);
       }
 
@@ -2765,7 +2952,7 @@ const PHOTOS = [
       function pickRandomCard() {
         const pool = getEligibleCards();
         const unowned = pool.filter((c) => getCardLevel(c.id) === 0);
-        if (unowned.length > 0 && (pityCounter >= PITY_GUARANTEE_AFTER || Math.random() < 0.55)) {
+        if (unowned.length > 0 && (pityCounter >= PITY_GUARANTEE_AFTER || Math.random() < 0.65)) {
           pityCounter = 0;
           return unowned[Math.floor(Math.random() * unowned.length)];
         }
@@ -2814,10 +3001,10 @@ const PHOTOS = [
         if (activeEncounter || activeRaid || isPaused) return;
         const roll = Math.random();
         let kind = 'store';
-        if (roll < 0.15 && state.stage >= 2) kind = 'fat_gor';
-        else if (roll < 0.34 && state.stage >= 2) kind = 'raid';
-        else if (roll < 0.50) kind = 'cow_photo';
-        else if (roll < 0.62) kind = 'shortcut';
+        if (roll < 0.12 && state.stage >= 2) kind = 'fat_gor';
+        else if (roll < 0.28 && state.stage >= 2) kind = 'raid';
+        else if (roll < 0.40) kind = 'cow_photo';
+        else if (roll < 0.48) kind = 'shortcut';
 
         const defs = {
           store:     { icon: '🧋', zh: '士多閃卡奇遇！', en: 'Golden Store!', raid: false },
@@ -3409,7 +3596,7 @@ const PHOTOS = [
 
       function renderStaticLabels() {
         setText($('brand-title'), pair('香港四徑・破風山王', 'HK Trail Clicker Ultimate'));
-        setText($('brand-sub'), pair('298K 融合版 · 低熱省電引擎', '298K Fusion · Low-Heat Engine'));
+        setText($('brand-sub'), pair('298K 耐玩版 v2 · 40閃卡 · 低熱省電', '298K v2 · 40 Cards · Low-Heat'));
         setText($('lbl-pace'), pair('行山步數', 'TRAIL PACE'));
         setText($('lbl-sps'), pair('自動步速', 'AUTO SPS'));
         setText($('lbl-spc'), pair('每次點擊', 'PER CLICK'));
@@ -3485,10 +3672,10 @@ const PHOTOS = [
         const w = getWeatherObj();
         const rev = w.id === 'hot' && isHeatReversed();
         const el = $('weather-pill');
-        setText(el, rev ? `🥤 ${pair('酷熱逆襲 ×4', 'Heat Rev ×4')}` : `${w.icon} ${pair(w.zh, w.en, ' ')} (${w.shortTag})`);
+        setText(el, rev ? `🥤 ${pair('酷熱逆襲 ×3', 'Heat Rev ×3')}` : `${w.icon} ${pair(w.zh, w.en, ' ')} (${w.shortTag})`);
         el.classList.toggle('hot-warn', w.id === 'hot' && !rev);
         el.classList.toggle('heat-rev', rev);
-        setText($('diorama-weather-tag'), rev ? '🥤 ×4.0' : `${w.icon} ${w.shortTag}`);
+        setText($('diorama-weather-tag'), rev ? '🥤 ×3.0' : `${w.icon} ${w.shortTag}`);
       }
 
       function ensureFourTrailsTracker() {
@@ -3761,7 +3948,7 @@ const PHOTOS = [
                   <button type="button" data-inspect-photo="${p.id}" class="collect-card${cnt > 0 ? ` rarity-${p.rarity}` : ' locked'}">
                     <div class="collect-art">${cnt > 0 ? p.svg : '<span style="font-size:18px;">📷</span>'}</div>
                     <div class="collect-name truncate">${cnt > 0 ? pair(p.zh, p.en) : `Stage ${p.minStage}+`}</div>
-                    <div class="collect-sub truncate">${cnt > 0 ? `×${cnt} · +6% SPS` : pair('影相打卡解鎖', 'Snap to unlock')}</div>
+                    <div class="collect-sub truncate">${cnt > 0 ? `×${cnt} · +4% SPS` : pair('影相打卡解鎖', 'Snap to unlock')}</div>
                   </button>
                 `;
               }).join('')}</div>
