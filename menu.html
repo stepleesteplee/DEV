@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mini Games Hub</title>
+  <style>
+    :root {
+      --blue-header: #0A74DA;
+      --blue-header-dark: #0657A8;
+      --bg-cream: #FAF6EE;
+      --card-white: #FFFFFF;
+      --text-dark: #1E2430;
+      --text-muted: #64748B;
+      --nav-blue: #1565C0;
+      --nav-active: #F59E0B;
+      --border-soft: #E6DFD3;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    #app {
+      width: 100%;
+      height: 100dvh;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: var(--bg-cream);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.06);
+      position: relative;
+    }
+
+    /* 1. 頂部藍色狀態列（含返回 index.html 按鈕與 4 個狀態元素） */
+    .top-header {
+      background: linear-gradient(180deg, var(--blue-header) 0%, #1182EE 100%);
+      padding: calc(12px + var(--safe-top)) 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .top-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -14px;
+      height: 16px;
+      background-color: var(--bg-cream);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+    }
+
+    .back-index-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: #0657A8;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+      flex-shrink: 0;
+      transition: transform 0.1s ease;
+    }
+
+    .stat-pill {
+      background: #FFFFFF;
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 10px 0 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--text-dark);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+      min-width: 66px;
+      justify-content: space-between;
+    }
+
+    .stat-badge-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .menu-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+      flex-shrink: 0;
+      transition: transform 0.1s ease;
+    }
+
+    .back-index-btn:active, .menu-circle-btn:active, .game-card:active, .nav-item:active {
+      transform: scale(0.96);
+    }
+
+    @media (max-width: 350px) {
+      .top-header { padding-left: 10px; padding-right: 10px; gap: 4px; }
+      .stat-pill { min-width: 58px; padding-right: 8px; font-size: 12px; }
+      .back-index-btn { padding: 0 9px; font-size: 12px; }
+    }
+
+    /* 2. 中央 8 個遊戲方格網格（自動填滿可用視窗高度，絕無上下捲動） */
+    .games-stage {
+      flex: 1;
+      min-height: 0;
+      padding: 12px 14px 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 11px;
+    }
+
+    /* 橫向平板或 Notebook 寬螢幕自動切換為 4×2 排列，大幅釋放卡片高度 */
+    @media (min-width: 680px) and (orientation: landscape) {
+      #app { max-width: 1120px; }
+      .games-stage {
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        padding: 18px 24px;
+        gap: 16px;
+      }
+    }
+
+    .game-card {
+      background: var(--card-white);
+      border-radius: 18px;
+      border: 1.5px solid var(--border-soft);
+      box-shadow: 0 4px 12px rgba(30, 36, 48, 0.05), 0 2px 0 rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(4px, 1.2vh, 12px);
+      text-decoration: none;
+      color: var(--text-dark);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      padding: clamp(6px, 1.2vh, 14px);
+      container-type: size;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    @media (hover: hover) {
+      .game-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(30, 36, 48, 0.1), 0 2px 0 rgba(0, 0, 0, 0.04);
+      }
+    }
+
+    /* 各遊戲專屬柔和高質感底紋 */
+    .game-card.card-number {
+      background:
+        linear-gradient(135deg, rgba(255, 248, 225, 0.92) 0%, rgba(255, 255, 255, 0.96) 65%, rgba(227, 242, 253, 0.9) 100%),
+        repeating-linear-gradient(0deg, transparent, transparent 17px, rgba(0,0,0,0.03) 18px),
+        repeating-linear-gradient(90deg, transparent, transparent 17px, rgba(0,0,0,0.03) 18px);
+      border-color: #F6D365;
+    }
+
+    .game-card.card-gems {
+      background: linear-gradient(135deg, rgba(232, 244, 253, 0.95) 0%, rgba(255, 255, 255, 0.97) 60%, rgba(243, 232, 255, 0.9) 100%);
+      border-color: #93C5FD;
+    }
+
+    .game-card.card-lotus {
+      background: linear-gradient(135deg, rgba(253, 242, 248, 0.95) 0%, rgba(255, 255, 255, 0.97) 60%, rgba(240, 253, 244, 0.9) 100%);
+      border-color: #F9A8D4;
+    }
+
+    .game-card.card-panda {
+      background: linear-gradient(135deg, rgba(240, 253, 244, 0.95) 0%, rgba(255, 255, 255, 0.97) 60%, rgba(220, 252, 231, 0.9) 100%);
+      border-color: #86EFAC;
+    }
+
+    .game-card.card-libra {
+      background: linear-gradient(135deg, rgba(255, 247, 237, 0.95) 0%, rgba(255, 255, 255, 0.97) 55%, rgba(239, 246, 255, 0.92) 100%);
+      border-color: #FDBA74;
+    }
+
+    .game-card.card-sums {
+      background: linear-gradient(135deg, rgba(254, 252, 232, 0.95) 0%, rgba(255, 255, 255, 0.97) 60%, rgba(241, 245, 249, 0.92) 100%);
+      border-color: #FDE047;
+    }
+
+    .game-card.card-sushi {
+      background: linear-gradient(135deg, rgba(240, 253, 250, 0.95) 0%, rgba(255, 255, 255, 0.97) 60%, rgba(255, 241, 242, 0.9) 100%);
+      border-color: #5EEAD4;
+    }
+
+    .game-card.card-placeholder {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7F4ED 100%);
+    }
+
+    .card-corner-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: clamp(22px, 3vh, 28px);
+      height: clamp(22px, 3vh, 28px);
+      border-radius: 50%;
+      background: #FFF3E0;
+      border: 1.5px solid #FF8A65;
+      color: #E64A19;
+      font-size: clamp(10px, 1.4vh, 13px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 響應式圖形容器：手機、平板、Notebook 皆按卡片比例自動放大並保留安全邊距 */
+    .card-icon-box {
+      width: clamp(46px, min(50cqmin, 12.5vh), 124px);
+      height: clamp(46px, min(50cqmin, 12.5vh), 124px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-icon-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card-label {
+      font-size: clamp(14px, min(14cqmin, 2.5vh), 21px);
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: var(--text-dark);
+      line-height: 1.1;
+    }
+
+    .card-placeholder .card-label {
+      color: #475569;
+    }
+
+    /* 3. 底部白色導航欄（4 個可按按鈕，左下 Home 黃色代表當前位置） */
+    .bottom-nav {
+      background: #FFFFFF;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 8px 12px calc(8px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+      flex-shrink: 0;
+      height: calc(64px + var(--safe-bottom));
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+      height: 100%;
+      color: var(--nav-blue);
+    }
+
+    .nav-item.active {
+      color: var(--nav-active);
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .nav-item:not(.active) .nav-label {
+      display: none;
+    }
+
+    .free-tag {
+      position: absolute;
+      top: 0px;
+      background: #F57C00;
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 99px;
+      line-height: 1.2;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+
+    /* 輕量提示浮層 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(76px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(30, 36, 48, 0.92);
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- 頂部藍色狀態列（左側新增返回 index.html 按鈕） -->
+  <header class="top-header">
+    <!-- 返回主目錄按鈕 -->
+    <a href="./index.html" class="back-index-btn" id="btn-back-index" aria-label="返回主目錄" title="返回 index.html">← 主目錄</a>
+
+    <!-- 左 1：玩家總等級 -->
+    <div class="stat-pill" title="已解鎖總關卡進度">
+      <div class="stat-badge-icon" style="background:#E3F2FD;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="8" height="8" rx="2" fill="#1E88E5"/>
+          <rect x="13" y="3" width="8" height="8" rx="2" fill="#FFB300"/>
+          <rect x="3" y="13" width="8" height="8" rx="2" fill="#43A047"/>
+          <circle cx="17" cy="17" r="4" fill="#FB8C00"/>
+        </svg>
+      </div>
+      <span id="stat-level">1</span>
+    </div>
+
+    <!-- 左 2：連勝火焰 -->
+    <div class="stat-pill" title="無提示連勝">
+      <div class="stat-badge-icon" style="background:#FFF3E0;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="#F57C00">
+          <path d="M13.5 2C13.5 2 15 5.5 12 8.5C10.5 10 9 9 9 9C9 9 6 11.5 6 15.5C6 19.1 8.9 22 12.5 22C16.1 22 19 19.1 19 15.5C19 11.2 15.8 6.5 13.5 2Z"/>
+        </svg>
+      </div>
+      <span id="stat-streak">1</span>
+    </div>
+
+    <!-- 右 2：總金幣（自動彙整所有小遊戲存檔金幣） -->
+    <div class="stat-pill" title="金幣總額">
+      <div class="stat-badge-icon" style="background:#FFF8E1;">
+        <svg width="18" height="18" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" fill="#FFB300"/>
+          <circle cx="12" cy="12" r="7" fill="#FFD54F"/>
+          <text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#B45309">$</text>
+        </svg>
+      </div>
+      <span id="stat-coins">2500</span>
+    </div>
+
+    <!-- 右 1：選單按鈕 -->
+    <button class="menu-circle-btn" id="btn-top-menu" aria-label="設定選單">
+      <svg width="17" height="17" viewBox="0 0 24 24" stroke="#1565C0" stroke-width="3" stroke-linecap="round">
+        <line x1="4" y1="7" x2="20" y2="7"/>
+        <line x1="4" y1="12" x2="20" y2="12"/>
+        <line x1="4" y1="17" x2="20" y2="17"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- 中央 8 個遊戲方格 -->
+  <main class="games-stage">
+    <!-- Icon 1：Number -> number-trail.html -->
+    <a href="number-trail.html" class="game-card card-number" aria-label="開啟 Number 數字尋徑遊戲">
+      <span class="card-corner-badge" title="可遊玩">▶</span>
+      <div class="card-icon-box">
+        <svg viewBox="0 0 64 64" fill="none">
+          <rect x="4" y="4" width="56" height="56" rx="15" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+          <line x1="32" y1="8" x2="32" y2="56" stroke="#E2E8F0" stroke-width="2"/>
+          <line x1="8" y1="32" x2="56" y2="32" stroke="#E2E8F0" stroke-width="2"/>
+          <path d="M19 45 L19 19 L45 19 L45 45" stroke="#2196F3" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="19" cy="45" r="10.5" fill="#FFB300" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="19" y="49.5" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">1</text>
+          <circle cx="19" cy="19" r="9.5" fill="#1976D2" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="19" y="23" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="900">2</text>
+          <circle cx="45" cy="45" r="10.5" fill="#5D4037" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="45" y="49.5" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">3</text>
+        </svg>
+      </div>
+      <span class="card-label">Number</span>
+    </a>
+
+    <!-- Icon 2 (game2)：Gems -> gems.html -->
+    <a href="gems.html" class="game-card card-gems" aria-label="開啟 Gems 寶石拼圖遊戲">
+      <div class="card-icon-box">
+        <svg viewBox="0 0 64 64" fill="none">
+          <rect x="6" y="6" width="24" height="24" rx="6" fill="#FCE883"/>
+          <polygon points="8,6 28,6 24,10 12,10" fill="#FFF8CC"/>
+          <polygon points="12,26 24,26 28,30 8,30" fill="#C9B04B"/>
+          <rect x="34" y="6" width="24" height="24" rx="6" fill="#CEB5F8"/>
+          <polygon points="36,6 56,6 52,10 40,10" fill="#EAE0FF"/>
+          <polygon points="40,26 52,26 56,30 36,30" fill="#9478C4"/>
+          <rect x="6" y="34" width="52" height="24" rx="6" fill="#7CC0FA"/>
+          <polygon points="8,34 56,34 52,38 12,38" fill="#BAE0FF"/>
+          <polygon points="12,54 52,54 56,58 8,58" fill="#4689C8"/>
+        </svg>
+      </div>
+      <span class="card-label">Gems</span>
+    </a>
+
+    <!-- Icon 3 (game3)：Lotus -> lotus.html -->
+    <a href="lotus.html" class="game-card card-lotus" aria-label="開啟 Lotus 蓮花邏輯謎題">
+      <div class="card-icon-box">
+        <svg viewBox="0 0 64 64" fill="none">
+          <ellipse cx="32" cy="51" rx="22" ry="5" fill="rgba(236, 72, 153, 0.16)"/>
+          <path d="M27 46 C8 44, 4 26, 16 14 C24 23, 27 34, 27 46 Z" fill="#EC4899"/>
+          <path d="M37 46 C56 44, 60 26, 48 14 C40 23, 37 34, 37 46 Z" fill="#DB2777"/>
+          <path d="M32 47 C18 36, 18 18, 32 6 C46 18, 46 36, 32 47 Z" fill="#F472B6"/>
+          <path d="M31 47 C12 48, 3 36, 6 25 C17 28, 25 36, 31 47 Z" fill="#F9A8D4"/>
+          <path d="M33 47 C52 48, 61 36, 58 25 C47 28, 39 36, 33 47 Z" fill="#F472B6"/>
+        </svg>
+      </div>
+      <span class="card-label">Lotus</span>
+    </a>
+
+    <!-- Icon 4 (game4)：Panda -> panda.html -->
+    <a href="panda.html" class="game-card card-panda" aria-label="開啟 Panda 熊貓竹林謎題">
+      <div class="card-icon-box">
+        <svg viewBox="0 0 64 64" fill="none">
+          <ellipse cx="32" cy="54" rx="20" ry="4.5" fill="rgba(0,0,0,0.12)"/>
+          <circle cx="15" cy="18" r="8.5" fill="#1E293B"/>
+          <circle cx="49" cy="18" r="8.5" fill="#1E293B"/>
+          <ellipse cx="32" cy="34" rx="24" ry="20" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <ellipse cx="22.5" cy="31.5" rx="6.5" ry="8" transform="rotate(-18 22.5 31.5)" fill="#1E293B"/>
+          <circle cx="23.5" cy="30" r="2.3" fill="#FFFFFF"/>
+          <ellipse cx="41.5" cy="31.5" rx="6.5" ry="8" transform="rotate(18 41.5 31.5)" fill="#1E293B"/>
+          <circle cx="40.5" cy="30" r="2.3" fill="#FFFFFF"/>
+          <ellipse cx="32" cy="40.5" rx="3.8" ry="2.6" fill="#1E293B"/>
+          <path d="M27.5 45.5 Q32 49 36.5 45.5" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="card-label">Panda</span>
+    </a>
+
+    <!-- Icon 5 (game5)：Libra -> libra.html -->
+    <a href="libra.html" class="game-card card-libra" aria-label="開啟 Libra 水火天平謎題">
+      <div class="card-icon-box">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M21 10 C18 19, 7 25, 7 37 C7 46, 14 50, 21 50 C29 50, 35 45, 35 36 C35 28, 29 23, 28 18 C26 23, 24 24, 23 21 C23 17, 22 13, 21 10 Z" fill="#F9532D"/>
+          <path d="M21 25 C19 30, 14 33, 14 39 C14 44, 18 47, 21 47 C25 47, 28 44, 28 39 C28 35, 24 31, 21 25 Z" fill="#FBBF24"/>
+          <polygon points="43,23 58,31 43,39 28,31" fill="#60B5FF"/>
+          <polygon points="28,31 43,39 43,55 28,47" fill="#2589F5"/>
+          <polygon points="43,39 58,31 58,47 43,55" fill="#1565C0"/>
+        </svg>
+      </div>
+      <span class="card-label">Libra</span>
+    </a>
+
+    <!-- Icon 6 (game6)：Sums -> sums.html -->
+    <a href="sums.html" class="game-card card-sums" aria-label="開啟 Sums 數和邏輯謎題">
+      <div class="card-icon-box">
+        <svg viewBox="0 0 64 64" fill="none">
+          <polygon points="32,5 39.8,21.2 57.6,23.6 44.6,36.1 47.8,53.8 32,45.3 16.2,53.8 19.4,36.1 6.4,23.6 24.2,21.2"
+            fill="#FBBF24" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="32,9 38.5,22.5 53.2,24.5 42.5,34.8 45.1,49.4 32,42.4 18.9,49.4 21.5,34.8 10.8,24.5 25.5,22.5"
+            fill="#FDE047"/>
+        </svg>
+      </div>
+      <span class="card-label">Sums</span>
+    </a>
+
+    <!-- Icon 7 (game7)：Sushi -> sushi.html -->
+    <a href="sushi.html" class="game-card card-sushi" aria-label="開啟 Sushi 壽司橋樑邏輯謎題">
+      <div class="card-icon-box">
+        <svg viewBox="0 0 64 64" fill="none">
+          <line x1="20" y1="36" x2="44" y2="36" stroke="#0F2922" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M8 26 L8 42 A12 5 0 0 0 32 42 L32 26 Z" fill="#0F2922"/>
+          <ellipse cx="20" cy="26" rx="12" ry="5" fill="#1B4332"/>
+          <ellipse cx="20" cy="26" rx="8.5" ry="3.5" fill="#F8FAFC"/>
+          <ellipse cx="20" cy="26" rx="4.5" ry="1.8" fill="#FF6B4A"/>
+          <path d="M32 26 L32 42 A12 5 0 0 0 56 42 L56 26 Z" fill="#0F2922"/>
+          <ellipse cx="44" cy="26" rx="12" ry="5" fill="#2E7D32"/>
+          <ellipse cx="44" cy="26" rx="8.5" ry="3.5" fill="#F8FAFC"/>
+          <ellipse cx="44" cy="26" rx="4.5" ry="1.8" fill="#81C784"/>
+          <line x1="12" y1="12" x2="54" y2="20" stroke="#EF4444" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="14" y1="8" x2="54" y2="17" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="card-label">Sushi</span>
+    </a>
+
+    <!-- Icon 8：Game8（預留擴充） -->
+    <button type="button" class="game-card card-placeholder" data-game="Game8">
+      <div class="card-icon-box">
+        <svg viewBox="0 0 48 48" fill="none">
+          <rect x="9" y="9" width="30" height="30" rx="9" fill="#E2E8F0"/>
+          <path d="M24 17 V31 M17 24 H31" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="card-label">Game8</span>
+    </button>
+  </main>
+
+  <!-- 底部白色導航欄（4 個可按按鈕，左下 Home 黃色代表當前位置） -->
+  <nav class="bottom-nav" aria-label="主導航列">
+    <button type="button" class="nav-item active" data-tab="Home">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 3L3 10.5V20C3 20.55 3.45 21 4 21H9V15H15V21H20C20.55 21 21 20.55 21 20V10.5L12 3Z"/>
+      </svg>
+      <span class="nav-label">Home</span>
+    </button>
+
+    <button type="button" class="nav-item" data-tab="Games">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="3" y="3" width="8" height="8" rx="2"/>
+        <rect x="13" y="3" width="8" height="8" rx="2"/>
+        <rect x="3" y="13" width="8" height="8" rx="2"/>
+        <rect x="13" y="13" width="8" height="8" rx="2"/>
+      </svg>
+      <span class="nav-label">Games</span>
+    </button>
+
+    <button type="button" class="nav-item" data-tab="Badges">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.7 12 23C16.6 21.7 20 16.8 20 11.5V5.5L12 2ZM12 15.2L8.8 17L9.6 13.4L6.8 11L10.5 10.7L12 7.3L13.5 10.7L17.2 11L14.4 13.4L15.2 17L12 15.2Z"/>
+      </svg>
+      <span class="nav-label">Badges</span>
+    </button>
+
+    <button type="button" class="nav-item" data-tab="Shop">
+      <span class="free-tag">Free</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-top:4px;">
+        <path d="M4 6H20L21 11H3L4 6ZM5 12H19V20H5V12ZM9 15V18H15V15H9Z"/>
+      </svg>
+      <span class="nav-label">Shop</span>
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // 彙整 7 款小遊戲的本地存檔進度與金幣
+  function syncAllGamesProgress() {
+    const keys = [
+      "number_trail_save_v2",
+      "gems_puzzle_save_v1",
+      "lotus_puzzle_save_v1",
+      "panda_puzzle_save_v1",
+      "libra_puzzle_save_v1",
+      "sums_puzzle_save_v1",
+      "sushi_puzzle_save_v1"
+    ];
+
+    let totalClearedLevels = 0;
+    let totalCoins = 0;
+    let hasAnySave = false;
+    let maxStreak = 1;
+
+    for (const k of keys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const data = JSON.parse(raw);
+        hasAnySave = true;
+        if (typeof data.unlockedLevelId === "number") {
+          totalClearedLevels += Math.max(0, data.unlockedLevelId - 1);
+        }
+        if (typeof data.coins === "number") {
+          totalCoins += data.coins;
+        }
+        if (typeof data.noHintStreak === "number" && data.noHintStreak > maxStreak) {
+          maxStreak = data.noHintStreak;
+        }
+      } catch {}
+    }
+
+    if (hasAnySave) {
+      document.getElementById("stat-level").textContent = 1 + totalClearedLevels;
+      document.getElementById("stat-streak").textContent = maxStreak;
+      document.getElementById("stat-coins").textContent = totalCoins;
+    }
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  document.getElementById("btn-back-index").addEventListener("click", (e) => {
+    if (window.navigator.standalone) {
+      e.preventDefault();
+      window.location.href = "./index.html";
+    }
+  });
+
+  document.querySelectorAll(".game-card.card-placeholder").forEach(btn => {
+    btn.addEventListener("click", () => {
+      showToast(`${btn.dataset.game} 即將推出`);
+    });
+  });
+
+  document.querySelectorAll(".nav-item").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".nav-item").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      const name = tab.dataset.tab;
+      if (name !== "Home") {
+        showToast(`${name} 分頁預留位置`);
+      }
+    });
+  });
+
+  document.getElementById("btn-top-menu").addEventListener("click", () => {
+    showToast("主選單設定（預留）");
+  });
+
+  syncAllGamesProgress();
+})();
+</script>
+</body>
+</html>

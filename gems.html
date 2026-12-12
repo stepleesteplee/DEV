@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gems 寶石拼圖</title>
+  <style>
+    :root {
+      --bg-warm: #FAF6EE;
+      --surface: #FFFFFF;
+      --surface-soft: #EFE9DD;
+      --primary: #4CAF50;
+      --primary-dark: #388E3C;
+      --accent-gold: #F59E0B;
+      --text-main: #1E2430;
+      --text-muted: #64748B;
+      --border-light: #E2DACB;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-warm);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    #app {
+      width: 100%;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(8px + var(--safe-top)) 14px calc(10px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* 1. 頂部狀態列（支援返回 menu.html、選關、音效、金幣） */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      height: 38px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      text-decoration: none;
+      transition: transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .level-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .level-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .level-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
+    }
+
+    .coin-pill {
+      background: #FFF8E1;
+      border: 1.5px solid #FFE082;
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #B45309;
+    }
+
+    /* 2. 狀態與進度提示條 */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      flex-shrink: 0;
+      margin: 4px 0;
+    }
+
+    .status-msg {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-tag {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* 3. 中央自適應棋盤舞台（單屏鎖定，零捲動） */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .board-wrapper {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 8px 24px rgba(30, 36, 48, 0.08);
+      border: 2px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      position: relative;
+    }
+
+    svg#gems-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* 4. 底部操作列 */
+    .bottom-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.14);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.14);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-undo {
+      background: #ECEFF1;
+      color: #37474F;
+    }
+
+    .btn-restart {
+      background: #FFEBEE;
+      color: #C62828;
+    }
+
+    .btn-hint {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    @media (min-width: 768px) and (orientation: landscape) {
+      #app { padding: 12px 24px; }
+      .bottom-bar { max-width: 480px; margin: 0 auto; width: 100%; }
+    }
+
+    /* 彈窗系統 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 32, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-warm);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 460px;
+      max-height: 86dvh;
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+      border: 2px solid var(--border-light);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .menu-tile {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 13px 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-decoration: none;
+    }
+
+    .menu-tile.primary-tile {
+      grid-column: span 2;
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .menu-tile.hub-tile {
+      grid-column: span 2;
+      background: #E3F2FD;
+      color: #0D47A1;
+      border-color: #90CAF9;
+    }
+
+    .menu-tile-title { font-size: 15px; font-weight: 800; }
+    .menu-tile-desc { font-size: 12px; opacity: 0.85; }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .lvl-cell {
+      aspect-ratio: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .lvl-cell.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: var(--surface-soft);
+    }
+
+    .lvl-cell.current {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .lvl-stars {
+      font-size: 10px;
+      color: var(--accent-gold);
+      margin-top: 2px;
+    }
+
+    .win-banner { text-align: center; padding: 6px 0; }
+    .win-stars { font-size: 32px; letter-spacing: 6px; color: var(--accent-gold); margin: 4px 0; }
+    .reward-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+    .reward-chip {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .shake { animation: gentleShake 0.22s ease-in-out; }
+      @keyframes gentleShake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-4px); }
+        75% { transform: translateX(4px); }
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- 頂部狀態列 -->
+  <header class="top-bar">
+    <div style="display:flex; gap:5px; align-items:center;">
+      <a href="menu.html" class="icon-btn" id="btn-back-hub" aria-label="返回遊戲大廳" title="返回遊戲大廳">🏠</a>
+      <button class="icon-btn" id="btn-menu" aria-label="關卡與規則選單" title="關卡與規則選單">☰</button>
+      <button class="icon-btn" id="btn-sound" aria-label="音效開關" title="音效開關">🔊</button>
+    </div>
+    <div class="level-badge">
+      <span class="level-title" id="ui-level-title">Level 1</span>
+      <span class="level-sub" id="ui-level-sub">入門教學 · 4×4</span>
+    </div>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <div class="coin-pill" title="金幣">🪙 <span id="ui-coins">100</span></div>
+      <button class="icon-btn" id="btn-rules" aria-label="玩法說明" title="玩法說明">ℹ️</button>
+    </div>
+  </header>
+
+  <!-- 進度與提示條 -->
+  <div class="status-strip" aria-live="polite">
+    <span class="status-msg" id="ui-status">從數字出發拖曳矩形，覆蓋對應格數</span>
+    <div class="status-badges">
+      <span class="pill-tag" id="ui-gems-count">💎 0/4</span>
+      <span class="pill-tag" id="ui-cells-count">0/16</span>
+    </div>
+  </div>
+
+  <!-- 中央自適應棋盤 -->
+  <main class="board-stage" id="board-stage">
+    <div class="board-wrapper" id="board-wrapper">
+      <svg id="gems-svg" role="img" aria-label="Gems 寶石區域分割棋盤"></svg>
+    </div>
+  </main>
+
+  <!-- 底部操作列 -->
+  <footer class="bottom-bar">
+    <button class="action-btn btn-undo" id="btn-undo" aria-label="復原上一步">↩ 復原</button>
+    <button class="action-btn btn-restart" id="btn-restart" aria-label="重新開始">↻ 重來</button>
+    <button class="action-btn btn-hint" id="btn-hint" aria-label="提示一塊寶石">💡 提示 <small id="ui-hint-cost">(免費)</small></button>
+  </footer>
+</div>
+
+<!-- 通用彈窗 -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">標題</h2>
+      <button class="icon-btn" id="modal-close" aria-label="關閉視窗">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================
+   * Skill 1: 零外部音檔 Web Audio API 音效合成器
+   * ========================================================= */
+  const SoundFX = (() => {
+    let ctx = null;
+    function getCtx() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function playTone(freq, type, duration, gainVal = 0.08, delay = 0) {
+      if (!save.soundEnabled) return;
+      const ac = getCtx();
+      if (!ac) return;
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    return {
+      dragTick(area) {
+        playTone(360 + Math.min(area * 24, 380), "sine", 0.05, 0.05);
+      },
+      gemFormed(area) {
+        const base = 540 + Math.min(area * 20, 240);
+        playTone(base, "triangle", 0.14, 0.09);
+        playTone(base * 1.25, "sine", 0.18, 0.07, 0.05);
+      },
+      removeGem() {
+        playTone(260, "triangle", 0.09, 0.06);
+      },
+      invalid() {
+        playTone(155, "sawtooth", 0.11, 0.05);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, "triangle", 0.25, 0.1, idx * 0.08);
+        });
+      },
+      click() {
+        playTone(440, "sine", 0.04, 0.04);
+      }
+    };
+  })();
+
+  /* =========================================================
+   * 寶石切面調色盤（對應參考圖中的黃、紫、藍、綠、青、橘寶石質感）
+   * ========================================================= */
+  const GEM_PALETTES = [
+    { fill: "#FCE883", top: "#FFF5B8", bottom: "#C9B04B", left: "#EAD26B", right: "#DFC358" }, // 黃水晶
+    { fill: "#CEB5F8", top: "#E5D6FF", bottom: "#9478C4", left: "#B99CE8", right: "#A98BD9" }, // 紫水晶
+    { fill: "#A2CEF8", top: "#CCE6FF", bottom: "#6B98C4", left: "#8AB8E6", right: "#7AA8D6" }, // 藍寶石
+    { fill: "#B8F0A8", top: "#DCFFD1", bottom: "#7BB56B", left: "#9ED98E", right: "#8EC97E" }, // 橄欖綠
+    { fill: "#7EEBE3", top: "#BAFFF9", bottom: "#47B3AB", left: "#63D4CC", right: "#54C4BC" }, // 海藍寶
+    { fill: "#F9C06B", top: "#FFE0AD", bottom: "#C28938", left: "#E3A752", right: "#D49844" }, // 琥珀橘
+    { fill: "#F7A8C4", top: "#FFD1E2", bottom: "#BF708C", left: "#E08EAB", right: "#D17F9C" }  // 粉紅碧璽
+  ];
+
+  /* =========================================================
+   * 確定性 Shikaku（數矩 / Gems）關卡生成器（保證 100% 滿版精確矩形分割解）
+   * ========================================================= */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // 關卡 1：與 Game2Rule_1 ~ 3 教學關完全一致的 4×4 經典佈局
+  const TUTORIAL_LEVEL_1 = {
+    levelId: 1,
+    title: "入門教學",
+    difficulty: "Easy",
+    rows: 4,
+    cols: 4,
+    rewardCoins: 50,
+    clues: [
+      { id: 0, r: 0, c: 0, val: 4, colorIdx: 0 },
+      { id: 1, r: 1, c: 0, val: 3, colorIdx: 3 },
+      { id: 2, r: 1, c: 3, val: 6, colorIdx: 1 },
+      { id: 3, r: 3, c: 3, val: 3, colorIdx: 2 }
+    ],
+    solution: [
+      { clueId: 0, r1: 0, c1: 0, r2: 0, c2: 3 },
+      { clueId: 1, r1: 1, c1: 0, r2: 3, c2: 0 },
+      { clueId: 2, r1: 1, c1: 1, r2: 2, c2: 3 },
+      { clueId: 3, r1: 3, c1: 1, r2: 3, c2: 3 }
+    ]
+  };
+
+  // 遞迴分割矩形，生成 100% 無重疊、全格覆蓋的關卡（易的關數小格些，難的關數多格些）
+  function generateGemsLevel(levelId) {
+    if (levelId === 1) return structuredClone(TUTORIAL_LEVEL_1);
+
+    let rows = 4, cols = 4, minArea = 2, maxArea = 6, title = "初階寶石", difficulty = "Easy", rewardCoins = 50;
+    if (levelId <= 5) {
+      rows = 4; cols = 4; minArea = 2; maxArea = 6; title = "初階寶石"; difficulty = "Easy"; rewardCoins = 50;
+    } else if (levelId <= 12) {
+      rows = 5; cols = 5; minArea = 2; maxArea = 7; title = "晶礦探索"; difficulty = "Easy"; rewardCoins = 60;
+    } else if (levelId <= 20) {
+      rows = 6; cols = 6; minArea = 2; maxArea = 8; title = "秘境切面"; difficulty = "Normal"; rewardCoins = 75;
+    } else if (levelId <= 30) {
+      rows = 7; cols = 7; minArea = 2; maxArea = 9; title = "璀璨迷宮"; difficulty = "Hard"; rewardCoins = 100;
+    } else {
+      rows = 8; cols = 8; minArea = 2; maxArea = 10; title = "大師工坊"; difficulty = "Expert"; rewardCoins = 150;
+    }
+
+    const rng = mulberry32(20268800 + levelId * 131);
+    const rects = [];
+
+    function splitRect(r1, c1, r2, c2) {
+      const h = r2 - r1 + 1;
+      const w = c2 - c1 + 1;
+      const area = h * w;
+
+      // 決定是否停止分割
+      const mustSplit = area > maxArea;
+      const canSplit = (h >= 2 && area >= minArea * 2) || (w >= 2 && area >= minArea * 2);
+      if (!mustSplit && (!canSplit || rng() < 0.35)) {
+        rects.push({ r1, c1, r2, c2 });
+        return;
+      }
+
+      // 優先沿較長邊切割，避免細長條過多
+      const splitHorizontal = (h > w) ? true : (w > h ? false : rng() < 0.5);
+      if (splitHorizontal && h >= 2) {
+        const validCuts = [];
+        for (let r = r1; r < r2; r++) {
+          if ((r - r1 + 1) * w >= minArea && (r2 - r) * w >= minArea) validCuts.push(r);
+        }
+        if (validCuts.length > 0) {
+          const cutR = validCuts[Math.floor(rng() * validCuts.length)];
+          splitRect(r1, c1, cutR, c2);
+          splitRect(cutR + 1, c1, r2, c2);
+          return;
+        }
+      }
+      if (w >= 2) {
+        const validCuts = [];
+        for (let c = c1; c < c2; c++) {
+          if (h * (c - c1 + 1) >= minArea && h * (c2 - c) >= minArea) validCuts.push(c);
+        }
+        if (validCuts.length > 0) {
+          const cutC = validCuts[Math.floor(rng() * validCuts.length)];
+          splitRect(r1, c1, r2, cutC);
+          splitRect(r1, cutC + 1, r2, c2);
+          return;
+        }
+      }
+      rects.push({ r1, c1, r2, c2 });
+    }
+
+    splitRect(0, 0, rows - 1, cols - 1);
+
+    const clues = [];
+    const solution = [];
+    rects.forEach((rect, idx) => {
+      const area = (rect.r2 - rect.r1 + 1) * (rect.c2 - rect.c1 + 1);
+      // 數字優先放在角落或邊緣，視覺更接近原版 Gems 佈局
+      const corners = [
+        [rect.r1, rect.c1], [rect.r1, rect.c2],
+        [rect.r2, rect.c1], [rect.r2, rect.c2]
+      ];
+      const pick = rng() < 0.75
+        ? corners[Math.floor(rng() * corners.length)]
+        : [
+            rect.r1 + Math.floor(rng() * (rect.r2 - rect.r1 + 1)),
+            rect.c1 + Math.floor(rng() * (rect.c2 - rect.c1 + 1))
+          ];
+      clues.push({
+        id: idx,
+        r: pick[0],
+        c: pick[1],
+        val: area,
+        colorIdx: idx % GEM_PALETTES.length
+      });
+      solution.push({ clueId: idx, ...rect });
+    });
+
+    return { levelId, title, difficulty, rows, cols, rewardCoins, clues, solution };
+  }
+
+  const TOTAL_LEVELS = 40;
+
+  /* =========================================================
+   * Skill 4: 防呆存檔、驗證與跨遊戲金幣共享（兼容 menu.html）
+   * ========================================================= */
+  const SAVE_KEY = "gems_puzzle_save_v1";
+  const SHARED_HUB_KEY = "number_trail_save_v2"; // 同步讀取/回饋大廳金幣
+
+  const defaultSave = {
+    saveVersion: 1,
+    unlockedLevelId: 1,
+    coins: 100,
+    soundEnabled: true,
+    stars: {},
+    claimedCompletions: {},
+    activeProgress: null // { levelId, placedGems: [...], usedHint: false }
+  };
+
+  function loadSave() {
+    const s = structuredClone(defaultSave);
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.unlockedLevelId === "number") s.unlockedLevelId = Math.max(1, Math.min(TOTAL_LEVELS, parsed.unlockedLevelId));
+        if (typeof parsed.coins === "number" && parsed.coins >= 0) s.coins = Math.floor(parsed.coins);
+        if (typeof parsed.soundEnabled === "boolean") s.soundEnabled = parsed.soundEnabled;
+        if (parsed.stars && typeof parsed.stars === "object") s.stars = { ...parsed.stars };
+        if (parsed.claimedCompletions && typeof parsed.claimedCompletions === "object") s.claimedCompletions = { ...parsed.claimedCompletions };
+        if (parsed.activeProgress && typeof parsed.activeProgress === "object") s.activeProgress = parsed.activeProgress;
+      }
+    } catch {}
+    return s;
+  }
+
+  let save = loadSave();
+  function persistSave() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch (e) {
+      console.warn("Storage write error:", e);
+    }
+  }
+
+  /* =========================================================
+   * 核心遊戲狀態機與規則驗證（嚴格遵守 Game2Rule 五大規則）
+   * ========================================================= */
+  let currentLevel = null;
+  let placedGems = [];     // [{ clueId, r1, c1, r2, c2, colorIdx }]
+  let undoStack = [];      // 快照陣列
+  let usedHint = false;
+  let isCompleted = false;
+
+  // 拖曳手勢狀態
+  let activePointerId = null;
+  let dragStartCell = null;  // [r, c]
+  let dragCurrentCell = null;// [r, c]
+  let dragTargetClue = null; // 若起點在某數字上或矩形內只含單一數字
+
+  function initLevel(levelId) {
+    currentLevel = generateGemsLevel(levelId);
+    isCompleted = false;
+    activePointerId = null;
+    dragStartCell = null;
+    dragCurrentCell = null;
+    undoStack = [];
+
+    // 恢復有效的未完成進度
+    if (save.activeProgress && save.activeProgress.levelId === levelId && Array.isArray(save.activeProgress.placedGems)) {
+      placedGems = save.activeProgress.placedGems.filter(g =>
+        g && g.r1 >= 0 && g.r2 < currentLevel.rows && g.c1 >= 0 && g.c2 < currentLevel.cols
+      );
+      usedHint = Boolean(save.activeProgress.usedHint);
+    } else {
+      placedGems = [];
+      usedHint = false;
+    }
+
+    updateHeaderUI();
+    renderFullBoard();
+    updateStatusUI("按住數字往外拖曳，或框選包含單一數字的矩形");
+  }
+
+  function saveProgress() {
+    save.activeProgress = {
+      levelId: currentLevel.levelId,
+      placedGems: structuredClone(placedGems),
+      usedHint
+    };
+    persistSave();
+  }
+
+  function pushUndoSnapshot() {
+    undoStack.push(structuredClone(placedGems));
+    if (undoStack.length > 50) undoStack.shift();
+  }
+
+  function normalizeRect(p1, p2) {
+    return {
+      r1: Math.min(p1[0], p2[0]),
+      c1: Math.min(p1[1], p2[1]),
+      r2: Math.max(p1[0], p2[0]),
+      c2: Math.max(p1[1], p2[1])
+    };
+  }
+
+  function rectsOverlap(a, b) {
+    return !(a.r2 < b.r1 || a.r1 > b.r2 || a.c2 < b.c1 || a.c1 > b.c2);
+  }
+
+  // 檢查候選矩形是否合法
+  function validateCandidateRect(rect) {
+    const area = (rect.r2 - rect.r1 + 1) * (rect.c2 - rect.c1 + 1);
+    const containedClues = currentLevel.clues.filter(cl =>
+      cl.r >= rect.r1 && cl.r <= rect.r2 && cl.c >= rect.c1 && cl.c <= rect.c2
+    );
+
+    if (containedClues.length === 0) {
+      return { valid: false, reason: "區域內必須包含一個數字", area };
+    }
+    if (containedClues.length > 1) {
+      return { valid: false, reason: "每個區域只能包含一個數字", area };
+    }
+    const clue = containedClues[0];
+    if (area !== clue.val) {
+      return { valid: false, reason: `數字 ${clue.val} 需要覆蓋 ${clue.val} 格（目前 ${area} 格）`, area, clue };
+    }
+    if (placedGems.some(g => rectsOverlap(g, rect))) {
+      return { valid: false, reason: "不可與已形成的寶石重疊", area, clue };
+    }
+    return { valid: true, clue, area };
+  }
+
+  function getTotalCoveredCells() {
+    return placedGems.reduce((sum, g) => sum + (g.r2 - g.r1 + 1) * (g.c2 - g.c1 + 1), 0);
+  }
+
+  function checkVictory() {
+    const totalGridCells = currentLevel.rows * currentLevel.cols;
+    if (placedGems.length === currentLevel.clues.length && getTotalCoveredCells() === totalGridCells) {
+      isCompleted = true;
+      save.activeProgress = null;
+      SoundFX.win();
+
+      const completionId = `gems_lvl_${currentLevel.levelId}`;
+      const isFirstClear = !save.claimedCompletions[completionId];
+      const earnedStars = usedHint ? 2 : 3;
+
+      const prevStars = save.stars[currentLevel.levelId] || 0;
+      if (earnedStars > prevStars) save.stars[currentLevel.levelId] = earnedStars;
+      if (currentLevel.levelId >= save.unlockedLevelId && currentLevel.levelId < TOTAL_LEVELS) {
+        save.unlockedLevelId = currentLevel.levelId + 1;
+      }
+
+      let baseCoins = 0, firstBonus = 0, noHintBonus = 0, totalGain = 0;
+      if (isFirstClear) {
+        save.claimedCompletions[completionId] = true;
+        baseCoins = currentLevel.rewardCoins;
+        firstBonus = Math.round(baseCoins * 0.25);
+        noHintBonus = usedHint ? 0 : Math.round(baseCoins * 0.20);
+        totalGain = baseCoins + firstBonus + noHintBonus;
+        save.coins += totalGain;
+      }
+
+      persistSave();
+      updateHeaderUI();
+      showWinModal(earnedStars, isFirstClear, { baseCoins, firstBonus, noHintBonus, totalGain });
+    }
+  }
+
+  /* =========================================================
+   * 寶石切面 SVG 渲染引擎（無空轉迴圈，局部更新）
+   * ========================================================= */
+  const CELL = 76;
+  const GAP = 4;
+
+  function resizeBoardContainer() {
+    const stage = document.getElementById("board-stage");
+    const wrapper = document.getElementById("board-wrapper");
+    if (!stage || !wrapper || !currentLevel) return;
+
+    const availW = stage.clientWidth - 8;
+    const availH = stage.clientHeight - 8;
+    const aspect = currentLevel.cols / currentLevel.rows;
+
+    let targetW = availW;
+    let targetH = targetW / aspect;
+    if (targetH > availH) {
+      targetH = availH;
+      targetW = targetH * aspect;
+    }
+
+    wrapper.style.width = `${Math.floor(targetW)}px`;
+    wrapper.style.height = `${Math.floor(targetH)}px`;
+  }
+
+  // 繪製具備立體斜面（Bevel）、高光弧面與星芒的寶石 SVG 群組
+  function buildGemSVG(rect, colorIdx, isPreview = false, isValidPreview = true) {
+    const pal = GEM_PALETTES[colorIdx % GEM_PALETTES.length];
+    const x = rect.c1 * CELL + GAP / 2;
+    const y = rect.r1 * CELL + GAP / 2;
+    const w = (rect.c2 - rect.c1 + 1) * CELL - GAP;
+    const h = (rect.r2 - rect.r1 + 1) * CELL - GAP;
+    const b = 9; // 寶石斜面寬度
+    const opacity = isPreview ? (isValidPreview ? "0.78" : "0.45") : "1";
+    const strokeCol = isPreview ? (isValidPreview ? "#2E7D32" : "#D32F2F") : "none";
+    const strokeDash = isPreview ? `stroke="${strokeCol}" stroke-width="3" stroke-dasharray="6 4"` : "";
+
+    // 內部網格暗線（讓大塊寶石仍隱約看得出包含幾格）
+    let innerGridLines = "";
+    for (let r = rect.r1 + 1; r <= rect.r2; r++) {
+      const ly = r * CELL;
+      innerGridLines += `<line x1="${x + b}" y1="${ly}" x2="${x + w - b}" y2="${ly}" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" />`;
+    }
+    for (let c = rect.c1 + 1; c <= rect.c2; c++) {
+      const lx = c * CELL;
+      innerGridLines += `<line x1="${lx}" y1="${y + b}" x2="${lx}" y2="${y + h - b}" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" />`;
+    }
+
+    // 右上角與左下角星芒裝飾
+    const sparkles = !isPreview ? `
+      <path d="M${x + w - 16} ${y + 11} L${x + w - 14.5} ${y + 14.5} L${x + w - 11} ${y + 16} L${x + w - 14.5} ${y + 17.5} L${x + w - 16} ${y + 21} L${x + w - 17.5} ${y + 17.5} L${x + w - 21} ${y + 16} L${x + w - 17.5} ${y + 14.5} Z" fill="rgba(255,255,255,0.85)" />
+      <path d="M${x + 15} ${y + h - 20} L${x + 16} ${y + h - 17.5} L${x + 18.5} ${y + h - 16.5} L${x + 16} ${y + h - 15.5} L${x + 15} ${y + h - 13} L${x + 14} ${y + h - 15.5} L${x + 11.5} ${y + h - 16.5} L${x + 14} ${y + h - 17.5} Z" fill="rgba(255,255,255,0.75)" />
+    ` : "";
+
+    return `
+      <g opacity="${opacity}">
+        <!-- 主體底色 -->
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${pal.fill}" ${strokeDash} />
+        <!-- 上斜面 -->
+        <polygon points="${x + 4},${y} ${x + w - 4},${y} ${x + w - b},${y + b} ${x + b},${y + b}" fill="${pal.top}" />
+        <!-- 下斜面 -->
+        <polygon points="${x + b},${y + h - b} ${x + w - b},${y + h - b} ${x + w - 4},${y + h} ${x + 4},${y + h}" fill="${pal.bottom}" />
+        <!-- 左斜面 -->
+        <polygon points="${x},${y + 4} ${x + b},${y + b} ${x + b},${y + h - b} ${x},${y + h - 4}" fill="${pal.left}" />
+        <!-- 右斜面 -->
+        <polygon points="${x + w},${y + 4} ${x + w},${y + h - 4} ${x + w - b},${y + h - b} ${x + w - b},${y + b}" fill="${pal.right}" />
+        <!-- 內部切面高光弧線 -->
+        <path d="M${x + b} ${y + b} L${x + w - b} ${y + b} L${x + w - b} ${y + h - b} Q${x + w * 0.45} ${y + b + (h - 2 * b) * 0.25} ${x + b} ${y + b + (h - 2 * b) * 0.55} Z" fill="rgba(255,255,255,0.22)" />
+        ${innerGridLines}
+        ${sparkles}
+      </g>
+    `;
+  }
+
+  function renderFullBoard() {
+    const svg = document.getElementById("gems-svg");
+    const { rows, cols } = currentLevel;
+    const W = cols * CELL;
+    const H = rows * CELL;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+    // 1. 靜態底層格子（帶切角方格質感）
+    let baseHtml = "";
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = c * CELL + GAP / 2;
+        const y = r * CELL + GAP / 2;
+        const s = CELL - GAP;
+        baseHtml += `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="11" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="2" />`;
+      }
+    }
+
+    // 2. 圖層結構：底格 -> 已形成寶石層 -> 拖曳預覽層 -> 數字層
+    svg.innerHTML = `
+      <g id="layer-base">${baseHtml}</g>
+      <g id="layer-gems"></g>
+      <g id="layer-preview"></g>
+      <g id="layer-numbers"></g>
+    `;
+
+    renderNumbersLayer();
+    updateGemsLayer();
+    resizeBoardContainer();
+  }
+
+  function renderNumbersLayer() {
+    const numLayer = document.getElementById("layer-numbers");
+    if (!numLayer) return;
+    let html = "";
+    for (const cl of currentLevel.clues) {
+      const cx = cl.c * CELL + CELL / 2;
+      const cy = cl.r * CELL + CELL / 2;
+      html += `<text x="${cx}" y="${cy + 1}" text-anchor="middle" dominant-baseline="central"
+        fill="#1E2430" font-size="25" font-weight="900" style="pointer-events:none;">${cl.val}</text>`;
+    }
+    numLayer.innerHTML = html;
+  }
+
+  function updateGemsLayer() {
+    const gemsLayer = document.getElementById("layer-gems");
+    if (!gemsLayer) return;
+    gemsLayer.innerHTML = placedGems.map(g => buildGemSVG(g, g.colorIdx, false)).join("");
+    updateStatusUI();
+  }
+
+  function updatePreviewLayer() {
+    const previewLayer = document.getElementById("layer-preview");
+    if (!previewLayer) return;
+    if (!dragStartCell || !dragCurrentCell) {
+      previewLayer.innerHTML = "";
+      return;
+    }
+
+    const rect = normalizeRect(dragStartCell, dragCurrentCell);
+    const check = validateCandidateRect(rect);
+    const colorIdx = check.clue ? check.clue.colorIdx : (dragTargetClue ? dragTargetClue.colorIdx : 0);
+
+    // 計算預覽框中央提示標籤（顯示「目前格數 / 目標格數」）
+    const cx = ((rect.c1 + rect.c2 + 1) / 2) * CELL;
+    const cy = ((rect.r1 + rect.r2 + 1) / 2) * CELL;
+    const labelText = check.clue ? `${check.area} / ${check.clue.val}` : `${check.area} 格`;
+    const badgeBg = check.valid ? "#2E7D32" : "#37474F";
+
+    previewLayer.innerHTML = `
+      ${buildGemSVG(rect, colorIdx, true, check.valid)}
+      <g style="pointer-events:none;">
+        <rect x="${cx - 24}" y="${cy - 12}" width="48" height="24" rx="8" fill="${badgeBg}" />
+        <text x="${cx}" y="${cy + 1}" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-size="12" font-weight="800">${labelText}</text>
+      </g>
+    `;
+  }
+
+  /* =========================================================
+   * Skill 3: Pointer Events 精準矩形框選與點擊消除
+   * ========================================================= */
+  const boardWrapper = document.getElementById("board-wrapper");
+
+  function clientToCell(clientX, clientY) {
+    const svg = document.getElementById("gems-svg");
+    const rect = svg.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const c = Math.floor(((clientX - rect.left) / rect.width) * currentLevel.cols);
+    const r = Math.floor(((clientY - rect.top) / rect.height) * currentLevel.rows);
+    return [
+      Math.max(0, Math.min(currentLevel.rows - 1, r)),
+      Math.max(0, Math.min(currentLevel.cols - 1, c))
+    ];
+  }
+
+  let pointerDownTime = 0;
+
+  boardWrapper.addEventListener("pointerdown", (e) => {
+    if (isCompleted || activePointerId !== null) return;
+    const cell = clientToCell(e.clientX, e.clientY);
+    if (!cell) return;
+
+    activePointerId = e.pointerId;
+    pointerDownTime = performance.now();
+    dragStartCell = cell;
+    dragCurrentCell = cell;
+    dragTargetClue = currentLevel.clues.find(cl => cl.r === cell[0] && cl.c === cell[1]) || null;
+
+    boardWrapper.setPointerCapture(e.pointerId);
+    updatePreviewLayer();
+  });
+
+  boardWrapper.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== activePointerId || isCompleted) return;
+    const cell = clientToCell(e.clientX, e.clientY);
+    if (!cell) return;
+    if (dragCurrentCell && cell[0] === dragCurrentCell[0] && cell[1] === dragCurrentCell[1]) return;
+
+    dragCurrentCell = cell;
+    const rect = normalizeRect(dragStartCell, dragCurrentCell);
+    const area = (rect.r2 - rect.r1 + 1) * (rect.c2 - rect.c1 + 1);
+    SoundFX.dragTick(area);
+    updatePreviewLayer();
+  });
+
+  function finishDrag(e) {
+    if (e.pointerId !== activePointerId) return;
+    const start = dragStartCell;
+    const end = dragCurrentCell;
+    const elapsed = performance.now() - pointerDownTime;
+
+    activePointerId = null;
+    dragStartCell = null;
+    dragCurrentCell = null;
+    dragTargetClue = null;
+    updatePreviewLayer();
+
+    if (!start || !end || isCompleted) return;
+
+    const rect = normalizeRect(start, end);
+    const isSingleCellTap = (rect.r1 === rect.r2 && rect.c1 === rect.c2);
+
+    // 若短按已形成的寶石（非數字 1 的寶石），可點擊移除該塊寶石方便調整
+    if (isSingleCellTap && elapsed < 350) {
+      const hitIdx = placedGems.findIndex(g =>
+        start[0] >= g.r1 && start[0] <= g.r2 && start[1] >= g.c1 && start[1] <= g.c2
+      );
+      if (hitIdx !== -1) {
+        const clueObj = currentLevel.clues.find(c => c.id === placedGems[hitIdx].clueId);
+        // 若該格是數字 1 且玩家想重新框選 1，保留移除能力
+        pushUndoSnapshot();
+        placedGems.splice(hitIdx, 1);
+        SoundFX.removeGem();
+        saveProgress();
+        updateGemsLayer();
+        updateStatusUI("已移除該塊寶石，可重新框選");
+        return;
+      }
+    }
+
+    const check = validateCandidateRect(rect);
+    if (check.valid) {
+      pushUndoSnapshot();
+      placedGems.push({
+        clueId: check.clue.id,
+        r1: rect.r1,
+        c1: rect.c1,
+        r2: rect.r2,
+        c2: rect.c2,
+        colorIdx: check.clue.colorIdx
+      });
+      SoundFX.gemFormed(check.area);
+      saveProgress();
+      updateGemsLayer();
+      updateStatusUI(`✨ 成功合成 ${check.clue.val} 格寶石！`);
+      checkVictory();
+    } else if (!isSingleCellTap) {
+      SoundFX.invalid();
+      updateStatusUI(`⚠️ ${check.reason}`);
+      triggerGentleShake();
+    }
+  }
+
+  boardWrapper.addEventListener("pointerup", finishDrag);
+  boardWrapper.addEventListener("pointercancel", finishDrag);
+  boardWrapper.addEventListener("lostpointercapture", finishDrag);
+
+  function triggerGentleShake() {
+    boardWrapper.classList.remove("shake");
+    void boardWrapper.offsetWidth;
+    boardWrapper.classList.add("shake");
+  }
+
+  /* =========================================================
+   * 提示系統（自動填入一塊尚未完成的正確寶石）
+   * ========================================================= */
+  function handleHint() {
+    if (isCompleted) return;
+    const isFree = currentLevel.levelId <= 3;
+    const cost = isFree ? 0 : 50;
+
+    if (save.coins < cost) {
+      SoundFX.invalid();
+      updateStatusUI("⚠️ 金幣不足（需要 50 🪙）");
+      triggerGentleShake();
+      return;
+    }
+
+    // 尋找尚未正確放置的解答矩形
+    const placedIds = new Set(placedGems.map(g => g.clueId));
+    let targetSol = currentLevel.solution.find(sol => !placedIds.has(sol.clueId));
+    if (!targetSol) {
+      // 若所有數字都已放置但有誤，找第一個與正解不一致的替換
+      targetSol = currentLevel.solution.find(sol => {
+        const cur = placedGems.find(g => g.clueId === sol.clueId);
+        return !cur || cur.r1 !== sol.r1 || cur.c1 !== sol.c1 || cur.r2 !== sol.r2 || cur.c2 !== sol.c2;
+      });
+    }
+    if (!targetSol) return;
+
+    if (cost > 0) {
+      save.coins -= cost;
+      updateHeaderUI();
+    }
+    usedHint = true;
+    pushUndoSnapshot();
+
+    // 移除與該提示矩形重疊或同 ID 的舊寶石
+    placedGems = placedGems.filter(g => g.clueId !== targetSol.clueId && !rectsOverlap(g, targetSol));
+    const clue = currentLevel.clues.find(c => c.id === targetSol.clueId);
+    placedGems.push({
+      clueId: targetSol.clueId,
+      r1: targetSol.r1,
+      c1: targetSol.c1,
+      r2: targetSol.r2,
+      c2: targetSol.c2,
+      colorIdx: clue.colorIdx
+    });
+
+    SoundFX.gemFormed(clue.val);
+    saveProgress();
+    updateGemsLayer();
+    updateStatusUI(`💡 已為你切割出數字 ${clue.val} 的寶石區域！`);
+    checkVictory();
+  }
+
+  /* =========================================================
+   * UI 更新與彈窗系統
+   * ========================================================= */
+  function updateHeaderUI() {
+    document.getElementById("ui-level-title").textContent = `Level ${currentLevel.levelId}`;
+    document.getElementById("ui-level-sub").textContent = `${currentLevel.title} · ${currentLevel.rows}×${currentLevel.cols}`;
+    document.getElementById("ui-coins").textContent = save.coins;
+    document.getElementById("btn-sound").textContent = save.soundEnabled ? "🔊" : "🔇";
+    document.getElementById("ui-hint-cost").textContent = currentLevel.levelId <= 3 ? "(免費)" : "(50🪙)";
+  }
+
+  function updateStatusUI(msg) {
+    if (msg) document.getElementById("ui-status").textContent = msg;
+    const totalCells = currentLevel.rows * currentLevel.cols;
+    document.getElementById("ui-gems-count").textContent = `💎 ${placedGems.length}/${currentLevel.clues.length}`;
+    document.getElementById("ui-cells-count").textContent = `${getTotalCoveredCells()}/${totalCells}`;
+    document.getElementById("btn-undo").disabled = undoStack.length === 0 || isCompleted;
+  }
+
+  const backdrop = document.getElementById("modal-backdrop");
+  const modalTitle = document.getElementById("modal-title");
+  const modalBody = document.getElementById("modal-body");
+
+  function openModal(title, html) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    backdrop.classList.add("active");
+    document.getElementById("modal-close").focus();
+  }
+  function closeModal() {
+    backdrop.classList.remove("active");
+  }
+  document.getElementById("modal-close").addEventListener("click", () => { SoundFX.click(); closeModal(); });
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && backdrop.classList.contains("active")) closeModal();
+    if (!backdrop.classList.contains("active") && (e.key === "z" || e.key === "Z")) {
+      document.getElementById("btn-undo").click();
+    }
+  });
+
+  document.getElementById("btn-sound").addEventListener("click", () => {
+    save.soundEnabled = !save.soundEnabled;
+    persistSave();
+    updateHeaderUI();
+    if (save.soundEnabled) SoundFX.click();
+  });
+
+  function showRulesModal() {
+    SoundFX.click();
+    openModal("Gems 寶石拼圖規則", `
+      <div style="background:#FFF8E7; border:1.5px solid #F3E5C8; border-radius:14px; padding:14px; font-size:13px; line-height:1.7;">
+        • <b>框選矩形區域：</b>在棋盤上按住並拖曳出矩形，將整個棋盤切割成多塊寶石。<br>
+        • <b>數字代表格數：</b>每個數字代表該矩形寶石必須覆蓋的格子總數（例如 <code>4</code> 可框成 1×4、4×1 或 2×2）。<br>
+        • <b>一區一數字：</b>每塊寶石區域內必須<b>恰好包含一個數字</b>。<br>
+        • <b>全盤覆蓋不重疊：</b>寶石之間不可重疊，且必須填滿盤面所有格子。<br>
+        • <b>快捷操作：</b>點擊已形成的寶石可單獨移除；點擊「復原」可退回上一步。
+      </div>
+    `);
+  }
+  document.getElementById("btn-rules").addEventListener("click", showRulesModal);
+
+  function showLevelSelectModal() {
+    let cells = "";
+    for (let id = 1; id <= TOTAL_LEVELS; id++) {
+      const unlocked = id <= save.unlockedLevelId;
+      const st = save.stars[id] || 0;
+      const starStr = unlocked ? ("★".repeat(st) + "☆".repeat(3 - st)) : "🔒";
+      cells += `<button class="lvl-cell ${unlocked ? "" : "locked"} ${id === currentLevel.levelId ? "current" : ""}"
+        data-lvl="${id}" ${unlocked ? "" : "disabled"}>
+        <span>${id}</span>
+        <span class="lvl-stars">${starStr}</span>
+      </button>`;
+    }
+    openModal("選擇關卡（共 40 關 · 4×4 至 8×8）", `<div class="levels-grid">${cells}</div>`);
+    modalBody.querySelectorAll(".lvl-cell:not(.locked)").forEach(btn => {
+      btn.onclick = () => {
+        SoundFX.click();
+        closeModal();
+        initLevel(Number(btn.dataset.lvl));
+      };
+    });
+  }
+
+  document.getElementById("btn-menu").addEventListener("click", () => {
+    SoundFX.click();
+    openModal("Gems 寶石拼圖選單", `
+      <div class="menu-grid">
+        <button class="menu-tile primary-tile" id="m-cont">
+          <span class="menu-tile-title">▶ 繼續挑戰（Level ${save.unlockedLevelId} / ${TOTAL_LEVELS}）</span>
+          <span class="menu-tile-desc">關卡越大，棋盤格數越多</span>
+        </button>
+        <button class="menu-tile" id="m-levels">
+          <span class="menu-tile-title">🗺️ 選擇關卡</span>
+          <span class="menu-tile-desc">重玩三星紀錄</span>
+        </button>
+        <button class="menu-tile" id="m-rules">
+          <span class="menu-tile-title">📖 遊戲規則</span>
+          <span class="menu-tile-desc">查看切割說明</span>
+        </button>
+        <a href="menu.html" class="menu-tile hub-tile">
+          <span class="menu-tile-title">🏠 返回遊戲大廳（Main Menu）</span>
+          <span class="menu-tile-desc">自動儲存進度並回到遊戲合集主頁</span>
+        </a>
+      </div>
+    `);
+    document.getElementById("m-cont").onclick = () => { SoundFX.click(); closeModal(); initLevel(save.unlockedLevelId); };
+    document.getElementById("m-levels").onclick = () => { SoundFX.click(); showLevelSelectModal(); };
+    document.getElementById("m-rules").onclick = showRulesModal;
+  });
+
+  function showWinModal(stars, isFirstClear, coins) {
+    const starStr = "★".repeat(stars) + "☆".repeat(3 - stars);
+    const rewardHtml = isFirstClear
+      ? `<div class="reward-row">
+           <div class="reward-chip">基本 +${coins.baseCoins}🪙</div>
+           <div class="reward-chip">首通 +${coins.firstBonus}🪙</div>
+           ${coins.noHintBonus > 0 ? `<div class="reward-chip">零提示 +${coins.noHintBonus}🪙</div>` : ""}
+         </div>
+         <div style="font-size:14px; font-weight:800; color:#B45309;">合計獲得 +${coins.totalGain} 🪙</div>`
+      : `<div style="font-size:13px; color:var(--text-muted); font-weight:700;">重玩通關（首通獎勵已領取）</div>`;
+
+    const hasNext = currentLevel.levelId < TOTAL_LEVELS;
+    openModal(`Level ${currentLevel.levelId} 完成！`, `
+      <div class="win-banner">
+        <div class="win-stars">${starStr}</div>
+        ${rewardHtml}
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <a href="menu.html" class="action-btn btn-undo" style="flex:1; height:44px; text-decoration:none;">🏠 大廳</a>
+        <button class="action-btn btn-undo" style="flex:1; height:44px;" id="win-replay">↻ 重玩</button>
+        <button class="action-btn btn-hint" style="flex:2; height:44px;" id="win-next">
+          ${hasNext ? `下一關 (Lv.${currentLevel.levelId + 1}) ➔` : "返回選關 ➔"}
+        </button>
+      </div>
+    `);
+    document.getElementById("win-replay").onclick = () => { SoundFX.click(); closeModal(); initLevel(currentLevel.levelId); };
+    document.getElementById("win-next").onclick = () => {
+      SoundFX.click();
+      closeModal();
+      if (hasNext) initLevel(currentLevel.levelId + 1);
+      else showLevelSelectModal();
+    };
+  }
+
+  document.getElementById("btn-undo").addEventListener("click", () => {
+    if (undoStack.length > 0 && !isCompleted) {
+      placedGems = undoStack.pop();
+      SoundFX.removeGem();
+      saveProgress();
+      updateGemsLayer();
+      updateStatusUI("已復原上一步");
+    }
+  });
+
+  document.getElementById("btn-restart").addEventListener("click", () => {
+    SoundFX.click();
+    if (placedGems.length > 0) pushUndoSnapshot();
+    placedGems = [];
+    usedHint = false;
+    isCompleted = false;
+    saveProgress();
+    updateGemsLayer();
+    updateStatusUI("已清空盤面重新開始");
+  });
+
+  document.getElementById("btn-hint").addEventListener("click", handleHint);
+
+  new ResizeObserver(resizeBoardContainer).observe(document.getElementById("board-stage"));
+
+  // 啟動遊戲
+  initLevel(save.unlockedLevelId);
+})();
+</script>
+</body>
+</html>

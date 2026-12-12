@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sums 數和邏輯謎題</title>
+  <style>
+    :root {
+      --bg-warm: #FAF6EE;
+      --surface: #FFFFFF;
+      --surface-soft: #EFE9DD;
+      --primary: #4CAF50;
+      --primary-dark: #388E3C;
+      --accent-gold: #F59E0B;
+      --text-main: #1E2430;
+      --text-muted: #64748B;
+      --border-light: #E2DACB;
+      --header-gray: #D5D8DC;
+      --header-done: #66BB6A;
+      --header-over: #EF5350;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-warm);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    #app {
+      width: 100%;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(8px + var(--safe-top)) 14px calc(10px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* 1. 頂部狀態列 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      height: 38px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      text-decoration: none;
+      transition: transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .level-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .level-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .level-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    .coin-pill {
+      background: #FFF8E1;
+      border: 1.5px solid #FFE082;
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #B45309;
+    }
+
+    /* 2. 狀態與提示條 */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      flex-shrink: 0;
+      margin: 4px 0;
+    }
+
+    .status-msg {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-tag {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* 3. 中央自適應棋盤舞台（單屏鎖定，零捲動） */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .board-wrapper {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 8px 24px rgba(30, 36, 48, 0.08);
+      border: 2px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      position: relative;
+    }
+
+    svg#sums-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* 4. 底部操作列 */
+    .bottom-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.14);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.14);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-undo {
+      background: #ECEFF1;
+      color: #37474F;
+    }
+
+    .btn-restart {
+      background: #FFEBEE;
+      color: #C62828;
+    }
+
+    .btn-hint {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    @media (min-width: 768px) and (orientation: landscape) {
+      #app { padding: 12px 24px; }
+      .bottom-bar { max-width: 480px; margin: 0 auto; width: 100%; }
+    }
+
+    /* 彈窗系統 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 32, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-warm);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 460px;
+      max-height: 86dvh;
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+      border: 2px solid var(--border-light);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .menu-tile {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 13px 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-decoration: none;
+    }
+
+    .menu-tile.primary-tile {
+      grid-column: span 2;
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .menu-tile.hub-tile {
+      grid-column: span 2;
+      background: #E3F2FD;
+      color: #0D47A1;
+      border-color: #90CAF9;
+    }
+
+    .menu-tile-title { font-size: 15px; font-weight: 800; }
+    .menu-tile-desc { font-size: 12px; opacity: 0.85; }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .lvl-cell {
+      aspect-ratio: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .lvl-cell.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: var(--surface-soft);
+    }
+
+    .lvl-cell.current {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .lvl-stars {
+      font-size: 10px;
+      color: var(--accent-gold);
+      margin-top: 2px;
+    }
+
+    .win-banner { text-align: center; padding: 6px 0; }
+    .win-stars { font-size: 32px; letter-spacing: 6px; color: var(--accent-gold); margin: 4px 0; }
+    .reward-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+    .reward-chip {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .shake { animation: gentleShake 0.22s ease-in-out; }
+      @keyframes gentleShake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-4px); }
+        75% { transform: translateX(4px); }
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- 頂部狀態列 -->
+  <header class="top-bar">
+    <div style="display:flex; gap:5px; align-items:center;">
+      <a href="menu.html" class="icon-btn" id="btn-back-hub" aria-label="返回遊戲大廳" title="返回遊戲大廳">🏠</a>
+      <button class="icon-btn" id="btn-menu" aria-label="關卡與規則選單" title="關卡與規則選單">☰</button>
+      <button class="icon-btn" id="btn-sound" aria-label="音效開關" title="音效開關">🔊</button>
+    </div>
+    <div class="level-badge">
+      <span class="level-title" id="ui-level-title">Level 1</span>
+      <span class="level-sub" id="ui-level-sub">數和入門 · 4×4</span>
+    </div>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <div class="coin-pill" title="金幣">🪙 <span id="ui-coins">100</span></div>
+      <button class="icon-btn" id="btn-rules" aria-label="玩法說明" title="玩法說明">ℹ️</button>
+    </div>
+  </header>
+
+  <!-- 進度與操作提示條 -->
+  <div class="status-strip" aria-live="polite">
+    <span class="status-msg" id="ui-status">點一下劃除 ╲，再點一下（或雙擊）加星 ⭐</span>
+    <div class="status-badges">
+      <span class="pill-tag" id="ui-star-count">⭐ 0/10</span>
+      <span class="pill-tag" id="ui-conflict-tag" style="display:none; background:#FEE2E2; color:#B91C1C; border-color:#FCA5A5;">⚠️ 超出總和</span>
+    </div>
+  </div>
+
+  <!-- 中央自適應棋盤 -->
+  <main class="board-stage" id="board-stage">
+    <div class="board-wrapper" id="board-wrapper">
+      <svg id="sums-svg" role="img" aria-label="Sums 數和邏輯謎題棋盤"></svg>
+    </div>
+  </main>
+
+  <!-- 底部操作列 -->
+  <footer class="bottom-bar">
+    <button class="action-btn btn-undo" id="btn-undo" aria-label="復原上一步">↩ 復原</button>
+    <button class="action-btn btn-restart" id="btn-restart" aria-label="重新開始">↻ 重來</button>
+    <button class="action-btn btn-hint" id="btn-hint" aria-label="提示一格">💡 提示 <small id="ui-hint-cost">(免費)</small></button>
+  </footer>
+</div>
+
+<!-- 通用彈窗 -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">標題</h2>
+      <button class="icon-btn" id="modal-close" aria-label="關閉視窗">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================
+   * Standard 1: 零外部音檔 Web Audio API 音效合成器
+   * ========================================================= */
+  const SoundFX = (() => {
+    let ctx = null;
+    function getCtx() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function playTone(freq, type, duration, gainVal = 0.08, delay = 0) {
+      if (!save.soundEnabled) return;
+      const ac = getCtx();
+      if (!ac) return;
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    return {
+      strike() {
+        playTone(310, "sine", 0.045, 0.045);
+      },
+      star() {
+        playTone(540, "sine", 0.12, 0.08);
+        playTone(680, "triangle", 0.14, 0.06, 0.03);
+      },
+      clearCell() {
+        playTone(240, "triangle", 0.06, 0.05);
+      },
+      conflict() {
+        playTone(155, "sawtooth", 0.12, 0.06);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, "triangle", 0.25, 0.1, idx * 0.08);
+        });
+      },
+      click() {
+        playTone(440, "sine", 0.04, 0.04);
+      }
+    };
+  })();
+
+  /* =========================================================
+   * 彩色區域柔和調色盤（對應參考圖中的米白、薄荷綠、奶油黃、水藍等）
+   * ========================================================= */
+  const REGION_PALETTE = [
+    "#FBF3E8", // 暖米白
+    "#B5F2B5", // 薄荷嫩綠
+    "#FCE68A", // 奶油鵝黃
+    "#7BEBE3", // 湖水青藍
+    "#DDD0FB", // 薰衣草紫
+    "#FBD0B0", // 蜜桃暖橘
+    "#F9C8DC", // 櫻花粉紅
+    "#C8E6C9"  // 抹茶淡綠
+  ];
+
+  /* =========================================================
+   * Sums（Number Sums / 數和邏輯）核心規則與確定性唯一解題庫生成器
+   * 規則（完全對應附圖 10 張教學截圖）：
+   * 1. 棋盤上每個格子皆有一個數字。玩家可將數字標記為「星號 ⭐（選入加總）」或「斜線 ╲（排除）」
+   * 2. 每橫行左側灰色方塊數字 = 該橫行所有「星號 ⭐」數字的總和
+   * 3. 每直列上方灰色方塊數字 = 該直列所有「星號 ⭐」數字的總和
+   * 4. 每個彩色區塊首格左上角的小數字 = 該彩色區塊內所有「星號 ⭐」數字的總和
+   * 5. 灰色方塊與彩色區塊首格左上角皆即時顯示目前「已加星總和」方便心算
+   * ========================================================= */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // 第 1 關：完整還原附圖 WhatsApp Image (3.47.22 PM ~ 3.47.23 PM) 的 4×4 經典教學關
+  // numbers: [[1,1,1,1], [1,1,3,3], [5,4,4,4], [6,2,6,2]]
+  // rowTargets: [4, 6, 9, 8] | colTargets: [12, 7, 4, 4]
+  // regionGrid: 0(左上米白), 1(右上嫩綠), 2(中黃), 3(左下水藍), 4(右下淺綠)
+  const TUTORIAL_LEVEL_1 = {
+    levelId: 1,
+    title: "數和入門",
+    difficulty: "Easy",
+    size: 4,
+    rewardCoins: 50,
+    numbers: [
+      [1, 1, 1, 1],
+      [1, 1, 3, 3],
+      [5, 4, 4, 4],
+      [6, 2, 6, 2]
+    ],
+    regionGrid: [
+      [0, 0, 1, 1],
+      [0, 2, 2, 1],
+      [0, 3, 2, 4],
+      [3, 3, 3, 4]
+    ],
+    rowTargets: [4, 6, 9, 8],
+    colTargets: [12, 7, 4, 4],
+    regionTargets: [7, 5, 3, 12, 0],
+    // 1 = 選入加星 ⭐, 0 = 排除 ╲
+    solution: [
+      [1, 1, 1, 1],
+      [0, 0, 1, 1],
+      [1, 1, 0, 0],
+      [1, 1, 0, 0]
+    ]
+  };
+
+  // 獨立求解器：驗證給定數字、行列目標與彩色區塊目標是否具有唯一解
+  function countSumsSolutions(size, numbers, regionGrid, rowTargets, colTargets, regionTargets, maxSolutions = 2, maxNodes = 30000) {
+    const numRegions = regionTargets.length;
+    const rowCur = Array(size).fill(0);
+    const colCur = Array(size).fill(0);
+    const regCur = Array(numRegions).fill(0);
+
+    // 預計算每個位置之後剩餘的最大可能和（用於強剪枝）
+    const remRow = Array.from({ length: size }, () => Array(size + 1).fill(0));
+    const remCol = Array.from({ length: size }, () => Array(size + 1).fill(0));
+    const remReg = Array.from({ length: numRegions }, () => Array(size * size + 1).fill(0));
+
+    for (let r = 0; r < size; r++) {
+      for (let c = size - 1; c >= 0; c--) remRow[r][c] = remRow[r][c + 1] + numbers[r][c];
+    }
+    for (let c = 0; c < size; c++) {
+      for (let r = size - 1; r >= 0; r--) remCol[c][r] = remCol[c][r + 1] + numbers[r][c];
+    }
+    for (let idx = size * size - 1; idx >= 0; idx--) {
+      const r = Math.floor(idx / size);
+      const c = idx % size;
+      const reg = regionGrid[r][c];
+      for (let k = 0; k < numRegions; k++) {
+        remReg[k][idx] = remReg[k][idx + 1] + (k === reg ? numbers[r][c] : 0);
+      }
+    }
+
+    const pick = Array.from({ length: size }, () => Array(size).fill(0));
+    const solutions = [];
+    let nodes = 0;
+
+    function dfs(idx) {
+      if (solutions.length >= maxSolutions || nodes > maxNodes) return;
+      nodes++;
+
+      if (idx === size * size) {
+        for (let i = 0; i < size; i++) {
+          if (rowCur[i] !== rowTargets[i] || colCur[i] !== colTargets[i]) return;
+        }
+        for (let k = 0; k < numRegions; k++) {
+          if (regCur[k] !== regionTargets[k]) return;
+        }
+        solutions.push(pick.map(r => [...r]));
+        return;
+      }
+
+      const r = Math.floor(idx / size);
+      const c = idx % size;
+      const reg = regionGrid[r][c];
+      const val = numbers[r][c];
+
+      // 分支 1：選入該格（pick = 1）
+      if (rowCur[r] + val <= rowTargets[r] &&
+          colCur[c] + val <= colTargets[c] &&
+          regCur[reg] + val <= regionTargets[reg]) {
+        rowCur[r] += val;
+        colCur[c] += val;
+        regCur[reg] += val;
+        pick[r][c] = 1;
+
+        // 檢查剩餘格子是否仍足夠湊滿目標
+        if (rowCur[r] + remRow[r][c + 1] >= rowTargets[r] &&
+            colCur[c] + remCol[c][r + 1] >= colTargets[c] &&
+            regCur[reg] + remReg[reg][idx + 1] >= regionTargets[reg]) {
+          dfs(idx + 1);
+        }
+
+        pick[r][c] = 0;
+        rowCur[r] -= val;
+        colCur[c] -= val;
+        regCur[reg] -= val;
+      }
+
+      // 分支 2：排除該格（pick = 0）
+      if (rowCur[r] + remRow[r][c + 1] >= rowTargets[r] &&
+          colCur[c] + remCol[c][r + 1] >= colTargets[c] &&
+          regCur[reg] + remReg[reg][idx + 1] >= regionTargets[reg]) {
+        dfs(idx + 1);
+      }
+    }
+
+    dfs(0);
+    return { count: solutions.length, solutions, timedOut: nodes > maxNodes };
+  }
+
+  // 確定性生成 N×N 唯一解 Sums 謎題（Lv.1~14 為 4×4，Lv.15~28 為 5×5，Lv.29~40 為 6×6）
+  function generateSumsLevel(levelId) {
+    if (levelId === 1) return structuredClone(TUTORIAL_LEVEL_1);
+
+    let size = 4, maxDigit = 6, title = "初階算術", difficulty = "Easy", rewardCoins = 50;
+    if (levelId <= 14) {
+      size = 4; maxDigit = 7; title = "初階算術"; difficulty = "Easy"; rewardCoins = 50;
+    } else if (levelId <= 28) {
+      size = 5; maxDigit = 8; title = "進階數和"; difficulty = "Normal"; rewardCoins = 80;
+    } else {
+      size = 6; maxDigit = 9; title = "大師心算"; difficulty = "Hard"; rewardCoins = 120;
+    }
+
+    const rng = mulberry32(20263300 + levelId * 167);
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+
+    for (let attempt = 0; attempt < 200; attempt++) {
+      // 1. 生成連通的彩色區域劃分（區域數量 = size + 1）
+      const numRegions = size + 1;
+      const regionGrid = Array.from({ length: size }, () => Array(size).fill(-1));
+      const allCoords = [];
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) allCoords.push([r, c]);
+      for (let i = allCoords.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [allCoords[i], allCoords[j]] = [allCoords[j], allCoords[i]];
+      }
+
+      const frontiers = [];
+      for (let k = 0; k < numRegions; k++) {
+        const [sr, sc] = allCoords[k];
+        regionGrid[sr][sc] = k;
+        frontiers.push([[sr, sc]]);
+      }
+
+      let unassigned = size * size - numRegions;
+      let guard = 0;
+      while (unassigned > 0 && guard++ < 500) {
+        const active = [];
+        for (let k = 0; k < numRegions; k++) if (frontiers[k].length > 0) active.push(k);
+        if (active.length === 0) break;
+        const k = active[Math.floor(rng() * active.length)];
+        const fList = frontiers[k];
+        const idx = Math.floor(rng() * fList.length);
+        const [cr, cc] = fList[idx];
+        const nbs = [];
+        for (const [dr, dc] of dirs) {
+          const nr = cr + dr, nc = cc + dc;
+          if (nr >= 0 && nr < size && nc >= 0 && nc < size && regionGrid[nr][nc] === -1) nbs.push([nr, nc]);
+        }
+        if (nbs.length === 0) fList.splice(idx, 1);
+        else {
+          const [nr, nc] = nbs[Math.floor(rng() * nbs.length)];
+          regionGrid[nr][nc] = k;
+          fList.push([nr, nc]);
+          unassigned--;
+        }
+      }
+      if (unassigned > 0) continue;
+
+      // 2. 生成隨機數字矩陣與選中子集（約 55% 格子選入加總）
+      const numbers = Array.from({ length: size }, () =>
+        Array.from({ length: size }, () => 1 + Math.floor(rng() * maxDigit))
+      );
+      const solution = Array.from({ length: size }, () =>
+        Array.from({ length: size }, () => (rng() < 0.56 ? 1 : 0))
+      );
+
+      const rowTargets = Array(size).fill(0);
+      const colTargets = Array(size).fill(0);
+      const regionTargets = Array(numRegions).fill(0);
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (solution[r][c] === 1) {
+            rowTargets[r] += numbers[r][c];
+            colTargets[c] += numbers[r][c];
+            regionTargets[regionGrid[r][c]] += numbers[r][c];
+          }
+        }
+      }
+
+      // 3. 執行唯一解驗證器，確保題目 100% 唯一解、無需猜測
+      const check = countSumsSolutions(size, numbers, regionGrid, rowTargets, colTargets, regionTargets, 2, 22000);
+      if (check.count === 1 && !check.timedOut) {
+        return {
+          levelId,
+          title,
+          difficulty,
+          size,
+          rewardCoins,
+          numbers,
+          regionGrid,
+          rowTargets,
+          colTargets,
+          regionTargets,
+          solution: check.solutions[0]
+        };
+      }
+    }
+
+    return structuredClone(TUTORIAL_LEVEL_1);
+  }
+
+  const TOTAL_LEVELS = 40;
+
+  /* =========================================================
+   * Standard 4: 防呆存檔與獎勵冪等性
+   * ========================================================= */
+  const SAVE_KEY = "sums_puzzle_save_v1";
+  const defaultSave = {
+    saveVersion: 1,
+    unlockedLevelId: 1,
+    coins: 100,
+    soundEnabled: true,
+    stars: {},
+    claimedCompletions: {},
+    activeProgress: null // { levelId, gridState: 2D array (0:未定, 1:斜線排除, 2:星號選入), usedHint }
+  };
+
+  function loadSave() {
+    const s = structuredClone(defaultSave);
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.unlockedLevelId === "number") s.unlockedLevelId = Math.max(1, Math.min(TOTAL_LEVELS, parsed.unlockedLevelId));
+        if (typeof parsed.coins === "number" && parsed.coins >= 0) s.coins = Math.floor(parsed.coins);
+        if (typeof parsed.soundEnabled === "boolean") s.soundEnabled = parsed.soundEnabled;
+        if (parsed.stars && typeof parsed.stars === "object") s.stars = { ...parsed.stars };
+        if (parsed.claimedCompletions && typeof parsed.claimedCompletions === "object") s.claimedCompletions = { ...parsed.claimedCompletions };
+        if (parsed.activeProgress && typeof parsed.activeProgress === "object") s.activeProgress = parsed.activeProgress;
+      }
+    } catch {}
+    return s;
+  }
+
+  let save = loadSave();
+  function persistSave() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch (e) {
+      console.warn("Storage write error:", e);
+    }
+  }
+
+  /* =========================================================
+   * 核心遊戲狀態機與加總驗證
+   * 格子狀態：0 = 未定空白, 1 = 斜線排除 ╲, 2 = 星號選入 ⭐
+   * ========================================================= */
+  let currentLevel = null;
+  let cellStates = []; // [size][size]
+  let regionFirstCells = []; // [{ regId, r, c }] 每個彩色區塊首格位置（顯示目標和）
+  let undoStack = [];
+  let usedHint = false;
+  let isCompleted = false;
+
+  // 滑動批量劃線狀態
+  let activePointerId = null;
+  let dragPaintMode = null; // "STRIKE" | "CLEAR" | null
+  let dragMoved = false;
+  let downCell = null;
+  let lastTapCell = null;
+  let lastTapTime = 0;
+
+  function initLevel(levelId) {
+    currentLevel = generateSumsLevel(levelId);
+    const N = currentLevel.size;
+    isCompleted = false;
+    activePointerId = null;
+    dragPaintMode = null;
+    undoStack = [];
+
+    // 找出每個彩色區塊的第一個格子（按由上至下、由左至右掃描）
+    const seenReg = new Set();
+    regionFirstCells = [];
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const reg = currentLevel.regionGrid[r][c];
+        if (!seenReg.has(reg)) {
+          seenReg.add(reg);
+          regionFirstCells.push({ regId: reg, r, c });
+        }
+      }
+    }
+
+    if (save.activeProgress && save.activeProgress.levelId === levelId &&
+        Array.isArray(save.activeProgress.gridState) && save.activeProgress.gridState.length === N) {
+      cellStates = save.activeProgress.gridState.map(row =>
+        Array.isArray(row) && row.length === N ? row.map(v => ([0, 1, 2].includes(v) ? v : 0)) : Array(N).fill(0)
+      );
+      usedHint = Boolean(save.activeProgress.usedHint);
+    } else {
+      cellStates = Array.from({ length: N }, () => Array(N).fill(0));
+      usedHint = false;
+    }
+
+    updateHeaderUI();
+    renderFullBoard();
+    updateBoardVisuals();
+    updateStatusUI("點一下劃除 ╲，再點一下（或雙擊）加星 ⭐");
+  }
+
+  function saveProgress() {
+    save.activeProgress = {
+      levelId: currentLevel.levelId,
+      gridState: cellStates.map(r => [...r]),
+      usedHint
+    };
+    persistSave();
+  }
+
+  function pushUndo() {
+    undoStack.push(cellStates.map(r => [...r]));
+    if (undoStack.length > 60) undoStack.shift();
+  }
+
+  // 計算當前各橫行、直列、彩色區塊的「星號 ⭐」加總
+  function computeCurrentSums() {
+    const N = currentLevel.size;
+    const numReg = currentLevel.regionTargets.length;
+    const rowSums = Array(N).fill(0);
+    const colSums = Array(N).fill(0);
+    const regSums = Array(numReg).fill(0);
+    let starredCount = 0;
+    let totalTargetStars = 0;
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (currentLevel.solution[r][c] === 1) totalTargetStars++;
+        if (cellStates[r][c] === 2) {
+          starredCount++;
+          const val = currentLevel.numbers[r][c];
+          rowSums[r] += val;
+          colSums[c] += val;
+          regSums[currentLevel.regionGrid[r][c]] += val;
+        }
+      }
+    }
+
+    let hasOverflow = false;
+    let overflowMsg = "";
+    for (let r = 0; r < N; r++) {
+      if (rowSums[r] > currentLevel.rowTargets[r]) {
+        hasOverflow = true;
+        overflowMsg = `⚠️ 第 ${r + 1} 橫行目前總和 ${rowSums[r]} 超過目標 ${currentLevel.rowTargets[r]}`;
+      }
+    }
+    for (let c = 0; c < N; c++) {
+      if (colSums[c] > currentLevel.colTargets[c]) {
+        hasOverflow = true;
+        if (!overflowMsg) overflowMsg = `⚠️ 第 ${c + 1} 直列目前總和 ${colSums[c]} 超過目標 ${currentLevel.colTargets[c]}`;
+      }
+    }
+    for (let k = 0; k < numReg; k++) {
+      if (regSums[k] > currentLevel.regionTargets[k]) {
+        hasOverflow = true;
+        if (!overflowMsg) overflowMsg = `⚠️ 彩色區域目前總和 ${regSums[k]} 超過目標 ${currentLevel.regionTargets[k]}`;
+      }
+    }
+
+    return { rowSums, colSums, regSums, starredCount, totalTargetStars, hasOverflow, overflowMsg };
+  }
+
+  function checkVictory() {
+    const N = currentLevel.size;
+    const { rowSums, colSums, regSums, hasOverflow } = computeCurrentSums();
+    if (hasOverflow) return;
+
+    for (let i = 0; i < N; i++) {
+      if (rowSums[i] !== currentLevel.rowTargets[i] || colSums[i] !== currentLevel.colTargets[i]) return;
+    }
+    for (let k = 0; k < currentLevel.regionTargets.length; k++) {
+      if (regSums[k] !== currentLevel.regionTargets[k]) return;
+    }
+
+    isCompleted = true;
+    save.activeProgress = null;
+    SoundFX.win();
+
+    const completionId = `sums_lvl_${currentLevel.levelId}`;
+    const isFirstClear = !save.claimedCompletions[completionId];
+    const earnedStars = usedHint ? 2 : 3;
+
+    const prevStars = save.stars[currentLevel.levelId] || 0;
+    if (earnedStars > prevStars) save.stars[currentLevel.levelId] = earnedStars;
+    if (currentLevel.levelId >= save.unlockedLevelId && currentLevel.levelId < TOTAL_LEVELS) {
+      save.unlockedLevelId = currentLevel.levelId + 1;
+    }
+
+    let baseCoins = 0, firstBonus = 0, noHintBonus = 0, totalGain = 0;
+    if (isFirstClear) {
+      save.claimedCompletions[completionId] = true;
+      baseCoins = currentLevel.rewardCoins;
+      firstBonus = Math.round(baseCoins * 0.25);
+      noHintBonus = usedHint ? 0 : Math.round(baseCoins * 0.20);
+      totalGain = baseCoins + firstBonus + noHintBonus;
+      save.coins += totalGain;
+    }
+
+    persistSave();
+    updateHeaderUI();
+    showWinModal(earnedStars, isFirstClear, { baseCoins, firstBonus, noHintBonus, totalGain });
+  }
+
+  /* =========================================================
+   * Standard 1 & 2: 輕量化 SVG 渲染（灰色目標方塊 + 彩色區域角標 + 五角星背板）
+   * ========================================================= */
+  const CELL = 76;
+  const HEADER_SIZE = 66; // 上方列目標區 & 左側行目標區尺寸
+
+  function resizeBoardContainer() {
+    const stage = document.getElementById("board-stage");
+    const wrapper = document.getElementById("board-wrapper");
+    if (!stage || !wrapper || !currentLevel) return;
+
+    const availW = stage.clientWidth - 8;
+    const availH = stage.clientHeight - 8;
+    const size = Math.floor(Math.min(availW, availH));
+
+    wrapper.style.width = `${size}px`;
+    wrapper.style.height = `${size}px`;
+  }
+
+  // 圓潤五角星路徑（對應參考圖中的圓角灰星／半透明星背板）
+  function getRoundedStarPath(cx, cy, outerR, innerR) {
+    let d = "";
+    for (let i = 0; i < 10; i++) {
+      const angle = (i * Math.PI) / 5 - Math.PI / 2;
+      const r = i % 2 === 0 ? outerR : innerR;
+      const x = cx + Math.cos(angle) * r;
+      const y = cy + Math.sin(angle) * r;
+      d += (i === 0 ? "M" : "L") + `${x.toFixed(1)},${y.toFixed(1)} `;
+    }
+    return d + "Z";
+  }
+
+  function renderFullBoard() {
+    const svg = document.getElementById("sums-svg");
+    const N = currentLevel.size;
+    const totalW = HEADER_SIZE + N * CELL + 8;
+    svg.setAttribute("viewBox", `0 0 ${totalW} ${totalW}`);
+
+    // 1. 棋盤彩色底格
+    let cellsHtml = "";
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const x = HEADER_SIZE + c * CELL;
+        const y = HEADER_SIZE + r * CELL;
+        const reg = currentLevel.regionGrid[r][c];
+        const bg = REGION_PALETTE[reg % REGION_PALETTE.length];
+        cellsHtml += `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}"
+          fill="${bg}" stroke="#CBD5E1" stroke-width="1.5" />`;
+      }
+    }
+
+    // 2. 彩色區域之間的粗分界線
+    let regBorders = `<rect x="${HEADER_SIZE}" y="${HEADER_SIZE}" width="${N * CELL}" height="${N * CELL}" rx="6"
+      fill="none" stroke="#94A3B8" stroke-width="3" style="pointer-events:none;" />`;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const reg = currentLevel.regionGrid[r][c];
+        if (c + 1 < N && currentLevel.regionGrid[r][c + 1] !== reg) {
+          const x = HEADER_SIZE + (c + 1) * CELL;
+          regBorders += `<line x1="${x}" y1="${HEADER_SIZE + r * CELL}" x2="${x}" y2="${HEADER_SIZE + (r + 1) * CELL}" stroke="#64748B" stroke-width="2.5" style="pointer-events:none;" />`;
+        }
+        if (r + 1 < N && currentLevel.regionGrid[r + 1][c] !== reg) {
+          const y = HEADER_SIZE + (r + 1) * CELL;
+          regBorders += `<line x1="${HEADER_SIZE + c * CELL}" y1="${y}" x2="${HEADER_SIZE + (c + 1) * CELL}" y2="${y}" stroke="#64748B" stroke-width="2.5" style="pointer-events:none;" />`;
+        }
+      }
+    }
+
+    // 3. 棋盤內數字層（置中顯示）
+    let numsHtml = "";
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const cx = HEADER_SIZE + c * CELL + CELL / 2;
+        const cy = HEADER_SIZE + r * CELL + CELL / 2;
+        numsHtml += `<text id="num-${r}-${c}" x="${cx}" y="${cy + 1}" text-anchor="middle" dominant-baseline="central"
+          fill="#1E2430" font-size="25" font-weight="800" style="pointer-events:none;">${currentLevel.numbers[r][c]}</text>`;
+      }
+    }
+
+    svg.innerHTML = `
+      <g id="layer-headers"></g>
+      <g id="layer-cells">${cellsHtml}</g>
+      <g id="layer-stars"></g>
+      ${regBorders}
+      <g id="layer-region-tags"></g>
+      <g id="layer-numbers">${numsHtml}</g>
+      <g id="layer-strikes"></g>
+    `;
+
+    resizeBoardContainer();
+  }
+
+  function updateBoardVisuals() {
+    const N = currentLevel.size;
+    const { rowSums, colSums, regSums, starredCount, totalTargetStars, hasOverflow, overflowMsg } = computeCurrentSums();
+
+    // 1. 更新上方列目標灰方塊 & 左側行目標灰方塊（含左上角小字即時總和、達標變綠、超標變紅）
+    const headersLayer = document.getElementById("layer-headers");
+    if (headersLayer) {
+      let hHtml = "";
+      const boxGap = 4;
+      const boxSize = CELL - boxGap;
+      const hBoxDepth = HEADER_SIZE - 8;
+
+      // 上方（直列目標）
+      for (let c = 0; c < N; c++) {
+        const target = currentLevel.colTargets[c];
+        const cur = colSums[c];
+        const bx = HEADER_SIZE + c * CELL + boxGap / 2;
+        const by = 4;
+        const isDone = cur === target;
+        const isOver = cur > target;
+        const fill = isDone ? "#66BB6A" : (isOver ? "#EF5350" : "#D5D8DC");
+        const textCol = (isDone || isOver) ? "#FFFFFF" : "#1E2430";
+        hHtml += `
+          <rect x="${bx}" y="${by}" width="${boxSize}" height="${hBoxDepth}" rx="6" fill="${fill}" />
+          ${cur > 0 ? `<text x="${bx + 6}" y="${by + 13}" fill="${textCol}" font-size="11" font-weight="800">${cur}</text>` : ""}
+          <text x="${bx + boxSize / 2}" y="${by + hBoxDepth / 2 + 3}" text-anchor="middle" dominant-baseline="central"
+            fill="${textCol}" font-size="22" font-weight="800">${target}</text>
+        `;
+      }
+
+      // 左側（橫行目標）
+      for (let r = 0; r < N; r++) {
+        const target = currentLevel.rowTargets[r];
+        const cur = rowSums[r];
+        const bx = 4;
+        const by = HEADER_SIZE + r * CELL + boxGap / 2;
+        const isDone = cur === target;
+        const isOver = cur > target;
+        const fill = isDone ? "#66BB6A" : (isOver ? "#EF5350" : "#D5D8DC");
+        const textCol = (isDone || isOver) ? "#FFFFFF" : "#1E2430";
+        hHtml += `
+          <rect x="${bx}" y="${by}" width="${hBoxDepth}" height="${boxSize}" rx="6" fill="${fill}" />
+          ${cur > 0 ? `<text x="${bx + 6}" y="${by + 13}" fill="${textCol}" font-size="11" font-weight="800">${cur}</text>` : ""}
+          <text x="${bx + hBoxDepth / 2}" y="${by + boxSize / 2 + 2}" text-anchor="middle" dominant-baseline="central"
+            fill="${textCol}" font-size="22" font-weight="800">${target}</text>
+        `;
+      }
+      headersLayer.innerHTML = hHtml;
+    }
+
+    // 2. 更新彩色區塊首格左上角目標和標籤（對應附圖白底小方框數字）
+    const regTagsLayer = document.getElementById("layer-region-tags");
+    if (regTagsLayer) {
+      let rtHtml = "";
+      for (const item of regionFirstCells) {
+        const target = currentLevel.regionTargets[item.regId];
+        const cur = regSums[item.regId];
+        const x = HEADER_SIZE + item.c * CELL + 3;
+        const y = HEADER_SIZE + item.r * CELL + 3;
+        const isDone = cur === target;
+        const isOver = cur > target;
+        const bg = isDone ? "#DCFCE7" : (isOver ? "#FEE2E2" : "rgba(255,255,255,0.88)");
+        const fg = isDone ? "#15803D" : (isOver ? "#B91C1C" : "#1E2430");
+        rtHtml += `
+          <g style="pointer-events:none;">
+            <rect x="${x}" y="${y}" width="22" height="16" rx="4" fill="${bg}" stroke="#CBD5E1" stroke-width="1" />
+            <text x="${x + 11}" y="${y + 8.5}" text-anchor="middle" dominant-baseline="central"
+              fill="${fg}" font-size="11" font-weight="900">${target}</text>
+          </g>
+        `;
+      }
+      regTagsLayer.innerHTML = rtHtml;
+    }
+
+    // 3. 更新星號背板層（state === 2）與斜線劃除層（state === 1）
+    const starsLayer = document.getElementById("layer-stars");
+    const strikesLayer = document.getElementById("layer-strikes");
+    if (starsLayer && strikesLayer) {
+      let sHtml = "";
+      let kHtml = "";
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const st = cellStates[r][c];
+          const cx = HEADER_SIZE + c * CELL + CELL / 2;
+          const cy = HEADER_SIZE + r * CELL + CELL / 2;
+          const numEl = document.getElementById(`num-${r}-${c}`);
+
+          if (st === 2) {
+            // 選入加總：在數字後方繪製柔和圓角五角星
+            const d = getRoundedStarPath(cx, cy, 31, 16);
+            sHtml += `<path d="${d}" fill="rgba(100, 116, 139, 0.24)" stroke="rgba(100, 116, 139, 0.35)" stroke-width="1.5" style="pointer-events:none;" />`;
+            if (numEl) numEl.setAttribute("opacity", "1");
+          } else if (st === 1) {
+            // 排除劃除：繪製對角斜線並淡化數字
+            kHtml += `<line x1="${cx - 22}" y1="${cy - 22}" x2="${cx + 22}" y2="${cy + 22}"
+              stroke="#1E293B" stroke-width="2.6" stroke-linecap="round" style="pointer-events:none;" />`;
+            if (numEl) numEl.setAttribute("opacity", "0.42");
+          } else {
+            if (numEl) numEl.setAttribute("opacity", "1");
+          }
+        }
+      }
+      starsLayer.innerHTML = sHtml;
+      strikesLayer.innerHTML = kHtml;
+    }
+
+    // 4. 更新頂部狀態列
+    document.getElementById("ui-star-count").textContent = `⭐ ${starredCount}/${totalTargetStars}`;
+    const conflictTag = document.getElementById("ui-conflict-tag");
+    if (hasOverflow) {
+      conflictTag.style.display = "inline-block";
+      updateStatusUI(overflowMsg);
+    } else {
+      conflictTag.style.display = "none";
+    }
+    document.getElementById("btn-undo").disabled = undoStack.length === 0 || isCompleted;
+  }
+
+  /* =========================================================
+   * Standard 3: Pointer Events 支援單擊循環（空→╲→⭐→空）、雙擊直加 ⭐、滑動批量劃除 ╲
+   * ========================================================= */
+  const boardWrapper = document.getElementById("board-wrapper");
+
+  function clientToCell(clientX, clientY) {
+    const svg = document.getElementById("sums-svg");
+    const rect = svg.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const N = currentLevel.size;
+    const totalW = HEADER_SIZE + N * CELL + 8;
+    const svgX = ((clientX - rect.left) / rect.width) * totalW;
+    const svgY = ((clientY - rect.top) / rect.height) * totalW;
+
+    const c = Math.floor((svgX - HEADER_SIZE) / CELL);
+    const r = Math.floor((svgY - HEADER_SIZE) / CELL);
+    if (r < 0 || r >= N || c < 0 || c >= N) return null;
+    return [r, c];
+  }
+
+  boardWrapper.addEventListener("pointerdown", (e) => {
+    if (isCompleted || activePointerId !== null) return;
+    const cell = clientToCell(e.clientX, e.clientY);
+    if (!cell) return;
+
+    activePointerId = e.pointerId;
+    downCell = cell;
+    dragMoved = false;
+    dragPaintMode = null;
+    boardWrapper.setPointerCapture(e.pointerId);
+  });
+
+  boardWrapper.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== activePointerId || isCompleted || !downCell) return;
+    const cell = clientToCell(e.clientX, e.clientY);
+    if (!cell) return;
+
+    if (!dragMoved && (cell[0] !== downCell[0] || cell[1] !== downCell[1])) {
+      dragMoved = true;
+      pushUndo();
+      const [dr, dc] = downCell;
+      dragPaintMode = cellStates[dr][dc] === 1 ? "CLEAR" : "STRIKE";
+      applyPaintStrike(dr, dc);
+    }
+
+    if (dragMoved) {
+      applyPaintStrike(cell[0], cell[1]);
+    }
+  });
+
+  function applyPaintStrike(r, c) {
+    const cur = cellStates[r][c];
+    if (cur === 2) return; // 滑動劃線不覆蓋已標記星號的數字
+    if (dragPaintMode === "STRIKE" && cur === 0) {
+      cellStates[r][c] = 1;
+      SoundFX.strike();
+      saveProgress();
+      updateBoardVisuals();
+    } else if (dragPaintMode === "CLEAR" && cur === 1) {
+      cellStates[r][c] = 0;
+      SoundFX.clearCell();
+      saveProgress();
+      updateBoardVisuals();
+    }
+  }
+
+  function finishPointer(e) {
+    if (e.pointerId !== activePointerId) return;
+    const cell = downCell;
+    const wasDrag = dragMoved;
+
+    activePointerId = null;
+    downCell = null;
+    dragPaintMode = null;
+    dragMoved = false;
+
+    if (!cell || isCompleted || wasDrag) return;
+    const [r, c] = cell;
+
+    const now = performance.now();
+    const isDoubleTap = lastTapCell && lastTapCell[0] === r && lastTapCell[1] === c && (now - lastTapTime) < 340;
+    lastTapCell = [r, c];
+    lastTapTime = now;
+
+    pushUndo();
+    const cur = cellStates[r][c];
+
+    if (isDoubleTap && cur !== 2) {
+      // 雙擊直接加星（對應教學 "Double-tap numbers to star the ones you want to add"）
+      cellStates[r][c] = 2;
+      SoundFX.star();
+      updateStatusUI(`已選入數字 ${currentLevel.numbers[r][c]} ⭐`);
+    } else {
+      // 單擊三段循環：未定(0) -> 劃除 ╲(1) -> 加星 ⭐(2) -> 未定(0)
+      const next = (cur + 1) % 3;
+      cellStates[r][c] = next;
+      if (next === 1) {
+        SoundFX.strike();
+        updateStatusUI("已劃除 ╲（再點一下選入加星 ⭐）");
+      } else if (next === 2) {
+        SoundFX.star();
+        updateStatusUI(`已選入數字 ${currentLevel.numbers[r][c]} ⭐（再點一下清除）`);
+      } else {
+        SoundFX.clearCell();
+        updateStatusUI("已恢復該格");
+      }
+    }
+
+    saveProgress();
+    updateBoardVisuals();
+
+    if (computeCurrentSums().hasOverflow) {
+      SoundFX.conflict();
+      triggerGentleShake();
+    } else {
+      checkVictory();
+    }
+  }
+
+  boardWrapper.addEventListener("pointerup", finishPointer);
+  boardWrapper.addEventListener("pointercancel", finishPointer);
+  boardWrapper.addEventListener("lostpointercapture", finishPointer);
+
+  function triggerGentleShake() {
+    boardWrapper.classList.remove("shake");
+    void boardWrapper.offsetWidth;
+    boardWrapper.classList.add("shake");
+  }
+
+  /* =========================================================
+   * 提示系統（自動糾錯並標記一個正確數字的星號或劃除）
+   * ========================================================= */
+  function handleHint() {
+    if (isCompleted) return;
+    const isFree = currentLevel.levelId <= 3;
+    const cost = isFree ? 0 : 50;
+
+    if (save.coins < cost) {
+      SoundFX.conflict();
+      updateStatusUI("⚠️ 金幣不足（需要 50 🪙）");
+      triggerGentleShake();
+      return;
+    }
+
+    // 1. 優先找出錯標星號（答案為 0 但玩家設為 2）的格子
+    let targetCell = null;
+    let actionType = 2; // 2: 標星, 1: 劃除
+    for (let r = 0; r < currentLevel.size; r++) {
+      for (let c = 0; c < currentLevel.size; c++) {
+        if (cellStates[r][c] === 2 && currentLevel.solution[r][c] === 0) {
+          targetCell = [r, c];
+          actionType = 1;
+          break;
+        }
+      }
+      if (targetCell) break;
+    }
+
+    // 2. 找出答案應標星（solution === 1）但尚未標星的格子
+    if (!targetCell) {
+      for (let r = 0; r < currentLevel.size; r++) {
+        for (let c = 0; c < currentLevel.size; c++) {
+          if (currentLevel.solution[r][c] === 1 && cellStates[r][c] !== 2) {
+            targetCell = [r, c];
+            actionType = 2;
+            break;
+          }
+        }
+        if (targetCell) break;
+      }
+    }
+    if (!targetCell) return;
+
+    if (cost > 0) {
+      save.coins -= cost;
+      updateHeaderUI();
+    }
+    usedHint = true;
+    pushUndo();
+
+    const [tr, tc] = targetCell;
+    cellStates[tr][tc] = actionType;
+    if (actionType === 2) SoundFX.star(); else SoundFX.strike();
+
+    saveProgress();
+    updateBoardVisuals();
+    const numVal = currentLevel.numbers[tr][tc];
+    updateStatusUI(actionType === 2
+      ? `💡 已為你將第 ${tr + 1} 行第 ${tc + 1} 列的「${numVal}」標記 ⭐！`
+      : `💡 已為你劃除第 ${tr + 1} 行第 ${tc + 1} 列多餘的「${numVal}」！`
+    );
+    checkVictory();
+  }
+
+  /* =========================================================
+   * UI 更新與彈窗系統
+   * ========================================================= */
+  function updateHeaderUI() {
+    document.getElementById("ui-level-title").textContent = `Level ${currentLevel.levelId}`;
+    document.getElementById("ui-level-sub").textContent = `${currentLevel.title} · ${currentLevel.size}×${currentLevel.size}`;
+    document.getElementById("ui-coins").textContent = save.coins;
+    document.getElementById("btn-sound").textContent = save.soundEnabled ? "🔊" : "🔇";
+    document.getElementById("ui-hint-cost").textContent = currentLevel.levelId <= 3 ? "(免費)" : "(50🪙)";
+  }
+
+  function updateStatusUI(msg) {
+    if (msg) document.getElementById("ui-status").textContent = msg;
+  }
+
+  const backdrop = document.getElementById("modal-backdrop");
+  const modalTitle = document.getElementById("modal-title");
+  const modalBody = document.getElementById("modal-body");
+
+  function openModal(title, html) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    backdrop.classList.add("active");
+    document.getElementById("modal-close").focus();
+  }
+  function closeModal() {
+    backdrop.classList.remove("active");
+  }
+  document.getElementById("modal-close").addEventListener("click", () => { SoundFX.click(); closeModal(); });
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && backdrop.classList.contains("active")) closeModal();
+    if (!backdrop.classList.contains("active") && (e.key === "z" || e.key === "Z")) {
+      document.getElementById("btn-undo").click();
+    }
+  });
+
+  document.getElementById("btn-sound").addEventListener("click", () => {
+    save.soundEnabled = !save.soundEnabled;
+    persistSave();
+    updateHeaderUI();
+    if (save.soundEnabled) SoundFX.click();
+  });
+
+  function showRulesModal() {
+    SoundFX.click();
+    openModal("Sums 數和邏輯規則", `
+      <div style="background:#FFF8E7; border:1.5px solid #F3E5C8; border-radius:14px; padding:14px; font-size:13px; line-height:1.7;">
+        • <b>三重加總目標：</b><br>
+        &nbsp;&nbsp;1. 每<b>橫行</b>左側灰色方塊數字 = 該行所有 <b>⭐ 星號數字</b>的總和。<br>
+        &nbsp;&nbsp;2. 每<b>直列</b>上方灰色方塊數字 = 該列所有 <b>⭐ 星號數字</b>的總和。<br>
+        &nbsp;&nbsp;3. 每個<b>彩色區塊</b>首格左上角的小數字 = 該區塊內所有 <b>⭐ 星號數字</b>的總和。<br>
+        • <b>即時心算輔助：</b>灰色方塊左上角會即時顯示目前該行／列的已加總數值，達標時轉為綠色。<br>
+        • <b>操作手勢：</b><br>
+        &nbsp;&nbsp;— <b>單擊</b>依序切換：<code>未定 → 劃除 ╲ → 加星 ⭐ → 未定</code>。<br>
+        &nbsp;&nbsp;— <b>雙擊</b>可直接將數字標記為 <code>⭐</code>。<br>
+        &nbsp;&nbsp;— <b>按住滑動</b>可連續批量劃除多餘數字。
+      </div>
+    `);
+  }
+  document.getElementById("btn-rules").addEventListener("click", showRulesModal);
+
+  function showLevelSelectModal() {
+    let cells = "";
+    for (let id = 1; id <= TOTAL_LEVELS; id++) {
+      const unlocked = id <= save.unlockedLevelId;
+      const st = save.stars[id] || 0;
+      const starStr = unlocked ? ("★".repeat(st) + "☆".repeat(3 - st)) : "🔒";
+      cells += `<button class="lvl-cell ${unlocked ? "" : "locked"} ${id === currentLevel.levelId ? "current" : ""}"
+        data-lvl="${id}" ${unlocked ? "" : "disabled"}>
+        <span>${id}</span>
+        <span class="lvl-stars">${starStr}</span>
+      </button>`;
+    }
+    openModal("選擇關卡（共 40 關 · 4×4 至 6×6）", `<div class="levels-grid">${cells}</div>`);
+    modalBody.querySelectorAll(".lvl-cell:not(.locked)").forEach(btn => {
+      btn.onclick = () => {
+        SoundFX.click();
+        closeModal();
+        initLevel(Number(btn.dataset.lvl));
+      };
+    });
+  }
+
+  document.getElementById("btn-menu").addEventListener("click", () => {
+    SoundFX.click();
+    openModal("Sums 數和邏輯選單", `
+      <div class="menu-grid">
+        <button class="menu-tile primary-tile" id="m-cont">
+          <span class="menu-tile-title">▶ 繼續挑戰（Level ${save.unlockedLevelId} / ${TOTAL_LEVELS}）</span>
+          <span class="menu-tile-desc">目前進度與自動保存</span>
+        </button>
+        <button class="menu-tile" id="m-levels">
+          <span class="menu-tile-title">🗺️ 選擇關卡</span>
+          <span class="menu-tile-desc">重玩三星紀錄</span>
+        </button>
+        <button class="menu-tile" id="m-rules">
+          <span class="menu-tile-title">📖 遊戲規則</span>
+          <span class="menu-tile-desc">查看行列與色區加總說明</span>
+        </button>
+        <a href="menu.html" class="menu-tile hub-tile">
+          <span class="menu-tile-title">🏠 返回遊戲大廳（Main Menu）</span>
+          <span class="menu-tile-desc">自動儲存進度並回到遊戲合集主頁</span>
+        </a>
+      </div>
+    `);
+    document.getElementById("m-cont").onclick = () => { SoundFX.click(); closeModal(); initLevel(save.unlockedLevelId); };
+    document.getElementById("m-levels").onclick = () => { SoundFX.click(); showLevelSelectModal(); };
+    document.getElementById("m-rules").onclick = showRulesModal;
+  });
+
+  function showWinModal(stars, isFirstClear, coins) {
+    const starStr = "★".repeat(stars) + "☆".repeat(3 - stars);
+    const rewardHtml = isFirstClear
+      ? `<div class="reward-row">
+           <div class="reward-chip">基本 +${coins.baseCoins}🪙</div>
+           <div class="reward-chip">首通 +${coins.firstBonus}🪙</div>
+           ${coins.noHintBonus > 0 ? `<div class="reward-chip">零提示 +${coins.noHintBonus}🪙</div>` : ""}
+         </div>
+         <div style="font-size:14px; font-weight:800; color:#B45309;">合計獲得 +${coins.totalGain} 🪙</div>`
+      : `<div style="font-size:13px; color:var(--text-muted); font-weight:700;">重玩通關（首通獎勵已領取）</div>`;
+
+    const hasNext = currentLevel.levelId < TOTAL_LEVELS;
+    openModal(`Level ${currentLevel.levelId} 完成！`, `
+      <div class="win-banner">
+        <div class="win-stars">${starStr}</div>
+        ${rewardHtml}
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <a href="menu.html" class="action-btn btn-undo" style="flex:1; height:44px; text-decoration:none;">🏠 大廳</a>
+        <button class="action-btn btn-undo" style="flex:1; height:44px;" id="win-replay">↻ 重玩</button>
+        <button class="action-btn btn-hint" style="flex:2; height:44px;" id="win-next">
+          ${hasNext ? `下一關 (Lv.${currentLevel.levelId + 1}) ➔` : "返回選關 ➔"}
+        </button>
+      </div>
+    `);
+    document.getElementById("win-replay").onclick = () => { SoundFX.click(); closeModal(); initLevel(currentLevel.levelId); };
+    document.getElementById("win-next").onclick = () => {
+      SoundFX.click();
+      closeModal();
+      if (hasNext) initLevel(currentLevel.levelId + 1);
+      else showLevelSelectModal();
+    };
+  }
+
+  document.getElementById("btn-undo").addEventListener("click", () => {
+    if (undoStack.length > 0 && !isCompleted) {
+      cellStates = undoStack.pop();
+      SoundFX.clearCell();
+      saveProgress();
+      updateBoardVisuals();
+      updateStatusUI("已復原上一步");
+    }
+  });
+
+  document.getElementById("btn-restart").addEventListener("click", () => {
+    SoundFX.click();
+    pushUndo();
+    const N = currentLevel.size;
+    cellStates = Array.from({ length: N }, () => Array(N).fill(0));
+    usedHint = false;
+    isCompleted = false;
+    saveProgress();
+    updateBoardVisuals();
+    updateStatusUI("已清空所有標記重新開始");
+  });
+
+  document.getElementById("btn-hint").addEventListener("click", handleHint);
+
+  new ResizeObserver(resizeBoardContainer).observe(document.getElementById("board-stage"));
+
+  // 啟動遊戲
+  initLevel(save.unlockedLevelId);
+})();
+</script>
+</body>
+</html>

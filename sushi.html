@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sushi 壽司橋樑邏輯謎題</title>
+  <style>
+    :root {
+      --bg-warm: #FAF6EE;
+      --surface: #FFFFFF;
+      --surface-soft: #EFE9DD;
+      --primary: #4CAF50;
+      --primary-dark: #388E3C;
+      --accent-gold: #F59E0B;
+      --text-main: #1E2430;
+      --text-muted: #64748B;
+      --border-light: #E2DACB;
+      --bridge-ink: #0F2922;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-warm);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    #app {
+      width: 100%;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(8px + var(--safe-top)) 14px calc(10px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* 1. 頂部狀態列 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      height: 38px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      text-decoration: none;
+      transition: transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .level-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .level-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .level-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    .coin-pill {
+      background: #FFF8E1;
+      border: 1.5px solid #FFE082;
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #B45309;
+    }
+
+    /* 2. 狀態與進度提示條 */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      flex-shrink: 0;
+      margin: 4px 0;
+    }
+
+    .status-msg {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-tag {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* 3. 中央自適應棋盤舞台（單屏鎖定，零捲動） */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .board-wrapper {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 8px 24px rgba(30, 36, 48, 0.08);
+      border: 2px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      position: relative;
+    }
+
+    svg#sushi-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* 4. 底部操作列 */
+    .bottom-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.14);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.14);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-undo {
+      background: #ECEFF1;
+      color: #37474F;
+    }
+
+    .btn-restart {
+      background: #FFEBEE;
+      color: #C62828;
+    }
+
+    .btn-hint {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    @media (min-width: 768px) and (orientation: landscape) {
+      #app { padding: 12px 24px; }
+      .bottom-bar { max-width: 480px; margin: 0 auto; width: 100%; }
+    }
+
+    /* 彈窗系統 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 32, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-warm);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 460px;
+      max-height: 86dvh;
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+      border: 2px solid var(--border-light);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .menu-tile {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 13px 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-decoration: none;
+    }
+
+    .menu-tile.primary-tile {
+      grid-column: span 2;
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .menu-tile.hub-tile {
+      grid-column: span 2;
+      background: #E3F2FD;
+      color: #0D47A1;
+      border-color: #90CAF9;
+    }
+
+    .menu-tile-title { font-size: 15px; font-weight: 800; }
+    .menu-tile-desc { font-size: 12px; opacity: 0.85; }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .lvl-cell {
+      aspect-ratio: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .lvl-cell.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: var(--surface-soft);
+    }
+
+    .lvl-cell.current {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .lvl-stars {
+      font-size: 10px;
+      color: var(--accent-gold);
+      margin-top: 2px;
+    }
+
+    .win-banner { text-align: center; padding: 6px 0; }
+    .win-stars { font-size: 32px; letter-spacing: 6px; color: var(--accent-gold); margin: 4px 0; }
+    .reward-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+    .reward-chip {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .shake { animation: gentleShake 0.22s ease-in-out; }
+      @keyframes gentleShake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-4px); }
+        75% { transform: translateX(4px); }
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- 頂部狀態列 -->
+  <header class="top-bar">
+    <div style="display:flex; gap:5px; align-items:center;">
+      <a href="menu.html" class="icon-btn" id="btn-back-hub" aria-label="返回遊戲大廳" title="返回遊戲大廳">🏠</a>
+      <button class="icon-btn" id="btn-menu" aria-label="關卡與規則選單" title="關卡與規則選單">☰</button>
+      <button class="icon-btn" id="btn-sound" aria-label="音效開關" title="音效開關">🔊</button>
+    </div>
+    <div class="level-badge">
+      <span class="level-title" id="ui-level-title">Level 1</span>
+      <span class="level-sub" id="ui-level-sub">壽司入門 · 5×5</span>
+    </div>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <div class="coin-pill" title="金幣">🪙 <span id="ui-coins">100</span></div>
+      <button class="icon-btn" id="btn-rules" aria-label="玩法說明" title="玩法說明">ℹ️</button>
+    </div>
+  </header>
+
+  <!-- 進度與提示條 -->
+  <div class="status-strip" aria-live="polite">
+    <span class="status-msg" id="ui-status">從壽司拖曳至相鄰壽司連線，再拖一次變雙線</span>
+    <div class="status-badges">
+      <span class="pill-tag" id="ui-done-count">🍣 0/6</span>
+      <span class="pill-tag" id="ui-warn-tag" style="display:none; background:#FEE2E2; color:#B91C1C; border-color:#FCA5A5;">⚠️ 未連通</span>
+    </div>
+  </div>
+
+  <!-- 中央自適應棋盤 -->
+  <main class="board-stage" id="board-stage">
+    <div class="board-wrapper" id="board-wrapper">
+      <svg id="sushi-svg" role="img" aria-label="Sushi 壽司橋樑邏輯謎題棋盤"></svg>
+    </div>
+  </main>
+
+  <!-- 底部操作列 -->
+  <footer class="bottom-bar">
+    <button class="action-btn btn-undo" id="btn-undo" aria-label="復原上一步">↩ 復原</button>
+    <button class="action-btn btn-restart" id="btn-restart" aria-label="重新開始">↻ 重來</button>
+    <button class="action-btn btn-hint" id="btn-hint" aria-label="提示一條連線">💡 提示 <small id="ui-hint-cost">(免費)</small></button>
+  </footer>
+</div>
+
+<!-- 通用彈窗 -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">標題</h2>
+      <button class="icon-btn" id="modal-close" aria-label="關閉視窗">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================
+   * Standard 1: 零外部音檔 Web Audio API 音效合成器
+   * ========================================================= */
+  const SoundFX = (() => {
+    let ctx = null;
+    function getCtx() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function playTone(freq, type, duration, gainVal = 0.08, delay = 0) {
+      if (!save.soundEnabled) return;
+      const ac = getCtx();
+      if (!ac) return;
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    return {
+      singleLine() {
+        playTone(460, "sine", 0.09, 0.07);
+      },
+      doubleLine() {
+        playTone(540, "sine", 0.09, 0.08);
+        playTone(680, "triangle", 0.11, 0.06, 0.03);
+      },
+      nodeSatisfied() {
+        playTone(620, "sine", 0.12, 0.08);
+        playTone(820, "sine", 0.14, 0.07, 0.04);
+      },
+      clearLine() {
+        playTone(250, "triangle", 0.07, 0.05);
+      },
+      invalid() {
+        playTone(155, "sawtooth", 0.11, 0.06);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, "triangle", 0.25, 0.1, idx * 0.08);
+        });
+      },
+      click() {
+        playTone(440, "sine", 0.04, 0.04);
+      }
+    };
+  })();
+
+  /* =========================================================
+   * Hashiwokakero（壽司橋樑）核心規則與確定性關卡生成器
+   * 規則（完全對應附圖 9 張教學截圖）：
+   * 1. 每個壽司卷上的數字代表連接到該壽司的橋樑總線數（達成目標後變為綠色實心頂蓋並隱藏數字）
+   * 2. 橋樑只能水平或垂直連接兩個壽司，不可斜連
+   * 3. 任兩個壽司之間最多可連 2 條平行線（單線 → 雙線 → 取消）
+   * 4. 橋樑不可穿越其他壽司，也不可與其他橋樑交叉
+   * 5. 所有壽司必須連成一個單一互通的整體網絡，不可有孤立群組
+   * ========================================================= */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function edgeKey(id1, id2) {
+    return id1 < id2 ? `${id1}-${id2}` : `${id2}-${id1}`;
+  }
+
+  // 第 1 關：完整還原附圖 WhatsApp Image (3.54.02 PM ~ 3.54.04 PM) 的 5×5 經典教學關
+  // 節點：0:(0,0)=2, 1:(0,4)=2, 2:(2,0)=2, 3:(2,4)=4, 4:(4,2)=1, 5:(4,4)=3
+  const TUTORIAL_LEVEL_1 = {
+    levelId: 1,
+    title: "壽司入門",
+    difficulty: "Easy",
+    size: 5,
+    rewardCoins: 50,
+    nodes: [
+      { id: 0, r: 0, c: 0, target: 2 },
+      { id: 1, r: 0, c: 4, target: 2 },
+      { id: 2, r: 2, c: 0, target: 2 },
+      { id: 3, r: 2, c: 4, target: 4 },
+      { id: 4, r: 4, c: 2, target: 1 },
+      { id: 5, r: 4, c: 4, target: 3 }
+    ],
+    solution: [
+      { u: 0, v: 1, count: 1 },
+      { u: 0, v: 2, count: 1 },
+      { u: 2, v: 3, count: 1 },
+      { u: 1, v: 3, count: 1 },
+      { u: 3, v: 5, count: 2 },
+      { u: 4, v: 5, count: 1 }
+    ]
+  };
+
+  // 檢查兩條正交線段是否嚴格交叉（不含端點共點）
+  function segmentsCross(segA, segB, nodes) {
+    const a1 = nodes[segA.u], a2 = nodes[segA.v];
+    const b1 = nodes[segB.u], b2 = nodes[segB.v];
+    const aHoriz = a1.r === a2.r;
+    const bHoriz = b1.r === b2.r;
+    if (aHoriz === bHoriz) return false;
+
+    const h1 = aHoriz ? a1 : b1, h2 = aHoriz ? a2 : b2;
+    const v1 = aHoriz ? b1 : a1, v2 = aHoriz ? b2 : a2;
+
+    const minC = Math.min(h1.c, h2.c), maxC = Math.max(h1.c, h2.c);
+    const minR = Math.min(v1.r, v2.r), maxR = Math.max(v1.r, v2.r);
+
+    return v1.c > minC && v1.c < maxC && h1.r > minR && h1.r < maxR;
+  }
+
+  // 確定性生成無交叉、全連通的壽司橋樑關卡（Lv.1~12 為 5×5，Lv.13~26 為 6×6，Lv.27~40 為 7×7）
+  function generateSushiLevel(levelId) {
+    if (levelId === 1) return structuredClone(TUTORIAL_LEVEL_1);
+
+    let size = 5, targetNodes = 7, title = "初階壽司", difficulty = "Easy", rewardCoins = 50;
+    if (levelId <= 12) {
+      size = 5; targetNodes = 7; title = "初階壽司"; difficulty = "Easy"; rewardCoins = 50;
+    } else if (levelId <= 26) {
+      size = 6; targetNodes = 10; title = "回轉壽司"; difficulty = "Normal"; rewardCoins = 80;
+    } else {
+      size = 7; targetNodes = 14; title = "板前大師"; difficulty = "Hard"; rewardCoins = 120;
+    }
+
+    const rng = mulberry32(20264400 + levelId * 181);
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+
+    for (let attempt = 0; attempt < 150; attempt++) {
+      // 從中心出發隨機生長一棵無交叉連通樹（保證所有節點互通且不重疊、不相鄰貼邊）
+      const startR = Math.floor(rng() * size);
+      const startC = Math.floor(rng() * size);
+      const nodes = [{ id: 0, r: startR, c: startC, target: 0 }];
+      const occupied = new Set([`${startR},${startC}`]);
+      const edges = [];
+
+      // 輔助檢查：新增邊 (u -> newNode) 是否經過其他節點或與現有邊交叉
+      function isPathClear(r1, c1, r2, c2) {
+        if (r1 === r2) {
+          const minC = Math.min(c1, c2), maxC = Math.max(c1, c2);
+          for (let c = minC + 1; c < maxC; c++) {
+            if (occupied.has(`${r1},${c}`)) return false;
+          }
+        } else {
+          const minR = Math.min(r1, r2), maxR = Math.max(r1, r2);
+          for (let r = minR + 1; r < maxR; r++) {
+            if (occupied.has(`${r},${c1}`)) return false;
+          }
+        }
+        const tempNodes = [...nodes, { id: nodes.length, r: r2, c: c2 }];
+        const candSeg = { u: -1, v: nodes.length };
+        for (const e of edges) {
+          // 暫時以節點物件檢測交叉
+          const a1 = { r: r1, c: c1 }, a2 = { r: r2, c: c2 };
+          const b1 = nodes[e.u], b2 = nodes[e.v];
+          const aHoriz = a1.r === a2.r;
+          const bHoriz = b1.r === b2.r;
+          if (aHoriz !== bHoriz) {
+            const h1 = aHoriz ? a1 : b1, h2 = aHoriz ? a2 : b2;
+            const v1 = aHoriz ? b1 : a1, v2 = aHoriz ? b2 : a2;
+            const minC = Math.min(h1.c, h2.c), maxC = Math.max(h1.c, h2.c);
+            const minR = Math.min(v1.r, v2.r), maxR = Math.max(v1.r, v2.r);
+            if (v1.c > minC && v1.c < maxC && h1.r > minR && h1.r < maxR) return false;
+          }
+        }
+        return true;
+      }
+
+      let guard = 0;
+      while (nodes.length < targetNodes && guard++ < 250) {
+        const parent = nodes[Math.floor(rng() * nodes.length)];
+        const [dr, dc] = dirs[Math.floor(rng() * dirs.length)];
+        const dist = 1 + Math.floor(rng() * (size - 1));
+        const nr = parent.r + dr * dist;
+        const nc = parent.c + dc * dist;
+
+        if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+        if (occupied.has(`${nr},${nc}`)) continue;
+        // 避免兩個壽司緊貼在一起（留至少 1 格視覺間距，更像原版佈局）
+        if (dist === 1 && rng() < 0.65) continue;
+        if (!isPathClear(parent.r, parent.c, nr, nc)) continue;
+
+        const newId = nodes.length;
+        const lineCount = rng() < 0.42 ? 2 : 1;
+        nodes.push({ id: newId, r: nr, c: nc, target: 0 });
+        occupied.add(`${nr},${nc}`);
+        edges.push({ u: parent.id, v: newId, count: lineCount });
+      }
+
+      if (nodes.length < Math.max(5, targetNodes - 2)) continue;
+
+      // 額外嘗試在現有可視節點之間加入迴路邊（增加解謎深度）
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          if (edges.some(e => (e.u === i && e.v === j) || (e.u === j && e.v === i))) continue;
+          const n1 = nodes[i], n2 = nodes[j];
+          if (n1.r !== n2.r && n1.c !== n2.c) continue;
+          if (rng() < 0.35 && isPathClear(n1.r, n1.c, n2.r, n2.c)) {
+            edges.push({ u: i, v: j, count: rng() < 0.4 ? 2 : 1 });
+          }
+        }
+      }
+
+      // 計算每個壽司的目標連線數
+      for (const e of edges) {
+        nodes[e.u].target += e.count;
+        nodes[e.v].target += e.count;
+      }
+
+      if (nodes.every(n => n.target >= 1 && n.target <= 8)) {
+        return { levelId, title, difficulty, size, rewardCoins, nodes, solution: edges };
+      }
+    }
+
+    return structuredClone(TUTORIAL_LEVEL_1);
+  }
+
+  const TOTAL_LEVELS = 40;
+
+  /* =========================================================
+   * Standard 4: 防呆存檔與獎勵冪等性
+   * ========================================================= */
+  const SAVE_KEY = "sushi_puzzle_save_v1";
+  const defaultSave = {
+    saveVersion: 1,
+    unlockedLevelId: 1,
+    coins: 100,
+    soundEnabled: true,
+    stars: {},
+    claimedCompletions: {},
+    activeProgress: null // { levelId, bridges: { "u-v": 1|2 }, usedHint }
+  };
+
+  function loadSave() {
+    const s = structuredClone(defaultSave);
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.unlockedLevelId === "number") s.unlockedLevelId = Math.max(1, Math.min(TOTAL_LEVELS, parsed.unlockedLevelId));
+        if (typeof parsed.coins === "number" && parsed.coins >= 0) s.coins = Math.floor(parsed.coins);
+        if (typeof parsed.soundEnabled === "boolean") s.soundEnabled = parsed.soundEnabled;
+        if (parsed.stars && typeof parsed.stars === "object") s.stars = { ...parsed.stars };
+        if (parsed.claimedCompletions && typeof parsed.claimedCompletions === "object") s.claimedCompletions = { ...parsed.claimedCompletions };
+        if (parsed.activeProgress && typeof parsed.activeProgress === "object") s.activeProgress = parsed.activeProgress;
+      }
+    } catch {}
+    return s;
+  }
+
+  let save = loadSave();
+  function persistSave() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch (e) {
+      console.warn("Storage write error:", e);
+    }
+  }
+
+  /* =========================================================
+   * 核心遊戲狀態機、可視鄰居計算與連通性檢測
+   * ========================================================= */
+  let currentLevel = null;
+  let bridges = new Map(); // "u-v" -> 1 | 2
+  let undoStack = [];
+  let usedHint = false;
+  let isCompleted = false;
+
+  // 互動狀態（支援「按住從壽司 A 拖向壽司 B 方向」或「先點壽司 A 再點相鄰壽司 B」）
+  let activePointerId = null;
+  let dragStartNode = null;
+  let dragPreviewTarget = null;
+  let selectedNodeId = null;
+
+  function initLevel(levelId) {
+    currentLevel = generateSushiLevel(levelId);
+    bridges = new Map();
+    undoStack = [];
+    usedHint = false;
+    isCompleted = false;
+    activePointerId = null;
+    dragStartNode = null;
+    dragPreviewTarget = null;
+    selectedNodeId = null;
+
+    if (save.activeProgress && save.activeProgress.levelId === levelId && save.activeProgress.bridges) {
+      for (const [k, count] of Object.entries(save.activeProgress.bridges)) {
+        if (count === 1 || count === 2) bridges.set(k, count);
+      }
+      usedHint = Boolean(save.activeProgress.usedHint);
+    }
+
+    updateHeaderUI();
+    renderFullBoard();
+    updateBoardVisuals();
+    updateStatusUI("從壽司拖曳至相鄰壽司連線，再拖一次變雙線");
+  }
+
+  function saveProgress() {
+    const obj = {};
+    for (const [k, v] of bridges.entries()) obj[k] = v;
+    save.activeProgress = { levelId: currentLevel.levelId, bridges: obj, usedHint };
+    persistSave();
+  }
+
+  function pushUndo() {
+    undoStack.push(new Map(bridges));
+    if (undoStack.length > 60) undoStack.shift();
+  }
+
+  // 尋找某個壽司在指定方向 (dr, dc) 上第一個看到的相鄰壽司
+  function findVisibleNeighbor(node, dr, dc) {
+    let r = node.r + dr;
+    let c = node.c + dc;
+    const N = currentLevel.size;
+    while (r >= 0 && r < N && c >= 0 && c < N) {
+      const hit = currentLevel.nodes.find(n => n.r === r && n.c === c);
+      if (hit) return hit;
+      r += dr;
+      c += dc;
+    }
+    return null;
+  }
+
+  // 檢查連接 u 與 v 是否會與現有其他橋樑交叉
+  function wouldCrossExistingBridge(uId, vId) {
+    const cand = { u: uId, v: vId };
+    for (const [k, count] of bridges.entries()) {
+      if (count <= 0) continue;
+      const [eu, ev] = k.split("-").map(Number);
+      if (eu === uId || eu === vId || ev === uId || ev === vId) continue;
+      if (segmentsCross(cand, { u: eu, v: ev }, currentLevel.nodes)) return true;
+    }
+    return false;
+  }
+
+  // 切換兩個可視壽司之間的連線狀態（0 -> 1 -> 2 -> 0）
+  function toggleBridgeBetween(uId, vId) {
+    if (uId === vId || isCompleted) return;
+    const n1 = currentLevel.nodes[uId];
+    const n2 = currentLevel.nodes[vId];
+    if (n1.r !== n2.r && n1.c !== n2.c) return;
+
+    // 確認兩者之間沒有隔著第三個壽司
+    const dr = Math.sign(n2.r - n1.r);
+    const dc = Math.sign(n2.c - n1.c);
+    const firstHit = findVisibleNeighbor(n1, dr, dc);
+    if (!firstHit || firstHit.id !== vId) {
+      SoundFX.invalid();
+      updateStatusUI("⚠️ 橋樑不可穿越其他壽司");
+      triggerGentleShake();
+      return;
+    }
+
+    const key = edgeKey(uId, vId);
+    const cur = bridges.get(key) || 0;
+
+    if (cur === 0 && wouldCrossExistingBridge(uId, vId)) {
+      SoundFX.invalid();
+      updateStatusUI("⚠️ 橋樑不可與其他橋樑交叉");
+      triggerGentleShake();
+      return;
+    }
+
+    pushUndo();
+    const next = (cur + 1) % 3;
+    if (next === 0) {
+      bridges.delete(key);
+      SoundFX.clearLine();
+      updateStatusUI("已移除該條橋樑");
+    } else if (next === 1) {
+      bridges.set(key, 1);
+      SoundFX.singleLine();
+      updateStatusUI("已連接單線（再拖曳一次可變雙線）");
+    } else {
+      bridges.set(key, 2);
+      SoundFX.doubleLine();
+      updateStatusUI("已連接雙線（再拖曳一次可取消）");
+    }
+
+    saveProgress();
+    updateBoardVisuals();
+    checkVictory();
+  }
+
+  // 計算每個壽司的目前連線數與整體網絡連通性
+  function evaluateNetwork() {
+    const N = currentLevel.nodes.length;
+    const deg = Array(N).fill(0);
+    const adj = Array.from({ length: N }, () => []);
+
+    for (const [k, count] of bridges.entries()) {
+      if (count <= 0) continue;
+      const [u, v] = k.split("-").map(Number);
+      deg[u] += count;
+      deg[v] += count;
+      adj[u].push(v);
+      adj[v].push(u);
+    }
+
+    let satisfiedCount = 0;
+    let overCount = 0;
+    for (let i = 0; i < N; i++) {
+      if (deg[i] === currentLevel.nodes[i].target) satisfiedCount++;
+      else if (deg[i] > currentLevel.nodes[i].target) overCount++;
+    }
+
+    // BFS 檢查是否所有壽司連成單一互通網絡
+    const visited = Array(N).fill(false);
+    const queue = [0];
+    visited[0] = true;
+    let reached = 0;
+    while (queue.length > 0) {
+      const curr = queue.shift();
+      reached++;
+      for (const nb of adj[curr]) {
+        if (!visited[nb]) {
+          visited[nb] = true;
+          queue.push(nb);
+        }
+      }
+    }
+
+    const isAllConnected = reached === N;
+    return { deg, satisfiedCount, overCount, isAllConnected };
+  }
+
+  function checkVictory() {
+    const N = currentLevel.nodes.length;
+    const { satisfiedCount, overCount, isAllConnected } = evaluateNetwork();
+    if (overCount === 0 && satisfiedCount === N && isAllConnected) {
+      isCompleted = true;
+      save.activeProgress = null;
+      SoundFX.win();
+
+      const completionId = `sushi_lvl_${currentLevel.levelId}`;
+      const isFirstClear = !save.claimedCompletions[completionId];
+      const earnedStars = usedHint ? 2 : 3;
+
+      const prevStars = save.stars[currentLevel.levelId] || 0;
+      if (earnedStars > prevStars) save.stars[currentLevel.levelId] = earnedStars;
+      if (currentLevel.levelId >= save.unlockedLevelId && currentLevel.levelId < TOTAL_LEVELS) {
+        save.unlockedLevelId = currentLevel.levelId + 1;
+      }
+
+      let baseCoins = 0, firstBonus = 0, noHintBonus = 0, totalGain = 0;
+      if (isFirstClear) {
+        save.claimedCompletions[completionId] = true;
+        baseCoins = currentLevel.rewardCoins;
+        firstBonus = Math.round(baseCoins * 0.25);
+        noHintBonus = usedHint ? 0 : Math.round(baseCoins * 0.20);
+        totalGain = baseCoins + firstBonus + noHintBonus;
+        save.coins += totalGain;
+      }
+
+      persistSave();
+      updateHeaderUI();
+      showWinModal(earnedStars, isFirstClear, { baseCoins, firstBonus, noHintBonus, totalGain });
+    }
+  }
+
+  /* =========================================================
+   * Standard 1 & 2: 輕量化 SVG 渲染（海苔壽司卷節點 + 單線/雙線橋樑）
+   * ========================================================= */
+  const CELL = 76;
+  const PAD = 42; // 四周留白讓邊緣壽司卷完整顯示不被裁切
+
+  function resizeBoardContainer() {
+    const stage = document.getElementById("board-stage");
+    const wrapper = document.getElementById("board-wrapper");
+    if (!stage || !wrapper || !currentLevel) return;
+
+    const availW = stage.clientWidth - 8;
+    const availH = stage.clientHeight - 8;
+    const size = Math.floor(Math.min(availW, availH));
+
+    wrapper.style.width = `${size}px`;
+    wrapper.style.height = `${size}px`;
+  }
+
+  function nodeCenter(node) {
+    return {
+      x: PAD + node.c * CELL,
+      y: PAD + node.r * CELL
+    };
+  }
+
+  // 繪製原創海苔壽司卷節點（未達標顯示鮭魚橘心 + 白色數字；達標轉為綠色實心頂蓋並隱藏數字，完全還原參考圖）
+  function getSushiNodeSVG(node, curDeg, isSelected) {
+    const { x, y } = nodeCenter(node);
+    const isDone = curDeg === node.target;
+    const isOver = curDeg > node.target;
+
+    const topRingFill = isDone ? "#2E7D32" : (isOver ? "#DC2626" : "#1B4332");
+    const centerFill = isDone ? "#81C784" : (isOver ? "#FCA5A5" : "#FF6B4A");
+    const bodyGrad = isOver ? "#991B1B" : "#0F2922";
+
+    const selectRing = isSelected
+      ? `<circle cx="${x}" cy="${y - 4}" r="31" fill="none" stroke="#2196F3" stroke-width="3.5" stroke-dasharray="6 4" />`
+      : "";
+
+    return `
+      <g class="sushi-node" data-nid="${node.id}" style="cursor:pointer;">
+        ${selectRing}
+        <!-- 底部投影 -->
+        <ellipse cx="${x}" cy="${y + 18}" rx="22" ry="7" fill="rgba(0,0,0,0.16)" />
+        <!-- 海苔圓柱側面 -->
+        <path d="M${x - 21} ${y - 16} L${x - 21} ${y + 10} A21 9 0 0 0 ${x + 21} ${y + 10} L${x + 21} ${y - 16} Z" fill="${bodyGrad}" />
+        <!-- 壽司頂部海苔外圈 -->
+        <ellipse cx="${x}" cy="${y - 16}" rx="21" ry="9" fill="${topRingFill}" />
+        <!-- 白飯圈 -->
+        <ellipse cx="${x}" cy="${y - 16}" rx="15" ry="6.2" fill="#F8FAFC" />
+        <!-- 內餡（鮭魚橘／達標抹茶綠） -->
+        <ellipse cx="${x}" cy="${y - 16}" rx="8.5" ry="3.4" fill="${centerFill}" />
+        <!-- 數字（達標後如附圖所示自動隱藏，保持畫面清爽） -->
+        ${!isDone ? `<text x="${x}" y="${y + 3}" text-anchor="middle" dominant-baseline="central"
+          fill="${isOver ? "#FCA5A5" : "#FFFFFF"}" font-size="20" font-weight="900">${node.target}</text>` : ""}
+      </g>
+    `;
+  }
+
+  function renderFullBoard() {
+    const svg = document.getElementById("sushi-svg");
+    const N = currentLevel.size;
+    const W = PAD * 2 + (N - 1) * CELL;
+    svg.setAttribute("viewBox", `0 0 ${W} ${W}`);
+
+    // 1. 淺色方格背景線（對應參考圖中的淡灰網格底紋）
+    let gridHtml = `<rect x="4" y="4" width="${W - 8}" height="${W - 8}" rx="12" fill="#FAF8F5" />`;
+    for (let i = 0; i < N; i++) {
+      const pos = PAD + i * CELL;
+      gridHtml += `<line x1="${pos}" y1="12" x2="${pos}" y2="${W - 12}" stroke="#E5E0D8" stroke-width="1.5" />`;
+      gridHtml += `<line x1="12" y1="${pos}" x2="${W - 12}" y2="${pos}" stroke="#E5E0D8" stroke-width="1.5" />`;
+    }
+
+    svg.innerHTML = `
+      <g id="layer-grid">${gridHtml}</g>
+      <g id="layer-preview"></g>
+      <g id="layer-bridges"></g>
+      <g id="layer-nodes"></g>
+    `;
+
+    resizeBoardContainer();
+  }
+
+  function updateBoardVisuals() {
+    const { deg, satisfiedCount, overCount, isAllConnected } = evaluateNetwork();
+    const totalNodes = currentLevel.nodes.length;
+
+    // 1. 繪製已連接的單線與雙線橋樑
+    const bridgesLayer = document.getElementById("layer-bridges");
+    if (bridgesLayer) {
+      let bHtml = "";
+      for (const [k, count] of bridges.entries()) {
+        if (count <= 0) continue;
+        const [u, v] = k.split("-").map(Number);
+        const p1 = nodeCenter(currentLevel.nodes[u]);
+        const p2 = nodeCenter(currentLevel.nodes[v]);
+
+        if (count === 1) {
+          bHtml += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
+            stroke="#0F2922" stroke-width="4.5" stroke-linecap="round" style="pointer-events:none;" />`;
+        } else {
+          // 雙線：往法向量兩側各偏移 4.5px
+          const isHoriz = p1.y === p2.y;
+          const ox = isHoriz ? 0 : 4.5;
+          const oy = isHoriz ? 4.5 : 0;
+          bHtml += `
+            <line x1="${p1.x - ox}" y1="${p1.y - oy}" x2="${p2.x - ox}" y2="${p2.y - oy}"
+              stroke="#0F2922" stroke-width="4" stroke-linecap="round" style="pointer-events:none;" />
+            <line x1="${p1.x + ox}" y1="${p1.y + oy}" x2="${p2.x + ox}" y2="${p2.y + oy}"
+              stroke="#0F2922" stroke-width="4" stroke-linecap="round" style="pointer-events:none;" />
+          `;
+        }
+      }
+      bridgesLayer.innerHTML = bHtml;
+    }
+
+    // 2. 繪製壽司卷節點
+    const nodesLayer = document.getElementById("layer-nodes");
+    if (nodesLayer) {
+      nodesLayer.innerHTML = currentLevel.nodes
+        .map(n => getSushiNodeSVG(n, deg[n.id], n.id === selectedNodeId))
+        .join("");
+    }
+
+    // 3. 更新狀態列
+    document.getElementById("ui-done-count").textContent = `🍣 ${satisfiedCount}/${totalNodes}`;
+    const warnTag = document.getElementById("ui-warn-tag");
+    if (overCount > 0) {
+      warnTag.textContent = "⚠️ 線數超標";
+      warnTag.style.display = "inline-block";
+      updateStatusUI("⚠️ 有壽司的連接線數超過數字上限");
+    } else if (satisfiedCount === totalNodes && !isAllConnected) {
+      warnTag.textContent = "⚠️ 尚未連通";
+      warnTag.style.display = "inline-block";
+      updateStatusUI("⚠️ 所有壽司必須連成一個完整互通的網絡！");
+    } else {
+      warnTag.style.display = "none";
+    }
+    document.getElementById("btn-undo").disabled = undoStack.length === 0 || isCompleted;
+  }
+
+  function updateDragPreview() {
+    const layer = document.getElementById("layer-preview");
+    if (!layer) return;
+    if (!dragStartNode || !dragPreviewTarget) {
+      layer.innerHTML = "";
+      return;
+    }
+    const p1 = nodeCenter(dragStartNode);
+    const p2 = nodeCenter(dragPreviewTarget);
+    layer.innerHTML = `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
+      stroke="#2196F3" stroke-width="5" stroke-dasharray="8 6" stroke-linecap="round" opacity="0.85" />`;
+  }
+
+  /* =========================================================
+   * Standard 3: Pointer Events 支援「拖曳連線」與「雙擊選取連線」雙模式
+   * ========================================================= */
+  const boardWrapper = document.getElementById("board-wrapper");
+
+  function clientToSVGPoint(clientX, clientY) {
+    const svg = document.getElementById("sushi-svg");
+    const rect = svg.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const N = currentLevel.size;
+    const W = PAD * 2 + (N - 1) * CELL;
+    return {
+      x: ((clientX - rect.left) / rect.width) * W,
+      y: ((clientY - rect.top) / rect.height) * W
+    };
+  }
+
+  function findNearestNode(pt, maxDist = 36) {
+    let best = null;
+    let bestD = maxDist;
+    for (const n of currentLevel.nodes) {
+      const c = nodeCenter(n);
+      const d = Math.hypot(pt.x - c.x, pt.y - c.y);
+      if (d < bestD) {
+        bestD = d;
+        best = n;
+      }
+    }
+    return best;
+  }
+
+  boardWrapper.addEventListener("pointerdown", (e) => {
+    if (isCompleted || activePointerId !== null) return;
+    const pt = clientToSVGPoint(e.clientX, e.clientY);
+    if (!pt) return;
+
+    const hitNode = findNearestNode(pt, 38);
+    if (!hitNode) {
+      selectedNodeId = null;
+      updateBoardVisuals();
+      return;
+    }
+
+    activePointerId = e.pointerId;
+    dragStartNode = hitNode;
+    dragPreviewTarget = null;
+    boardWrapper.setPointerCapture(e.pointerId);
+  });
+
+  boardWrapper.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== activePointerId || !dragStartNode || isCompleted) return;
+    const pt = clientToSVGPoint(e.clientX, e.clientY);
+    if (!pt) return;
+
+    const startPt = nodeCenter(dragStartNode);
+    const dx = pt.x - startPt.x;
+    const dy = pt.y - startPt.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < 22) {
+      dragPreviewTarget = null;
+      updateDragPreview();
+      return;
+    }
+
+    // 判斷拖曳方向（上下左右四選一）
+    let dr = 0, dc = 0;
+    if (Math.abs(dx) > Math.abs(dy)) dc = dx > 0 ? 1 : -1;
+    else dr = dy > 0 ? 1 : -1;
+
+    const nb = findVisibleNeighbor(dragStartNode, dr, dc);
+    dragPreviewTarget = nb;
+    updateDragPreview();
+  });
+
+  function finishPointer(e) {
+    if (e.pointerId !== activePointerId) return;
+    const startNode = dragStartNode;
+    const targetNode = dragPreviewTarget;
+
+    activePointerId = null;
+    dragStartNode = null;
+    dragPreviewTarget = null;
+    updateDragPreview();
+
+    if (!startNode || isCompleted) return;
+
+    if (targetNode) {
+      // 拖曳完成連線
+      selectedNodeId = null;
+      toggleBridgeBetween(startNode.id, targetNode.id);
+    } else {
+      // 點擊選取壽司（若先前已選取另一顆相鄰壽司，直接連線）
+      if (selectedNodeId !== null && selectedNodeId !== startNode.id) {
+        const prevId = selectedNodeId;
+        selectedNodeId = null;
+        toggleBridgeBetween(prevId, startNode.id);
+      } else {
+        selectedNodeId = selectedNodeId === startNode.id ? null : startNode.id;
+        SoundFX.click();
+        updateBoardVisuals();
+        if (selectedNodeId !== null) {
+          updateStatusUI("已選取壽司，請拖曳或點擊上下左右的相鄰壽司連線");
+        }
+      }
+    }
+  }
+
+  boardWrapper.addEventListener("pointerup", finishPointer);
+  boardWrapper.addEventListener("pointercancel", finishPointer);
+  boardWrapper.addEventListener("lostpointercapture", finishPointer);
+
+  function triggerGentleShake() {
+    boardWrapper.classList.remove("shake");
+    void boardWrapper.offsetWidth;
+    boardWrapper.classList.add("shake");
+  }
+
+  /* =========================================================
+   * 提示系統（自動糾錯並補上一條正確的壽司橋樑）
+   * ========================================================= */
+  function handleHint() {
+    if (isCompleted) return;
+    const isFree = currentLevel.levelId <= 3;
+    const cost = isFree ? 0 : 50;
+
+    if (save.coins < cost) {
+      SoundFX.invalid();
+      updateStatusUI("⚠️ 金幣不足（需要 50 🪙）");
+      triggerGentleShake();
+      return;
+    }
+
+    const solMap = new Map(currentLevel.solution.map(e => [edgeKey(e.u, e.v), e]));
+    // 1. 檢查是否有連錯（不在正解中或線數超過正解）的橋樑需要修正
+    let wrongKey = null;
+    for (const [k, count] of bridges.entries()) {
+      const solEdge = solMap.get(k);
+      if (!solEdge || count > solEdge.count) {
+        wrongKey = k;
+        break;
+      }
+    }
+
+    // 2. 找出正解中尚未連滿的橋樑
+    let missingEdge = null;
+    for (const e of currentLevel.solution) {
+      const k = edgeKey(e.u, e.v);
+      const cur = bridges.get(k) || 0;
+      if (cur < e.count) {
+        missingEdge = e;
+        break;
+      }
+    }
+    if (!missingEdge && !wrongKey) return;
+
+    if (cost > 0) {
+      save.coins -= cost;
+      updateHeaderUI();
+    }
+    usedHint = true;
+    pushUndo();
+
+    if (wrongKey) {
+      bridges.delete(wrongKey);
+    }
+    if (missingEdge) {
+      const k = edgeKey(missingEdge.u, missingEdge.v);
+      bridges.set(k, missingEdge.count);
+      SoundFX.doubleLine();
+    }
+
+    saveProgress();
+    updateBoardVisuals();
+    updateStatusUI("💡 已為你連接一條正確的壽司橋樑！");
+    checkVictory();
+  }
+
+  /* =========================================================
+   * UI 更新與彈窗系統
+   * ========================================================= */
+  function updateHeaderUI() {
+    document.getElementById("ui-level-title").textContent = `Level ${currentLevel.levelId}`;
+    document.getElementById("ui-level-sub").textContent = `${currentLevel.title} · ${currentLevel.size}×${currentLevel.size}`;
+    document.getElementById("ui-coins").textContent = save.coins;
+    document.getElementById("btn-sound").textContent = save.soundEnabled ? "🔊" : "🔇";
+    document.getElementById("ui-hint-cost").textContent = currentLevel.levelId <= 3 ? "(免費)" : "(50🪙)";
+  }
+
+  function updateStatusUI(msg) {
+    if (msg) document.getElementById("ui-status").textContent = msg;
+  }
+
+  const backdrop = document.getElementById("modal-backdrop");
+  const modalTitle = document.getElementById("modal-title");
+  const modalBody = document.getElementById("modal-body");
+
+  function openModal(title, html) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    backdrop.classList.add("active");
+    document.getElementById("modal-close").focus();
+  }
+  function closeModal() {
+    backdrop.classList.remove("active");
+  }
+  document.getElementById("modal-close").addEventListener("click", () => { SoundFX.click(); closeModal(); });
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && backdrop.classList.contains("active")) closeModal();
+    if (!backdrop.classList.contains("active") && (e.key === "z" || e.key === "Z")) {
+      document.getElementById("btn-undo").click();
+    }
+  });
+
+  document.getElementById("btn-sound").addEventListener("click", () => {
+    save.soundEnabled = !save.soundEnabled;
+    persistSave();
+    updateHeaderUI();
+    if (save.soundEnabled) SoundFX.click();
+  });
+
+  function showRulesModal() {
+    SoundFX.click();
+    openModal("Sushi 壽司橋樑規則", `
+      <div style="background:#FFF8E7; border:1.5px solid #F3E5C8; border-radius:14px; padding:14px; font-size:13px; line-height:1.7;">
+        • <b>數字代表連線數：</b>每個壽司卷上的數字，代表連接到該壽司的橋樑總線數（達成目標後壽司會轉為綠色並隱藏數字）。<br>
+        • <b>最多雙線連接：</b>任兩個壽司之間只能水平或垂直連接 <b>1 條或 2 條</b>平行線。<br>
+        • <b>不可穿越與交叉：</b>橋樑不可穿過其他壽司，也不可與其他橋樑交叉。<br>
+        • <b>單一互通網絡：</b>所有壽司必須連成一個完整相通的網絡，不可留下孤立的小群組。<br>
+        • <b>操作手勢：</b>按住一顆壽司往目標方向拖曳（或先點擊一顆再點擊另一顆），重複操作可依序切換 <code>單線 → 雙線 → 取消</code>。
+      </div>
+    `);
+  }
+  document.getElementById("btn-rules").addEventListener("click", showRulesModal);
+
+  function showLevelSelectModal() {
+    let cells = "";
+    for (let id = 1; id <= TOTAL_LEVELS; id++) {
+      const unlocked = id <= save.unlockedLevelId;
+      const st = save.stars[id] || 0;
+      const starStr = unlocked ? ("★".repeat(st) + "☆".repeat(3 - st)) : "🔒";
+      cells += `<button class="lvl-cell ${unlocked ? "" : "locked"} ${id === currentLevel.levelId ? "current" : ""}"
+        data-lvl="${id}" ${unlocked ? "" : "disabled"}>
+        <span>${id}</span>
+        <span class="lvl-stars">${starStr}</span>
+      </button>`;
+    }
+    openModal("選擇關卡（共 40 關 · 5×5 至 7×7）", `<div class="levels-grid">${cells}</div>`);
+    modalBody.querySelectorAll(".lvl-cell:not(.locked)").forEach(btn => {
+      btn.onclick = () => {
+        SoundFX.click();
+        closeModal();
+        initLevel(Number(btn.dataset.lvl));
+      };
+    });
+  }
+
+  document.getElementById("btn-menu").addEventListener("click", () => {
+    SoundFX.click();
+    openModal("Sushi 壽司橋樑選單", `
+      <div class="menu-grid">
+        <button class="menu-tile primary-tile" id="m-cont">
+          <span class="menu-tile-title">▶ 繼續挑戰（Level ${save.unlockedLevelId} / ${TOTAL_LEVELS}）</span>
+          <span class="menu-tile-desc">目前進度與自動保存</span>
+        </button>
+        <button class="menu-tile" id="m-levels">
+          <span class="menu-tile-title">🗺️ 選擇關卡</span>
+          <span class="menu-tile-desc">重玩三星紀錄</span>
+        </button>
+        <button class="menu-tile" id="m-rules">
+          <span class="menu-tile-title">📖 遊戲規則</span>
+          <span class="menu-tile-desc">查看連線與連通說明</span>
+        </button>
+        <a href="menu.html" class="menu-tile hub-tile">
+          <span class="menu-tile-title">🏠 返回遊戲大廳（Main Menu）</span>
+          <span class="menu-tile-desc">自動儲存進度並回到遊戲合集主頁</span>
+        </a>
+      </div>
+    `);
+    document.getElementById("m-cont").onclick = () => { SoundFX.click(); closeModal(); initLevel(save.unlockedLevelId); };
+    document.getElementById("m-levels").onclick = () => { SoundFX.click(); showLevelSelectModal(); };
+    document.getElementById("m-rules").onclick = showRulesModal;
+  });
+
+  function showWinModal(stars, isFirstClear, coins) {
+    const starStr = "★".repeat(stars) + "☆".repeat(3 - stars);
+    const rewardHtml = isFirstClear
+      ? `<div class="reward-row">
+           <div class="reward-chip">基本 +${coins.baseCoins}🪙</div>
+           <div class="reward-chip">首通 +${coins.firstBonus}🪙</div>
+           ${coins.noHintBonus > 0 ? `<div class="reward-chip">零提示 +${coins.noHintBonus}🪙</div>` : ""}
+         </div>
+         <div style="font-size:14px; font-weight:800; color:#B45309;">合計獲得 +${coins.totalGain} 🪙</div>`
+      : `<div style="font-size:13px; color:var(--text-muted); font-weight:700;">重玩通關（首通獎勵已領取）</div>`;
+
+    const hasNext = currentLevel.levelId < TOTAL_LEVELS;
+    openModal(`Level ${currentLevel.levelId} 完成！`, `
+      <div class="win-banner">
+        <div class="win-stars">${starStr}</div>
+        ${rewardHtml}
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <a href="menu.html" class="action-btn btn-undo" style="flex:1; height:44px; text-decoration:none;">🏠 大廳</a>
+        <button class="action-btn btn-undo" style="flex:1; height:44px;" id="win-replay">↻ 重玩</button>
+        <button class="action-btn btn-hint" style="flex:2; height:44px;" id="win-next">
+          ${hasNext ? `下一關 (Lv.${currentLevel.levelId + 1}) ➔` : "返回選關 ➔"}
+        </button>
+      </div>
+    `);
+    document.getElementById("win-replay").onclick = () => { SoundFX.click(); closeModal(); initLevel(currentLevel.levelId); };
+    document.getElementById("win-next").onclick = () => {
+      SoundFX.click();
+      closeModal();
+      if (hasNext) initLevel(currentLevel.levelId + 1);
+      else showLevelSelectModal();
+    };
+  }
+
+  document.getElementById("btn-undo").addEventListener("click", () => {
+    if (undoStack.length > 0 && !isCompleted) {
+      bridges = undoStack.pop();
+      SoundFX.clearLine();
+      saveProgress();
+      updateBoardVisuals();
+      updateStatusUI("已復原上一步");
+    }
+  });
+
+  document.getElementById("btn-restart").addEventListener("click", () => {
+    SoundFX.click();
+    if (bridges.size > 0) pushUndo();
+    bridges.clear();
+    selectedNodeId = null;
+    usedHint = false;
+    isCompleted = false;
+    saveProgress();
+    updateBoardVisuals();
+    updateStatusUI("已清空所有橋樑重新開始");
+  });
+
+  document.getElementById("btn-hint").addEventListener("click", handleHint);
+
+  new ResizeObserver(resizeBoardContainer).observe(document.getElementById("board-stage"));
+
+  // 啟動遊戲
+  initLevel(save.unlockedLevelId);
+})();
+</script>
+</body>
+</html>

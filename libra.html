@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Libra 水火天平謎題</title>
+  <style>
+    :root {
+      --bg-warm: #FAF6EE;
+      --surface: #FFFFFF;
+      --surface-soft: #EFE9DD;
+      --primary: #4CAF50;
+      --primary-dark: #388E3C;
+      --accent-blue: #1D8CF8;
+      --accent-fire: #F9532D;
+      --accent-gold: #F59E0B;
+      --text-main: #1E2430;
+      --text-muted: #64748B;
+      --border-light: #E2DACB;
+      --cell-bg: #F3F8FC;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-warm);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    #app {
+      width: 100%;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(8px + var(--safe-top)) 14px calc(10px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* 1. 頂部狀態列 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      height: 38px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      text-decoration: none;
+      transition: transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .level-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .level-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .level-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    .coin-pill {
+      background: #FFF8E1;
+      border: 1.5px solid #FFE082;
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #B45309;
+    }
+
+    /* 2. 狀態與提示條 */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      flex-shrink: 0;
+      margin: 4px 0;
+    }
+
+    .status-msg {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-tag {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* 3. 中央自適應棋盤舞台（單屏鎖定，零捲動） */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .board-wrapper {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 8px 24px rgba(30, 36, 48, 0.08);
+      border: 2px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      position: relative;
+    }
+
+    svg#libra-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* 4. 底部操作列 */
+    .bottom-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.14);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.14);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-undo {
+      background: #ECEFF1;
+      color: #37474F;
+    }
+
+    .btn-restart {
+      background: #FFEBEE;
+      color: #C62828;
+    }
+
+    .btn-hint {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    @media (min-width: 768px) and (orientation: landscape) {
+      #app { padding: 12px 24px; }
+      .bottom-bar { max-width: 480px; margin: 0 auto; width: 100%; }
+    }
+
+    /* 彈窗系統 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 32, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-warm);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 460px;
+      max-height: 86dvh;
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+      border: 2px solid var(--border-light);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .menu-tile {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 13px 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-decoration: none;
+    }
+
+    .menu-tile.primary-tile {
+      grid-column: span 2;
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .menu-tile.hub-tile {
+      grid-column: span 2;
+      background: #E3F2FD;
+      color: #0D47A1;
+      border-color: #90CAF9;
+    }
+
+    .menu-tile-title { font-size: 15px; font-weight: 800; }
+    .menu-tile-desc { font-size: 12px; opacity: 0.85; }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .lvl-cell {
+      aspect-ratio: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .lvl-cell.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: var(--surface-soft);
+    }
+
+    .lvl-cell.current {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .lvl-stars {
+      font-size: 10px;
+      color: var(--accent-gold);
+      margin-top: 2px;
+    }
+
+    .win-banner { text-align: center; padding: 6px 0; }
+    .win-stars { font-size: 32px; letter-spacing: 6px; color: var(--accent-gold); margin: 4px 0; }
+    .reward-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+    .reward-chip {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .shake { animation: gentleShake 0.22s ease-in-out; }
+      @keyframes gentleShake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-4px); }
+        75% { transform: translateX(4px); }
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- 頂部狀態列 -->
+  <header class="top-bar">
+    <div style="display:flex; gap:5px; align-items:center;">
+      <a href="menu.html" class="icon-btn" id="btn-back-hub" aria-label="返回遊戲大廳" title="返回遊戲大廳">🏠</a>
+      <button class="icon-btn" id="btn-menu" aria-label="關卡與規則選單" title="關卡與規則選單">☰</button>
+      <button class="icon-btn" id="btn-sound" aria-label="音效開關" title="音效開關">🔊</button>
+    </div>
+    <div class="level-badge">
+      <span class="level-title" id="ui-level-title">Level 1</span>
+      <span class="level-sub" id="ui-level-sub">平衡入門 · 4×4</span>
+    </div>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <div class="coin-pill" title="金幣">🪙 <span id="ui-coins">100</span></div>
+      <button class="icon-btn" id="btn-rules" aria-label="玩法說明" title="玩法說明">ℹ️</button>
+    </div>
+  </header>
+
+  <!-- 進度與衝突提示條 -->
+  <div class="status-strip" aria-live="polite">
+    <span class="status-msg" id="ui-status">點一下放 🔥，再點一下（或雙擊）放 🧊</span>
+    <div class="status-badges">
+      <span class="pill-tag" id="ui-fill-count">0/16</span>
+      <span class="pill-tag" id="ui-conflict-tag" style="display:none; background:#FEE2E2; color:#B91C1C; border-color:#FCA5A5;">⚠️ 違反規則</span>
+    </div>
+  </div>
+
+  <!-- 中央自適應棋盤 -->
+  <main class="board-stage" id="board-stage">
+    <div class="board-wrapper" id="board-wrapper">
+      <svg id="libra-svg" role="img" aria-label="Libra 水火天平邏輯謎題棋盤"></svg>
+    </div>
+  </main>
+
+  <!-- 底部操作列 -->
+  <footer class="bottom-bar">
+    <button class="action-btn btn-undo" id="btn-undo" aria-label="復原上一步">↩ 復原</button>
+    <button class="action-btn btn-restart" id="btn-restart" aria-label="重新開始">↻ 重來</button>
+    <button class="action-btn btn-hint" id="btn-hint" aria-label="提示一格">💡 提示 <small id="ui-hint-cost">(免費)</small></button>
+  </footer>
+</div>
+
+<!-- 通用彈窗 -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">標題</h2>
+      <button class="icon-btn" id="modal-close" aria-label="關閉視窗">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================
+   * Standard 1: 零外部音檔 Web Audio API 音效合成器
+   * ========================================================= */
+  const SoundFX = (() => {
+    let ctx = null;
+    function getCtx() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function playTone(freq, type, duration, gainVal = 0.08, delay = 0) {
+      if (!save.soundEnabled) return;
+      const ac = getCtx();
+      if (!ac) return;
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    return {
+      placeFire() {
+        playTone(460, "triangle", 0.09, 0.07);
+        playTone(580, "sine", 0.08, 0.05, 0.03);
+      },
+      placeCube() {
+        playTone(620, "sine", 0.09, 0.07);
+        playTone(780, "sine", 0.08, 0.05, 0.03);
+      },
+      clearCell() {
+        playTone(260, "triangle", 0.06, 0.05);
+      },
+      conflict() {
+        playTone(150, "sawtooth", 0.12, 0.06);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, "triangle", 0.25, 0.1, idx * 0.08);
+        });
+      },
+      click() {
+        playTone(440, "sine", 0.04, 0.04);
+      }
+    };
+  })();
+
+  /* =========================================================
+   * Tango / Binairo+（水火天平）核心規則與確定性唯一解題庫生成器
+   * 規則（完全對應附圖 9 張教學截圖）：
+   * 1. 每格填入 🔥（Fire = 1）或 🧊（Cube = 2）
+   * 2. 每橫行、每直列中，🔥 與 🧊 的數量必須完全相等（各佔 N/2 格）
+   * 3. 橫向或直向不可有超過 2 個相同的圖示連續相鄰（禁三連）
+   * 4. 任何兩行不可完全相同；任何兩列也不可完全相同
+   * 5. 格子交界處若有「=」，兩格必須相同；若有「×」，兩格必須相反
+   * ========================================================= */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // 第 1 關：完整還原附圖 WhatsApp Image (3.42.25 PM ~ 3.42.27 PM) 的 4×4 經典教學題
+  // 1 = 🔥 (Fire), 2 = 🧊 (Cube)
+  const TUTORIAL_LEVEL_1 = {
+    levelId: 1,
+    title: "平衡入門",
+    difficulty: "Easy",
+    size: 4,
+    rewardCoins: 50,
+    solution: [
+      [2, 2, 1, 1],
+      [1, 1, 2, 2],
+      [2, 1, 2, 1],
+      [1, 2, 1, 2]
+    ],
+    // 預填固定格：[r, c, val]
+    givens: [
+      [0, 0, 2], [0, 2, 1],
+      [1, 1, 1], [1, 2, 2], [1, 3, 2],
+      [2, 1, 1], [2, 2, 2],
+      [3, 1, 2], [3, 2, 1]
+    ],
+    // 邊界關係符號：{ r1, c1, r2, c2, op: "=" | "x" }
+    constraints: [
+      { r1: 0, c1: 0, r2: 0, c2: 1, op: "=" },
+      { r1: 0, c1: 0, r2: 1, c2: 0, op: "x" },
+      { r1: 2, c1: 1, r2: 2, c2: 2, op: "x" }
+    ]
+  };
+
+  // 生成所有符合「禁三連 + 數量各半」的合法單行排列
+  function generateValidRows(N) {
+    const validRows = [];
+    const half = N / 2;
+    const row = Array(N).fill(0);
+
+    function dfs(idx, c1, c2) {
+      if (c1 > half || c2 > half) return;
+      if (idx === N) {
+        validRows.push([...row]);
+        return;
+      }
+      // 嘗試放 1
+      if (!(idx >= 2 && row[idx - 1] === 1 && row[idx - 2] === 1)) {
+        row[idx] = 1;
+        dfs(idx + 1, c1 + 1, c2);
+      }
+      // 嘗試放 2
+      if (!(idx >= 2 && row[idx - 1] === 2 && row[idx - 2] === 2)) {
+        row[idx] = 2;
+        dfs(idx + 1, c1, c2 + 1);
+      }
+    }
+    dfs(0, 0, 0);
+    return validRows;
+  }
+
+  const VALID_ROWS_4 = generateValidRows(4);
+  const VALID_ROWS_6 = generateValidRows(6);
+
+  // 獨立求解器：驗證盤面在給定預填格與 = / × 約束下是否具備唯一解
+  function countLibraSolutions(size, givensMap, constraints, maxSolutions = 2, maxNodes = 25000) {
+    const half = size / 2;
+    const grid = Array.from({ length: size }, () => Array(size).fill(0));
+    for (const [key, val] of givensMap.entries()) {
+      const [r, c] = key.split(",").map(Number);
+      grid[r][c] = val;
+    }
+
+    // 建立每個格子的關聯約束表
+    const cellConstraints = Array.from({ length: size }, () => Array.from({ length: size }, () => []));
+    for (const con of constraints) {
+      cellConstraints[con.r1][con.c1].push({ r: con.r2, c: con.c2, op: con.op });
+      cellConstraints[con.r2][con.c2].push({ r: con.r1, c: con.c1, op: con.op });
+    }
+
+    const rowCount1 = Array(size).fill(0);
+    const rowCount2 = Array(size).fill(0);
+    const colCount1 = Array(size).fill(0);
+    const colCount2 = Array(size).fill(0);
+
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (grid[r][c] === 1) { rowCount1[r]++; colCount1[c]++; }
+        else if (grid[r][c] === 2) { rowCount2[r]++; colCount2[c]++; }
+      }
+    }
+
+    const solutions = [];
+    let nodes = 0;
+
+    function isValidMove(r, c, val) {
+      if (val === 1 && (rowCount1[r] + 1 > half || colCount1[c] + 1 > half)) return false;
+      if (val === 2 && (rowCount2[r] + 1 > half || colCount2[c] + 1 > half)) return false;
+
+      // 檢查橫向三連
+      if (c >= 2 && grid[r][c - 1] === val && grid[r][c - 2] === val) return false;
+      if (c >= 1 && c + 1 < size && grid[r][c - 1] === val && grid[r][c + 1] === val) return false;
+      if (c + 2 < size && grid[r][c + 1] === val && grid[r][c + 2] === val) return false;
+
+      // 檢查直向三連
+      if (r >= 2 && grid[r - 1][c] === val && grid[r - 2][c] === val) return false;
+      if (r >= 1 && r + 1 < size && grid[r - 1][c] === val && grid[r + 1][c] === val) return false;
+      if (r + 2 < size && grid[r + 1][c] === val && grid[r + 2][c] === val) return false;
+
+      // 檢查 = / × 約束
+      for (const link of cellConstraints[r][c]) {
+        const other = grid[link.r][link.c];
+        if (other !== 0) {
+          if (link.op === "=" && other !== val) return false;
+          if (link.op === "x" && other === val) return false;
+        }
+      }
+
+      // 若整行填滿，檢查是否與前面已完成的行完全相同
+      if (c === size - 1) {
+        for (let pr = 0; pr < r; pr++) {
+          let identical = true;
+          for (let k = 0; k < size; k++) {
+            const vCur = k === c ? val : grid[r][k];
+            if (grid[pr][k] !== vCur) { identical = false; break; }
+          }
+          if (identical) return false;
+        }
+      }
+
+      // 若整列填滿，檢查是否與前面已完成的列完全相同
+      if (r === size - 1) {
+        for (let pc = 0; pc < c; pc++) {
+          let identical = true;
+          for (let k = 0; k < size; k++) {
+            const vCur = k === r ? val : grid[k][c];
+            if (grid[k][pc] !== vCur) { identical = false; break; }
+          }
+          if (identical) return false;
+        }
+      }
+
+      return true;
+    }
+
+    function dfs(idx) {
+      if (solutions.length >= maxSolutions || nodes > maxNodes) return;
+      nodes++;
+      if (idx === size * size) {
+        solutions.push(grid.map(r => [...r]));
+        return;
+      }
+      const r = Math.floor(idx / size);
+      const c = idx % size;
+      if (grid[r][c] !== 0) {
+        // 預填格仍需在行末/列末檢查唯一行/列
+        if (c === size - 1) {
+          for (let pr = 0; pr < r; pr++) {
+            if (grid[pr].every((v, k) => v === grid[r][k])) return;
+          }
+        }
+        if (r === size - 1) {
+          for (let pc = 0; pc < c; pc++) {
+            let same = true;
+            for (let k = 0; k < size; k++) if (grid[k][pc] !== grid[k][c]) { same = false; break; }
+            if (same) return;
+          }
+        }
+        dfs(idx + 1);
+        return;
+      }
+
+      for (const val of [1, 2]) {
+        if (!isValidMove(r, c, val)) continue;
+        grid[r][c] = val;
+        if (val === 1) { rowCount1[r]++; colCount1[c]++; }
+        else { rowCount2[r]++; colCount2[c]++; }
+
+        dfs(idx + 1);
+
+        if (val === 1) { rowCount1[r]--; colCount1[c]--; }
+        else { rowCount2[r]--; colCount2[c]--; }
+        grid[r][c] = 0;
+      }
+    }
+
+    dfs(0);
+    return { count: solutions.length, solutions, timedOut: nodes > maxNodes };
+  }
+
+  // 確定性生成唯一解 Libra 題目（Lv.1~15 為 4×4，Lv.16~40 為 6×6）
+  function generateLibraLevel(levelId) {
+    if (levelId === 1) return structuredClone(TUTORIAL_LEVEL_1);
+
+    const is4x4 = levelId <= 15;
+    const size = is4x4 ? 4 : 6;
+    const rowPool = is4x4 ? VALID_ROWS_4 : VALID_ROWS_6;
+    const title = levelId <= 8 ? "初階天平" : (levelId <= 15 ? "水火交鋒" : (levelId <= 28 ? "元素均衡" : "大師試煉"));
+    const difficulty = levelId <= 15 ? "Easy" : (levelId <= 28 ? "Normal" : "Hard");
+    const rewardCoins = levelId <= 15 ? 50 : (levelId <= 28 ? 80 : 120);
+
+    const rng = mulberry32(20265500 + levelId * 193);
+
+    for (let attempt = 0; attempt < 150; attempt++) {
+      // 1. 生成一張完整的合法解答棋盤
+      const board = [];
+      const half = size / 2;
+      const col1 = Array(size).fill(0);
+      const col2 = Array(size).fill(0);
+
+      function buildBoard(r) {
+        if (r === size) return true;
+        const shuffled = [...rowPool].sort(() => rng() - 0.5);
+        for (const cand of shuffled) {
+          // 不可與前面行相同
+          if (board.some(prev => prev.every((v, i) => v === cand[i]))) continue;
+          // 檢查列上限與直向禁三連
+          let ok = true;
+          for (let c = 0; c < size; c++) {
+            if (cand[c] === 1 && col1[c] + 1 > half) { ok = false; break; }
+            if (cand[c] === 2 && col2[c] + 1 > half) { ok = false; break; }
+            if (r >= 2 && board[r - 1][c] === cand[c] && board[r - 2][c] === cand[c]) { ok = false; break; }
+          }
+          if (!ok) continue;
+          // 若是最後一行，檢查所有列互不相同
+          if (r === size - 1) {
+            const colSigs = new Set();
+            for (let c = 0; c < size; c++) {
+              let sig = "";
+              for (let rr = 0; rr < r; rr++) sig += board[rr][c];
+              sig += cand[c];
+              if (colSigs.has(sig)) { ok = false; break; }
+              colSigs.add(sig);
+            }
+            if (!ok) continue;
+          }
+
+          board.push(cand);
+          for (let c = 0; c < size; c++) {
+            if (cand[c] === 1) col1[c]++; else col2[c]++;
+          }
+          if (buildBoard(r + 1)) return true;
+          board.pop();
+          for (let c = 0; c < size; c++) {
+            if (cand[c] === 1) col1[c]--; else col2[c]--;
+          }
+        }
+        return false;
+      }
+
+      if (!buildBoard(0)) continue;
+
+      // 2. 挑選適量邊界符號（= 與 ×）及最少預填格，直到求解器確認「唯一解」
+      const allEdges = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (c + 1 < size) {
+            allEdges.push({ r1: r, c1: c, r2: r, c2: c + 1, op: board[r][c] === board[r][c + 1] ? "=" : "x" });
+          }
+          if (r + 1 < size) {
+            allEdges.push({ r1: r, c1: c, r2: r + 1, c2: c, op: board[r][c] === board[r + 1][c] ? "=" : "x" });
+          }
+        }
+      }
+      for (let i = allEdges.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [allEdges[i], allEdges[j]] = [allEdges[j], allEdges[i]];
+      }
+
+      const edgeCount = is4x4 ? 4 : 9;
+      const constraints = allEdges.slice(0, edgeCount);
+
+      const allCoords = [];
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) allCoords.push([r, c]);
+      for (let i = allCoords.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [allCoords[i], allCoords[j]] = [allCoords[j], allCoords[i]];
+      }
+
+      const givensMap = new Map();
+      const givens = [];
+      for (const [r, c] of allCoords) {
+        const check = countLibraSolutions(size, givensMap, constraints, 2, 18000);
+        if (check.count === 1 && !check.timedOut) {
+          return { levelId, title, difficulty, size, rewardCoins, solution: board, givens, constraints };
+        }
+        givensMap.set(`${r},${c}`, board[r][c]);
+        givens.push([r, c, board[r][c]]);
+      }
+    }
+
+    return structuredClone(TUTORIAL_LEVEL_1);
+  }
+
+  const TOTAL_LEVELS = 40;
+
+  /* =========================================================
+   * Standard 4: 防呆存檔與獎勵冪等性
+   * ========================================================= */
+  const SAVE_KEY = "libra_puzzle_save_v1";
+  const defaultSave = {
+    saveVersion: 1,
+    unlockedLevelId: 1,
+    coins: 100,
+    soundEnabled: true,
+    stars: {},
+    claimedCompletions: {},
+    activeProgress: null // { levelId, gridState: 2D array (0:空, 1:火, 2:水立方), usedHint }
+  };
+
+  function loadSave() {
+    const s = structuredClone(defaultSave);
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.unlockedLevelId === "number") s.unlockedLevelId = Math.max(1, Math.min(TOTAL_LEVELS, parsed.unlockedLevelId));
+        if (typeof parsed.coins === "number" && parsed.coins >= 0) s.coins = Math.floor(parsed.coins);
+        if (typeof parsed.soundEnabled === "boolean") s.soundEnabled = parsed.soundEnabled;
+        if (parsed.stars && typeof parsed.stars === "object") s.stars = { ...parsed.stars };
+        if (parsed.claimedCompletions && typeof parsed.claimedCompletions === "object") s.claimedCompletions = { ...parsed.claimedCompletions };
+        if (parsed.activeProgress && typeof parsed.activeProgress === "object") s.activeProgress = parsed.activeProgress;
+      }
+    } catch {}
+    return s;
+  }
+
+  let save = loadSave();
+  function persistSave() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch (e) {
+      console.warn("Storage write error:", e);
+    }
+  }
+
+  /* =========================================================
+   * 核心遊戲狀態機與規則驗證
+   * 格子狀態：0 = 空白, 1 = 🔥 (Fire), 2 = 🧊 (Blue Cube)
+   * ========================================================= */
+  let currentLevel = null;
+  let givenMap = new Map(); // "r,c" -> 1 | 2
+  let cellStates = [];      // [size][size]
+  let undoStack = [];
+  let usedHint = false;
+  let isCompleted = false;
+  let lastTapCell = null;
+  let lastTapTime = 0;
+
+  function initLevel(levelId) {
+    currentLevel = generateLibraLevel(levelId);
+    const N = currentLevel.size;
+    givenMap = new Map(currentLevel.givens.map(([r, c, v]) => [`${r},${c}`, v]));
+    isCompleted = false;
+    undoStack = [];
+
+    if (save.activeProgress && save.activeProgress.levelId === levelId &&
+        Array.isArray(save.activeProgress.gridState) && save.activeProgress.gridState.length === N) {
+      cellStates = save.activeProgress.gridState.map((row, r) =>
+        Array.isArray(row) && row.length === N
+          ? row.map((v, c) => (givenMap.has(`${r},${c}`) ? givenMap.get(`${r},${c}`) : ([0, 1, 2].includes(v) ? v : 0)))
+          : Array(N).fill(0)
+      );
+      usedHint = Boolean(save.activeProgress.usedHint);
+    } else {
+      cellStates = Array.from({ length: N }, (_, r) =>
+        Array.from({ length: N }, (_, c) => givenMap.get(`${r},${c}`) || 0)
+      );
+      usedHint = false;
+    }
+
+    updateHeaderUI();
+    renderFullBoard();
+    updateBoardMarks();
+    updateStatusUI("點一下放 🔥，再點一下（或雙擊）放 🧊");
+  }
+
+  function saveProgress() {
+    save.activeProgress = {
+      levelId: currentLevel.levelId,
+      gridState: cellStates.map(r => [...r]),
+      usedHint
+    };
+    persistSave();
+  }
+
+  function pushUndo() {
+    undoStack.push(cellStates.map(r => [...r]));
+    if (undoStack.length > 60) undoStack.shift();
+  }
+
+  // 全面規則檢測：禁三連、每行/列數量平衡、= 與 × 符號約束、行/列互不相同
+  function analyzeBoardState() {
+    const N = currentLevel.size;
+    const half = N / 2;
+    const conflicts = new Set();
+    let conflictMsg = "";
+    let filledCount = 0;
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (cellStates[r][c] !== 0) filledCount++;
+      }
+    }
+
+    // 1. 檢查橫向與直向三連
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N - 2; c++) {
+        const v = cellStates[r][c];
+        if (v !== 0 && v === cellStates[r][c + 1] && v === cellStates[r][c + 2]) {
+          conflicts.add(`${r},${c}`);
+          conflicts.add(`${r},${c + 1}`);
+          conflicts.add(`${r},${c + 2}`);
+          conflictMsg = "⚠️ 橫向不可有超過 2 個相同圖示相鄰";
+        }
+      }
+    }
+    for (let c = 0; c < N; c++) {
+      for (let r = 0; r < N - 2; r++) {
+        const v = cellStates[r][c];
+        if (v !== 0 && v === cellStates[r + 1][c] && v === cellStates[r + 2][c]) {
+          conflicts.add(`${r},${c}`);
+          conflicts.add(`${r + 1},${c}`);
+          conflicts.add(`${r + 2},${c}`);
+          if (!conflictMsg) conflictMsg = "⚠️ 直向不可有超過 2 個相同圖示相鄰";
+        }
+      }
+    }
+
+    // 2. 檢查邊界符號 = 與 ×
+    for (const con of currentLevel.constraints) {
+      const v1 = cellStates[con.r1][con.c1];
+      const v2 = cellStates[con.r2][con.c2];
+      if (v1 !== 0 && v2 !== 0) {
+        if (con.op === "=" && v1 !== v2) {
+          conflicts.add(`${con.r1},${con.c1}`);
+          conflicts.add(`${con.r2},${con.c2}`);
+          if (!conflictMsg) conflictMsg = "⚠️ 「=」兩側必須放置相同圖示";
+        } else if (con.op === "x" && v1 === v2) {
+          conflicts.add(`${con.r1},${con.c1}`);
+          conflicts.add(`${con.r2},${con.c2}`);
+          if (!conflictMsg) conflictMsg = "⚠️ 「×」兩側必須放置相反圖示";
+        }
+      }
+    }
+
+    // 3. 檢查每行/列 🔥 與 🧊 數量是否超過 N/2
+    for (let r = 0; r < N; r++) {
+      let c1 = 0, c2 = 0;
+      for (let c = 0; c < N; c++) {
+        if (cellStates[r][c] === 1) c1++;
+        else if (cellStates[r][c] === 2) c2++;
+      }
+      if (c1 > half || c2 > half) {
+        for (let c = 0; c < N; c++) if (cellStates[r][c] !== 0) conflicts.add(`${r},${c}`);
+        if (!conflictMsg) conflictMsg = `⚠️ 第 ${r + 1} 行的 🔥 與 🧊 數量必須各佔 ${half} 個`;
+      }
+    }
+    for (let c = 0; c < N; c++) {
+      let c1 = 0, c2 = 0;
+      for (let r = 0; r < N; r++) {
+        if (cellStates[r][c] === 1) c1++;
+        else if (cellStates[r][c] === 2) c2++;
+      }
+      if (c1 > half || c2 > half) {
+        for (let r = 0; r < N; r++) if (cellStates[r][c] !== 0) conflicts.add(`${r},${c}`);
+        if (!conflictMsg) conflictMsg = `⚠️ 第 ${c + 1} 列的 🔥 與 🧊 數量必須各佔 ${half} 個`;
+      }
+    }
+
+    // 4. 檢查已完成的行是否重複、已完成的列是否重複
+    const fullRows = [];
+    for (let r = 0; r < N; r++) {
+      if (cellStates[r].every(v => v !== 0)) fullRows.push({ r, sig: cellStates[r].join("") });
+    }
+    for (let i = 0; i < fullRows.length; i++) {
+      for (let j = i + 1; j < fullRows.length; j++) {
+        if (fullRows[i].sig === fullRows[j].sig) {
+          for (let c = 0; c < N; c++) {
+            conflicts.add(`${fullRows[i].r},${c}`);
+            conflicts.add(`${fullRows[j].r},${c}`);
+          }
+          if (!conflictMsg) conflictMsg = "⚠️ 任兩橫行的排列不可完全相同";
+        }
+      }
+    }
+
+    const fullCols = [];
+    for (let c = 0; c < N; c++) {
+      let sig = "", full = true;
+      for (let r = 0; r < N; r++) {
+        if (cellStates[r][c] === 0) { full = false; break; }
+        sig += cellStates[r][c];
+      }
+      if (full) fullCols.push({ c, sig });
+    }
+    for (let i = 0; i < fullCols.length; i++) {
+      for (let j = i + 1; j < fullCols.length; j++) {
+        if (fullCols[i].sig === fullCols[j].sig) {
+          for (let r = 0; r < N; r++) {
+            conflicts.add(`${r},${fullCols[i].c}`);
+            conflicts.add(`${r},${fullCols[j].c}`);
+          }
+          if (!conflictMsg) conflictMsg = "⚠️ 任兩直列的排列不可完全相同";
+        }
+      }
+    }
+
+    return { filledCount, conflicts, conflictMsg };
+  }
+
+  function checkVictory() {
+    const N = currentLevel.size;
+    const { filledCount, conflicts } = analyzeBoardState();
+    if (filledCount === N * N && conflicts.size === 0) {
+      isCompleted = true;
+      save.activeProgress = null;
+      SoundFX.win();
+
+      const completionId = `libra_lvl_${currentLevel.levelId}`;
+      const isFirstClear = !save.claimedCompletions[completionId];
+      const earnedStars = usedHint ? 2 : 3;
+
+      const prevStars = save.stars[currentLevel.levelId] || 0;
+      if (earnedStars > prevStars) save.stars[currentLevel.levelId] = earnedStars;
+      if (currentLevel.levelId >= save.unlockedLevelId && currentLevel.levelId < TOTAL_LEVELS) {
+        save.unlockedLevelId = currentLevel.levelId + 1;
+      }
+
+      let baseCoins = 0, firstBonus = 0, noHintBonus = 0, totalGain = 0;
+      if (isFirstClear) {
+        save.claimedCompletions[completionId] = true;
+        baseCoins = currentLevel.rewardCoins;
+        firstBonus = Math.round(baseCoins * 0.25);
+        noHintBonus = usedHint ? 0 : Math.round(baseCoins * 0.20);
+        totalGain = baseCoins + firstBonus + noHintBonus;
+        save.coins += totalGain;
+      }
+
+      persistSave();
+      updateHeaderUI();
+      showWinModal(earnedStars, isFirstClear, { baseCoins, firstBonus, noHintBonus, totalGain });
+    }
+  }
+
+  /* =========================================================
+   * Standard 1 & 2: 輕量化 SVG 渲染（等距 3D 藍方塊 + 橘紅火焰 + 邊界符號）
+   * ========================================================= */
+  const CELL = 76;
+
+  function resizeBoardContainer() {
+    const stage = document.getElementById("board-stage");
+    const wrapper = document.getElementById("board-wrapper");
+    if (!stage || !wrapper || !currentLevel) return;
+
+    const availW = stage.clientWidth - 8;
+    const availH = stage.clientHeight - 8;
+    const size = Math.floor(Math.min(availW, availH));
+
+    wrapper.style.width = `${size}px`;
+    wrapper.style.height = `${size}px`;
+  }
+
+  // 原創火焰圖示 SVG（對應參考圖雙層橘紅火焰）
+  function getFireSVG(cx, cy, isLocked) {
+    return `
+      <g transform="translate(${cx}, ${cy})" style="pointer-events:none;">
+        <ellipse cx="0" cy="21" rx="15" ry="3.5" fill="rgba(0,0,0,0.12)" />
+        <path d="M0 -22 C-3 -12, -18 -5, -18 8 C-18 18, -9 22, 0 22 C10 22, 18 17, 18 7 C18 -2, 11 -8, 9 -13 C7 -8, 4 -6, 3 -9 C3 -14, 2 -18, 0 -22 Z" fill="#F9532D" />
+        <path d="M0 -5 C-2 1, -9 4, -9 11 C-9 17, -4 20, 0 20 C5 20, 9 16, 9 11 C9 6, 4 2, 0 -5 Z" fill="#FBBF24" />
+        ${isLocked ? `<circle cx="23" cy="-23" r="3" fill="#94A3B8" />` : ""}
+      </g>
+    `;
+  }
+
+  // 原創 3D 等距水藍方塊 SVG（對應參考圖三面立體藍立方體）
+  function getCubeSVG(cx, cy, isLocked) {
+    return `
+      <g transform="translate(${cx}, ${cy})" style="pointer-events:none;">
+        <ellipse cx="0" cy="22" rx="16" ry="3.5" fill="rgba(0,0,0,0.12)" />
+        <!-- 頂面 -->
+        <polygon points="0,-20 19,-10 0,0 -19,-10" fill="#60B5FF" />
+        <!-- 左側面 -->
+        <polygon points="-19,-10 0,0 0,20 -19,10" fill="#2589F5" />
+        <!-- 右側面 -->
+        <polygon points="0,0 19,-10 19,10 0,20" fill="#1565C0" />
+        ${isLocked ? `<circle cx="23" cy="-23" r="3" fill="#94A3B8" />` : ""}
+      </g>
+    `;
+  }
+
+  function renderFullBoard() {
+    const svg = document.getElementById("libra-svg");
+    const N = currentLevel.size;
+    const W = N * CELL;
+    svg.setAttribute("viewBox", `0 0 ${W} ${W}`);
+
+    let defs = `<defs>
+      <pattern id="libra-conflict-stripes" width="14" height="14" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+        <rect width="14" height="14" fill="#FB923C" fill-opacity="0.45" />
+        <line x1="0" y1="0" x2="0" y2="14" stroke="#EF4444" stroke-width="7" stroke-opacity="0.7" />
+      </pattern>
+    </defs>`;
+
+    // 1. 棋盤格背景（固定題目格底色略深以區分可操作格）
+    let cellsHtml = "";
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const isGiven = givenMap.has(`${r},${c}`);
+        cellsHtml += `<rect id="cell-${r}-${c}" x="${c * CELL}" y="${r * CELL}" width="${CELL}" height="${CELL}"
+          fill="${isGiven ? "#E8F1F8" : "#F7FAFC"}" stroke="#CBD5E1" stroke-width="1.5" />`;
+      }
+    }
+
+    // 2. 邊界約束符號層（= 與 × 放在兩格交界線正中央，附帶小圓底避免被網格線切斷）
+    let constraintsHtml = "";
+    for (const con of currentLevel.constraints) {
+      const mx = ((con.c1 + con.c2 + 1) / 2) * CELL;
+      const my = ((con.r1 + con.r2 + 1) / 2) * CELL;
+      const label = con.op === "=" ? "=" : "×";
+      constraintsHtml += `
+        <g style="pointer-events:none;">
+          <circle cx="${mx}" cy="${my}" r="11" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+          <text x="${mx}" y="${my + 1}" text-anchor="middle" dominant-baseline="central"
+            fill="#334155" font-size="15" font-weight="900">${label}</text>
+        </g>
+      `;
+    }
+
+    const borderHtml = `<rect x="1.5" y="1.5" width="${W - 3}" height="${W - 3}" rx="8"
+      fill="none" stroke="#94A3B8" stroke-width="3" style="pointer-events:none;" />`;
+
+    svg.innerHTML = `
+      ${defs}
+      <g id="layer-cells">${cellsHtml}</g>
+      <g id="layer-conflicts"></g>
+      ${borderHtml}
+      <g id="layer-symbols"></g>
+      <g id="layer-constraints">${constraintsHtml}</g>
+    `;
+
+    resizeBoardContainer();
+  }
+
+  function updateBoardMarks() {
+    const N = currentLevel.size;
+    const { filledCount, conflicts, conflictMsg } = analyzeBoardState();
+
+    // 1. 更新衝突紅橘斜紋層（對應附圖右下角錯誤時的斜紋警示效果）
+    const conflictLayer = document.getElementById("layer-conflicts");
+    if (conflictLayer) {
+      let cHtml = "";
+      for (const key of conflicts) {
+        const [r, c] = key.split(",").map(Number);
+        cHtml += `<rect x="${c * CELL + 1.5}" y="${r * CELL + 1.5}" width="${CELL - 3}" height="${CELL - 3}"
+          fill="url(#libra-conflict-stripes)" stroke="#EF4444" stroke-width="2" style="pointer-events:none;" />`;
+      }
+      conflictLayer.innerHTML = cHtml;
+    }
+
+    // 2. 更新 🔥 與 🧊 圖示層
+    const symLayer = document.getElementById("layer-symbols");
+    if (symLayer) {
+      let sHtml = "";
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const val = cellStates[r][c];
+          if (val === 0) continue;
+          const cx = c * CELL + CELL / 2;
+          const cy = r * CELL + CELL / 2;
+          const isLocked = givenMap.has(`${r},${c}`);
+          sHtml += val === 1 ? getFireSVG(cx, cy, isLocked) : getCubeSVG(cx, cy, isLocked);
+        }
+      }
+      symLayer.innerHTML = sHtml;
+    }
+
+    // 3. 更新狀態條
+    document.getElementById("ui-fill-count").textContent = `${filledCount}/${N * N}`;
+    const conflictTag = document.getElementById("ui-conflict-tag");
+    if (conflicts.size > 0) {
+      conflictTag.style.display = "inline-block";
+      updateStatusUI(conflictMsg);
+    } else {
+      conflictTag.style.display = "none";
+    }
+    document.getElementById("btn-undo").disabled = undoStack.length === 0 || isCompleted;
+  }
+
+  /* =========================================================
+   * Standard 3: Pointer Events 支援單擊循環（空→🔥→🧊→空）與雙擊直放 🧊
+   * ========================================================= */
+  const boardWrapper = document.getElementById("board-wrapper");
+
+  function clientToCell(clientX, clientY) {
+    const svg = document.getElementById("libra-svg");
+    const rect = svg.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const N = currentLevel.size;
+    const c = Math.floor(((clientX - rect.left) / rect.width) * N);
+    const r = Math.floor(((clientY - rect.top) / rect.height) * N);
+    if (r < 0 || r >= N || c < 0 || c >= N) return null;
+    return [r, c];
+  }
+
+  boardWrapper.addEventListener("pointerdown", (e) => {
+    if (isCompleted) return;
+    const cell = clientToCell(e.clientX, e.clientY);
+    if (!cell) return;
+    const [r, c] = cell;
+
+    if (givenMap.has(`${r},${c}`)) {
+      updateStatusUI("🔒 這是題目預設圖示，無法更改");
+      return;
+    }
+
+    const now = performance.now();
+    const isDoubleTap = lastTapCell && lastTapCell[0] === r && lastTapCell[1] === c && (now - lastTapTime) < 340;
+    lastTapCell = [r, c];
+    lastTapTime = now;
+
+    pushUndo();
+    const cur = cellStates[r][c];
+
+    if (isDoubleTap && cur !== 2) {
+      // 雙擊直接放置水藍方塊（對應教學 "Double-tap a cell to place cube"）
+      cellStates[r][c] = 2;
+      SoundFX.placeCube();
+      updateStatusUI("已放置 🧊");
+    } else {
+      // 單擊三段循環：空白(0) -> 火焰 🔥(1) -> 水藍方塊 🧊(2) -> 空白(0)
+      const next = (cur + 1) % 3;
+      cellStates[r][c] = next;
+      if (next === 1) {
+        SoundFX.placeFire();
+        updateStatusUI("已放置 🔥（再點一下切換為 🧊）");
+      } else if (next === 2) {
+        SoundFX.placeCube();
+        updateStatusUI("已放置 🧊（再點一下清除）");
+      } else {
+        SoundFX.clearCell();
+        updateStatusUI("已清除該格");
+      }
+    }
+
+    saveProgress();
+    updateBoardMarks();
+
+    if (analyzeBoardState().conflicts.size > 0) {
+      SoundFX.conflict();
+      triggerGentleShake();
+    } else {
+      checkVictory();
+    }
+  });
+
+  function triggerGentleShake() {
+    boardWrapper.classList.remove("shake");
+    void boardWrapper.offsetWidth;
+    boardWrapper.classList.add("shake");
+  }
+
+  /* =========================================================
+   * 提示系統（自動糾錯並填入一格正確答案）
+   * ========================================================= */
+  function handleHint() {
+    if (isCompleted) return;
+    const isFree = currentLevel.levelId <= 3;
+    const cost = isFree ? 0 : 50;
+
+    if (save.coins < cost) {
+      SoundFX.conflict();
+      updateStatusUI("⚠️ 金幣不足（需要 50 🪙）");
+      triggerGentleShake();
+      return;
+    }
+
+    // 優先找出填錯的格子，否則找出尚未填寫的空格
+    let targetCell = null;
+    for (let r = 0; r < currentLevel.size; r++) {
+      for (let c = 0; c < currentLevel.size; c++) {
+        if (givenMap.has(`${r},${c}`)) continue;
+        if (cellStates[r][c] !== 0 && cellStates[r][c] !== currentLevel.solution[r][c]) {
+          targetCell = [r, c];
+          break;
+        }
+      }
+      if (targetCell) break;
+    }
+    if (!targetCell) {
+      for (let r = 0; r < currentLevel.size; r++) {
+        for (let c = 0; c < currentLevel.size; c++) {
+          if (cellStates[r][c] === 0) {
+            targetCell = [r, c];
+            break;
+          }
+        }
+        if (targetCell) break;
+      }
+    }
+    if (!targetCell) return;
+
+    if (cost > 0) {
+      save.coins -= cost;
+      updateHeaderUI();
+    }
+    usedHint = true;
+    pushUndo();
+
+    const [tr, tc] = targetCell;
+    const correctVal = currentLevel.solution[tr][tc];
+    cellStates[tr][tc] = correctVal;
+    if (correctVal === 1) SoundFX.placeFire(); else SoundFX.placeCube();
+
+    saveProgress();
+    updateBoardMarks();
+    updateStatusUI(`💡 已為你在第 ${tr + 1} 行第 ${tc + 1} 列填入正確的 ${correctVal === 1 ? "🔥" : "🧊"}！`);
+    checkVictory();
+  }
+
+  /* =========================================================
+   * UI 更新與彈窗系統
+   * ========================================================= */
+  function updateHeaderUI() {
+    document.getElementById("ui-level-title").textContent = `Level ${currentLevel.levelId}`;
+    document.getElementById("ui-level-sub").textContent = `${currentLevel.title} · ${currentLevel.size}×${currentLevel.size}`;
+    document.getElementById("ui-coins").textContent = save.coins;
+    document.getElementById("btn-sound").textContent = save.soundEnabled ? "🔊" : "🔇";
+    document.getElementById("ui-hint-cost").textContent = currentLevel.levelId <= 3 ? "(免費)" : "(50🪙)";
+  }
+
+  function updateStatusUI(msg) {
+    if (msg) document.getElementById("ui-status").textContent = msg;
+  }
+
+  const backdrop = document.getElementById("modal-backdrop");
+  const modalTitle = document.getElementById("modal-title");
+  const modalBody = document.getElementById("modal-body");
+
+  function openModal(title, html) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    backdrop.classList.add("active");
+    document.getElementById("modal-close").focus();
+  }
+  function closeModal() {
+    backdrop.classList.remove("active");
+  }
+  document.getElementById("modal-close").addEventListener("click", () => { SoundFX.click(); closeModal(); });
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && backdrop.classList.contains("active")) closeModal();
+    if (!backdrop.classList.contains("active") && (e.key === "z" || e.key === "Z")) {
+      document.getElementById("btn-undo").click();
+    }
+  });
+
+  document.getElementById("btn-sound").addEventListener("click", () => {
+    save.soundEnabled = !save.soundEnabled;
+    persistSave();
+    updateHeaderUI();
+    if (save.soundEnabled) SoundFX.click();
+  });
+
+  function showRulesModal() {
+    SoundFX.click();
+    openModal("Libra 水火天平規則", `
+      <div style="background:#FFF8E7; border:1.5px solid #F3E5C8; border-radius:14px; padding:14px; font-size:13px; line-height:1.7;">
+        • <b>數量完全均衡：</b>每橫行、每直列中的 🔥 與 🧊 數量必須完全相等（各佔一半）。<br>
+        • <b>禁止三連相鄰：</b>橫向或直向不可有超過 2 個相同的 🔥 或 🧊 連續相鄰。<br>
+        • <b>邊界關係符號：</b><br>
+        &nbsp;&nbsp;— 兩格之間有 <code>=</code>：必須放置<b>相同</b>圖示。<br>
+        &nbsp;&nbsp;— 兩格之間有 <code>×</code>：必須放置<b>相反</b>圖示。<br>
+        • <b>行列互不重複：</b>任何兩橫行不可完全相同，任何兩直列也不可完全相同。<br>
+        • <b>操作手勢：</b>單擊格子循環切換 <code>空白 → 🔥 → 🧊 → 空白</code>，雙擊可直接放置 🧊。
+      </div>
+    `);
+  }
+  document.getElementById("btn-rules").addEventListener("click", showRulesModal);
+
+  function showLevelSelectModal() {
+    let cells = "";
+    for (let id = 1; id <= TOTAL_LEVELS; id++) {
+      const unlocked = id <= save.unlockedLevelId;
+      const st = save.stars[id] || 0;
+      const starStr = unlocked ? ("★".repeat(st) + "☆".repeat(3 - st)) : "🔒";
+      cells += `<button class="lvl-cell ${unlocked ? "" : "locked"} ${id === currentLevel.levelId ? "current" : ""}"
+        data-lvl="${id}" ${unlocked ? "" : "disabled"}>
+        <span>${id}</span>
+        <span class="lvl-stars">${starStr}</span>
+      </button>`;
+    }
+    openModal("選擇關卡（共 40 關 · 4×4 至 6×6）", `<div class="levels-grid">${cells}</div>`);
+    modalBody.querySelectorAll(".lvl-cell:not(.locked)").forEach(btn => {
+      btn.onclick = () => {
+        SoundFX.click();
+        closeModal();
+        initLevel(Number(btn.dataset.lvl));
+      };
+    });
+  }
+
+  document.getElementById("btn-menu").addEventListener("click", () => {
+    SoundFX.click();
+    openModal("Libra 水火天平選單", `
+      <div class="menu-grid">
+        <button class="menu-tile primary-tile" id="m-cont">
+          <span class="menu-tile-title">▶ 繼續挑戰（Level ${save.unlockedLevelId} / ${TOTAL_LEVELS}）</span>
+          <span class="menu-tile-desc">目前進度與自動保存</span>
+        </button>
+        <button class="menu-tile" id="m-levels">
+          <span class="menu-tile-title">🗺️ 選擇關卡</span>
+          <span class="menu-tile-desc">重玩三星紀錄</span>
+        </button>
+        <button class="menu-tile" id="m-rules">
+          <span class="menu-tile-title">📖 遊戲規則</span>
+          <span class="menu-tile-desc">查看平衡與符號說明</span>
+        </button>
+        <a href="menu.html" class="menu-tile hub-tile">
+          <span class="menu-tile-title">🏠 返回遊戲大廳（Main Menu）</span>
+          <span class="menu-tile-desc">自動儲存進度並回到遊戲合集主頁</span>
+        </a>
+      </div>
+    `);
+    document.getElementById("m-cont").onclick = () => { SoundFX.click(); closeModal(); initLevel(save.unlockedLevelId); };
+    document.getElementById("m-levels").onclick = () => { SoundFX.click(); showLevelSelectModal(); };
+    document.getElementById("m-rules").onclick = showRulesModal;
+  });
+
+  function showWinModal(stars, isFirstClear, coins) {
+    const starStr = "★".repeat(stars) + "☆".repeat(3 - stars);
+    const rewardHtml = isFirstClear
+      ? `<div class="reward-row">
+           <div class="reward-chip">基本 +${coins.baseCoins}🪙</div>
+           <div class="reward-chip">首通 +${coins.firstBonus}🪙</div>
+           ${coins.noHintBonus > 0 ? `<div class="reward-chip">零提示 +${coins.noHintBonus}🪙</div>` : ""}
+         </div>
+         <div style="font-size:14px; font-weight:800; color:#B45309;">合計獲得 +${coins.totalGain} 🪙</div>`
+      : `<div style="font-size:13px; color:var(--text-muted); font-weight:700;">重玩通關（首通獎勵已領取）</div>`;
+
+    const hasNext = currentLevel.levelId < TOTAL_LEVELS;
+    openModal(`Level ${currentLevel.levelId} 完成！`, `
+      <div class="win-banner">
+        <div class="win-stars">${starStr}</div>
+        ${rewardHtml}
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <a href="menu.html" class="action-btn btn-undo" style="flex:1; height:44px; text-decoration:none;">🏠 大廳</a>
+        <button class="action-btn btn-undo" style="flex:1; height:44px;" id="win-replay">↻ 重玩</button>
+        <button class="action-btn btn-hint" style="flex:2; height:44px;" id="win-next">
+          ${hasNext ? `下一關 (Lv.${currentLevel.levelId + 1}) ➔` : "返回選關 ➔"}
+        </button>
+      </div>
+    `);
+    document.getElementById("win-replay").onclick = () => { SoundFX.click(); closeModal(); initLevel(currentLevel.levelId); };
+    document.getElementById("win-next").onclick = () => {
+      SoundFX.click();
+      closeModal();
+      if (hasNext) initLevel(currentLevel.levelId + 1);
+      else showLevelSelectModal();
+    };
+  }
+
+  document.getElementById("btn-undo").addEventListener("click", () => {
+    if (undoStack.length > 0 && !isCompleted) {
+      cellStates = undoStack.pop();
+      SoundFX.clearCell();
+      saveProgress();
+      updateBoardMarks();
+      updateStatusUI("已復原上一步");
+    }
+  });
+
+  document.getElementById("btn-restart").addEventListener("click", () => {
+    SoundFX.click();
+    pushUndo();
+    const N = currentLevel.size;
+    cellStates = Array.from({ length: N }, (_, r) =>
+      Array.from({ length: N }, (_, c) => givenMap.get(`${r},${c}`) || 0)
+    );
+    usedHint = false;
+    isCompleted = false;
+    saveProgress();
+    updateBoardMarks();
+    updateStatusUI("已重置可填空格");
+  });
+
+  document.getElementById("btn-hint").addEventListener("click", handleHint);
+
+  new ResizeObserver(resizeBoardContainer).observe(document.getElementById("board-stage"));
+
+  // 啟動遊戲
+  initLevel(save.unlockedLevelId);
+})();
+</script>
+</body>
+</html>

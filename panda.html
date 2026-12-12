@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Panda 熊貓竹林謎題</title>
+  <style>
+    :root {
+      --bg-warm: #FAF6EE;
+      --surface: #FFFFFF;
+      --surface-soft: #EFE9DD;
+      --primary: #4CAF50;
+      --primary-dark: #388E3C;
+      --accent-gold: #F59E0B;
+      --text-main: #1E2430;
+      --text-muted: #64748B;
+      --border-light: #E2DACB;
+      --cell-empty: #F1F8E9;
+      --cell-grass: #669966;
+      --cell-bamboo: #2E6F32;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-warm);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    #app {
+      width: 100%;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(8px + var(--safe-top)) 14px calc(10px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* 1. 頂部狀態列 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      height: 38px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      text-decoration: none;
+      transition: transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .level-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .level-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .level-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    .coin-pill {
+      background: #FFF8E1;
+      border: 1.5px solid #FFE082;
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #B45309;
+    }
+
+    /* 2. 狀態與進度提示條 */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      flex-shrink: 0;
+      margin: 4px 0;
+    }
+
+    .status-msg {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-tag {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* 3. 中央自適應棋盤舞台（單屏鎖定，零捲動） */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .board-wrapper {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 8px 24px rgba(30, 36, 48, 0.08);
+      border: 2px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      position: relative;
+    }
+
+    svg#panda-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* 4. 底部操作列 */
+    .bottom-bar {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr 1.15fr;
+      gap: 8px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.14);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.14);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-undo {
+      background: #ECEFF1;
+      color: #37474F;
+    }
+
+    .btn-autograss {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .btn-autograss.off {
+      background: #F1F5F9;
+      color: #64748B;
+    }
+
+    .btn-restart {
+      background: #FFEBEE;
+      color: #C62828;
+    }
+
+    .btn-hint {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    @media (min-width: 768px) and (orientation: landscape) {
+      #app { padding: 12px 24px; }
+      .bottom-bar { max-width: 560px; margin: 0 auto; width: 100%; }
+    }
+
+    /* 彈窗系統 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 32, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-warm);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 460px;
+      max-height: 86dvh;
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+      border: 2px solid var(--border-light);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .menu-tile {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 13px 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-decoration: none;
+    }
+
+    .menu-tile.primary-tile {
+      grid-column: span 2;
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .menu-tile.hub-tile {
+      grid-column: span 2;
+      background: #E3F2FD;
+      color: #0D47A1;
+      border-color: #90CAF9;
+    }
+
+    .menu-tile-title { font-size: 15px; font-weight: 800; }
+    .menu-tile-desc { font-size: 12px; opacity: 0.85; }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .lvl-cell {
+      aspect-ratio: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .lvl-cell.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: var(--surface-soft);
+    }
+
+    .lvl-cell.current {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .lvl-stars {
+      font-size: 10px;
+      color: var(--accent-gold);
+      margin-top: 2px;
+    }
+
+    .win-banner { text-align: center; padding: 6px 0; }
+    .win-stars { font-size: 32px; letter-spacing: 6px; color: var(--accent-gold); margin: 4px 0; }
+    .reward-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+    .reward-chip {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .shake { animation: gentleShake 0.22s ease-in-out; }
+      @keyframes gentleShake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-4px); }
+        75% { transform: translateX(4px); }
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- 頂部狀態列 -->
+  <header class="top-bar">
+    <div style="display:flex; gap:5px; align-items:center;">
+      <a href="menu.html" class="icon-btn" id="btn-back-hub" aria-label="返回遊戲大廳" title="返回遊戲大廳">🏠</a>
+      <button class="icon-btn" id="btn-menu" aria-label="關卡與規則選單" title="關卡與規則選單">☰</button>
+      <button class="icon-btn" id="btn-sound" aria-label="音效開關" title="音效開關">🔊</button>
+    </div>
+    <div class="level-badge">
+      <span class="level-title" id="ui-level-title">Level 1</span>
+      <span class="level-sub" id="ui-level-sub">竹林入門 · 4×4</span>
+    </div>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <div class="coin-pill" title="金幣">🪙 <span id="ui-coins">100</span></div>
+      <button class="icon-btn" id="btn-rules" aria-label="玩法說明" title="玩法說明">ℹ️</button>
+    </div>
+  </header>
+
+  <!-- 進度與衝突提示條 -->
+  <div class="status-strip" aria-live="polite">
+    <span class="status-msg" id="ui-status">為每棵竹子 🎋 配對一隻相鄰的熊貓 🐼</span>
+    <div class="status-badges">
+      <span class="pill-tag" id="ui-panda-count">🐼 0/3</span>
+      <span class="pill-tag" id="ui-conflict-tag" style="display:none; background:#FEE2E2; color:#B91C1C; border-color:#FCA5A5;">⚠️ 衝突</span>
+    </div>
+  </div>
+
+  <!-- 中央自適應棋盤 -->
+  <main class="board-stage" id="board-stage">
+    <div class="board-wrapper" id="board-wrapper">
+      <svg id="panda-svg" role="img" aria-label="Panda 熊貓竹林邏輯謎題棋盤"></svg>
+    </div>
+  </main>
+
+  <!-- 底部操作列 -->
+  <footer class="bottom-bar">
+    <button class="action-btn btn-undo" id="btn-undo" aria-label="復原上一步">↩ 復原</button>
+    <button class="action-btn btn-autograss" id="btn-autograss" aria-label="自動鋪草地排除格">🌿 自動草: 開</button>
+    <button class="action-btn btn-restart" id="btn-restart" aria-label="重新開始">↻ 重來</button>
+    <button class="action-btn btn-hint" id="btn-hint" aria-label="提示一隻熊貓">💡 提示 <small id="ui-hint-cost">(免費)</small></button>
+  </footer>
+</div>
+
+<!-- 通用彈窗 -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">標題</h2>
+      <button class="icon-btn" id="modal-close" aria-label="關閉視窗">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================
+   * Standard 1: 零外部音檔 Web Audio API 音效合成器
+   * ========================================================= */
+  const SoundFX = (() => {
+    let ctx = null;
+    function getCtx() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function playTone(freq, type, duration, gainVal = 0.08, delay = 0) {
+      if (!save.soundEnabled) return;
+      const ac = getCtx();
+      if (!ac) return;
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    return {
+      markGrass() {
+        playTone(330, "sine", 0.045, 0.045);
+      },
+      placePanda(count) {
+        const pitch = 500 + Math.min(count * 35, 280);
+        playTone(pitch, "sine", 0.13, 0.09);
+        playTone(pitch * 1.25, "triangle", 0.16, 0.06, 0.04);
+      },
+      clearCell() {
+        playTone(240, "triangle", 0.06, 0.05);
+      },
+      conflict() {
+        playTone(150, "sawtooth", 0.12, 0.06);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, "triangle", 0.25, 0.1, idx * 0.08);
+        });
+      },
+      click() {
+        playTone(440, "sine", 0.04, 0.04);
+      }
+    };
+  })();
+
+  /* =========================================================
+   * Tents & Trees（熊貓與竹子）邏輯關卡與確定性唯一解生成器
+   * 規則：
+   * 1. 每棵竹子（🎋）必須與一隻熊貓（🐼）上下左右相鄰配對（1對1對應）
+   * 2. 熊貓總數等於竹子總數
+   * 3. 任兩隻熊貓不可相鄰（包含上下左右及斜角 8 格）
+   * 4. 每行與每列外側的數字代表該行／該列應有的熊貓數量
+   * ========================================================= */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // 第 1 關：完整還原附圖 WhatsApp Image (3.34.07 PM ~ 3.34.08 PM) 的 4×4 經典教學題
+  // 列提示: [0, 1, 1, 1] | 行提示: [1, 0, 2, 0]
+  // 竹子: (0,3), (1,3), (2,2) | 熊貓解: (0,2), (2,1), (2,3)
+  const TUTORIAL_LEVEL_1 = {
+    levelId: 1,
+    title: "竹林入門",
+    difficulty: "Easy",
+    size: 4,
+    rewardCoins: 50,
+    bamboos: [[0, 3], [1, 3], [2, 2]],
+    rowCounts: [1, 0, 2, 0],
+    colCounts: [0, 1, 1, 1],
+    solution: [[0, 2], [2, 1], [2, 3]]
+  };
+
+  // 獨立求解器：驗證盤面是否具備唯一合法配對解
+  function countPandaSolutions(size, bamboos, rowCounts, colCounts, maxSolutions = 2, maxNodes = 25000) {
+    const bambooSet = new Set(bamboos.map(([r, c]) => `${r},${c}`));
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+    const candidateCellsPerBamboo = bamboos.map(([br, bc]) => {
+      const list = [];
+      for (const [dr, dc] of dirs) {
+        const nr = br + dr, nc = bc + dc;
+        if (nr >= 0 && nr < size && nc >= 0 && nc < size && !bambooSet.has(`${nr},${nc}`)) {
+          if (rowCounts[nr] > 0 && colCounts[nc] > 0) list.push([nr, nc]);
+        }
+      }
+      return list;
+    });
+
+    if (candidateCellsPerBamboo.some(l => l.length === 0)) {
+      return { count: 0, solutions: [], timedOut: false };
+    }
+
+    const curRow = Array(size).fill(0);
+    const curCol = Array(size).fill(0);
+    const placed = []; // [[r, c], ...]
+    const foundSet = new Set();
+    const solutions = [];
+    let nodes = 0;
+
+    function dfs(idx) {
+      if (solutions.length >= maxSolutions || nodes > maxNodes) return;
+      nodes++;
+
+      if (idx === bamboos.length) {
+        for (let i = 0; i < size; i++) {
+          if (curRow[i] !== rowCounts[i] || curCol[i] !== colCounts[i]) return;
+        }
+        const sig = placed.map(([r, c]) => `${r},${c}`).sort().join(";");
+        if (!foundSet.has(sig)) {
+          foundSet.add(sig);
+          solutions.push(placed.map(p => [...p]));
+        }
+        return;
+      }
+
+      for (const [pr, pc] of candidateCellsPerBamboo[idx]) {
+        if (curRow[pr] + 1 > rowCounts[pr] || curCol[pc] + 1 > colCounts[pc]) continue;
+        // 不可與已放熊貓重疊或八方向相鄰
+        let conflict = false;
+        for (const [er, ec] of placed) {
+          if (Math.abs(er - pr) <= 1 && Math.abs(ec - pc) <= 1) {
+            conflict = true;
+            break;
+          }
+        }
+        if (conflict) continue;
+
+        curRow[pr]++;
+        curCol[pc]++;
+        placed.push([pr, pc]);
+        dfs(idx + 1);
+        placed.pop();
+        curCol[pc]--;
+        curRow[pr]--;
+      }
+    }
+
+    dfs(0);
+    return { count: solutions.length, solutions, timedOut: nodes > maxNodes };
+  }
+
+  // 確定性生成 N×N 唯一解竹林謎題（4×4 至 8×8）
+  function generatePandaLevel(levelId) {
+    if (levelId === 1) return structuredClone(TUTORIAL_LEVEL_1);
+
+    let size = 4, targetPairs = 3, title = "初階竹林", difficulty = "Easy", rewardCoins = 50;
+    if (levelId <= 5) {
+      size = 4; targetPairs = 3; title = "初階竹林"; difficulty = "Easy"; rewardCoins = 50;
+    } else if (levelId <= 14) {
+      size = 5; targetPairs = 5; title = "翠竹小徑"; difficulty = "Easy"; rewardCoins = 60;
+    } else if (levelId <= 24) {
+      size = 6; targetPairs = 7; title = "迷霧竹海"; difficulty = "Normal"; rewardCoins = 75;
+    } else if (levelId <= 32) {
+      size = 7; targetPairs = 10; title = "深山秘境"; difficulty = "Hard"; rewardCoins = 100;
+    } else {
+      size = 8; targetPairs = 12; title = "熊貓大師"; difficulty = "Expert"; rewardCoins = 150;
+    }
+
+    const rng = mulberry32(20267700 + levelId * 149);
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+
+    for (let attempt = 0; attempt < 220; attempt++) {
+      const allCells = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) allCells.push([r, c]);
+      }
+      for (let i = allCells.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [allCells[i], allCells[j]] = [allCells[j], allCells[i]];
+      }
+
+      const pandas = [];
+      const bamboos = [];
+      const occupied = new Set();
+
+      for (const [pr, pc] of allCells) {
+        if (pandas.length >= targetPairs) break;
+        if (occupied.has(`${pr},${pc}`)) continue;
+        // 檢查與現有熊貓是否八鄰相鄰
+        let nearPanda = false;
+        for (const [er, ec] of pandas) {
+          if (Math.abs(er - pr) <= 1 && Math.abs(ec - pc) <= 1) {
+            nearPanda = true;
+            break;
+          }
+        }
+        if (nearPanda) continue;
+
+        // 找一個相鄰空位放對應竹子
+        const adj = [];
+        for (const [dr, dc] of dirs) {
+          const br = pr + dr, bc = pc + dc;
+          if (br >= 0 && br < size && bc >= 0 && bc < size && !occupied.has(`${br},${bc}`)) {
+            adj.push([br, bc]);
+          }
+        }
+        if (adj.length === 0) continue;
+        const [br, bc] = adj[Math.floor(rng() * adj.length)];
+
+        pandas.push([pr, pc]);
+        bamboos.push([br, bc]);
+        occupied.add(`${pr},${pc}`);
+        occupied.add(`${br},${bc}`);
+      }
+
+      if (pandas.length < Math.max(3, targetPairs - 1)) continue;
+
+      const rowCounts = Array(size).fill(0);
+      const colCounts = Array(size).fill(0);
+      for (const [pr, pc] of pandas) {
+        rowCounts[pr]++;
+        colCounts[pc]++;
+      }
+
+      const check = countPandaSolutions(size, bamboos, rowCounts, colCounts, 2, 16000);
+      if (check.count === 1 && !check.timedOut) {
+        return {
+          levelId,
+          title,
+          difficulty,
+          size,
+          rewardCoins,
+          bamboos,
+          rowCounts,
+          colCounts,
+          solution: check.solutions[0]
+        };
+      }
+    }
+
+    return structuredClone(TUTORIAL_LEVEL_1);
+  }
+
+  const TOTAL_LEVELS = 40;
+
+  /* =========================================================
+   * Standard 4: 防呆存檔與獎勵冪等性
+   * ========================================================= */
+  const SAVE_KEY = "panda_puzzle_save_v1";
+  const defaultSave = {
+    saveVersion: 1,
+    unlockedLevelId: 1,
+    coins: 100,
+    soundEnabled: true,
+    autoMarkGrass: true,
+    stars: {},
+    claimedCompletions: {},
+    activeProgress: null // { levelId, gridState: 2D array (0:淺空, 1:深綠草地, 2:熊貓), usedHint }
+  };
+
+  function loadSave() {
+    const s = structuredClone(defaultSave);
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.unlockedLevelId === "number") s.unlockedLevelId = Math.max(1, Math.min(TOTAL_LEVELS, parsed.unlockedLevelId));
+        if (typeof parsed.coins === "number" && parsed.coins >= 0) s.coins = Math.floor(parsed.coins);
+        if (typeof parsed.soundEnabled === "boolean") s.soundEnabled = parsed.soundEnabled;
+        if (typeof parsed.autoMarkGrass === "boolean") s.autoMarkGrass = parsed.autoMarkGrass;
+        if (parsed.stars && typeof parsed.stars === "object") s.stars = { ...parsed.stars };
+        if (parsed.claimedCompletions && typeof parsed.claimedCompletions === "object") s.claimedCompletions = { ...parsed.claimedCompletions };
+        if (parsed.activeProgress && typeof parsed.activeProgress === "object") s.activeProgress = parsed.activeProgress;
+      }
+    } catch {}
+    return s;
+  }
+
+  let save = loadSave();
+  function persistSave() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch (e) {
+      console.warn("Storage write error:", e);
+    }
+  }
+
+  /* =========================================================
+   * 核心遊戲狀態機與規則驗證
+   * 格子狀態：0 = 淺綠未定格, 1 = 綠草排除格(Grass), 2 = 放置熊貓(🐼)
+   * （竹子格為固定障礙物，不可放置草地或熊貓）
+   * ========================================================= */
+  let currentLevel = null;
+  let bambooSet = new Set();
+  let cellStates = []; // [size][size]
+  let undoStack = [];
+  let usedHint = false;
+  let isCompleted = false;
+
+  // 滑動批量鋪草地狀態
+  let activePointerId = null;
+  let dragPaintMode = null; // "GRASS" | "CLEAR" | null
+  let dragMoved = false;
+  let downCell = null;
+  let lastTapCell = null;
+  let lastTapTime = 0;
+
+  function initLevel(levelId) {
+    currentLevel = generatePandaLevel(levelId);
+    const N = currentLevel.size;
+    bambooSet = new Set(currentLevel.bamboos.map(([r, c]) => `${r},${c}`));
+    isCompleted = false;
+    activePointerId = null;
+    dragPaintMode = null;
+    undoStack = [];
+
+    if (save.activeProgress && save.activeProgress.levelId === levelId &&
+        Array.isArray(save.activeProgress.gridState) && save.activeProgress.gridState.length === N) {
+      cellStates = save.activeProgress.gridState.map((row, r) =>
+        Array.isArray(row) && row.length === N
+          ? row.map((v, c) => (bambooSet.has(`${r},${c}`) ? 0 : ([0, 1, 2].includes(v) ? v : 0)))
+          : Array(N).fill(0)
+      );
+      usedHint = Boolean(save.activeProgress.usedHint);
+    } else {
+      cellStates = Array.from({ length: N }, () => Array(N).fill(0));
+      usedHint = false;
+    }
+
+    updateHeaderUI();
+    renderFullBoard();
+    updateBoardMarks();
+    updateStatusUI("點一下鋪綠草排除，再點一下（或雙擊）放置 🐼");
+  }
+
+  function saveProgress() {
+    save.activeProgress = {
+      levelId: currentLevel.levelId,
+      gridState: cellStates.map(r => [...r]),
+      usedHint
+    };
+    persistSave();
+  }
+
+  function pushUndo() {
+    undoStack.push(cellStates.map(r => [...r]));
+    if (undoStack.length > 60) undoStack.shift();
+  }
+
+  // 開啟「自動草地」時，放熊貓後自動將周圍 8 格及已達標的整行／整列鋪上綠草
+  function autoFillGrassAround(pr, pc) {
+    if (!save.autoMarkGrass) return;
+    const N = currentLevel.size;
+    // 1. 周圍 8 格鋪草
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const nr = pr + dr, nc = pc + dc;
+        if (nr >= 0 && nr < N && nc >= 0 && nc < N && !bambooSet.has(`${nr},${nc}`) && cellStates[nr][nc] === 0) {
+          cellStates[nr][nc] = 1;
+        }
+      }
+    }
+    // 2. 若該行或該列熊貓數量已達目標上限，其餘空格自動鋪草
+    const rowCount = cellStates[pr].filter(v => v === 2).length;
+    if (rowCount >= currentLevel.rowCounts[pr]) {
+      for (let c = 0; c < N; c++) {
+        if (!bambooSet.has(`${pr},${c}`) && cellStates[pr][c] === 0) cellStates[pr][c] = 1;
+      }
+    }
+    let colCount = 0;
+    for (let r = 0; r < N; r++) if (cellStates[r][pc] === 2) colCount++;
+    if (colCount >= currentLevel.colCounts[pc]) {
+      for (let r = 0; r < N; r++) {
+        if (!bambooSet.has(`${r},${pc}`) && cellStates[r][pc] === 0) cellStates[r][pc] = 1;
+      }
+    }
+  }
+
+  // 檢查一對一二分圖匹配（確認每隻熊貓都能唯一對應到一棵相鄰竹子）
+  function checkBipartitePairing(pandas, bamboos) {
+    if (pandas.length !== bamboos.length) return false;
+    const adj = pandas.map(([pr, pc]) => {
+      const list = [];
+      bamboos.forEach(([br, bc], bIdx) => {
+        if (Math.abs(pr - br) + Math.abs(pc - bc) === 1) list.push(bIdx);
+      });
+      return list;
+    });
+    const matchB = Array(bamboos.length).fill(-1);
+    function bpm(u, seen) {
+      for (const v of adj[u]) {
+        if (seen[v]) continue;
+        seen[v] = true;
+        if (matchB[v] === -1 || bpm(matchB[v], seen)) {
+          matchB[v] = u;
+          return true;
+        }
+      }
+      return false;
+    }
+    for (let i = 0; i < pandas.length; i++) {
+      if (!bpm(i, Array(bamboos.length).fill(false))) return false;
+    }
+    return true;
+  }
+
+  // 綜合規則檢測：回傳衝突格座標、行/列計數狀態、以及是否完全合法
+  function analyzeBoardState() {
+    const N = currentLevel.size;
+    const pandas = [];
+    const curRow = Array(N).fill(0);
+    const curCol = Array(N).fill(0);
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (cellStates[r][c] === 2) {
+          pandas.push([r, c]);
+          curRow[r]++;
+          curCol[c]++;
+        }
+      }
+    }
+
+    const conflicts = new Set();
+    let conflictMsg = "";
+
+    // 1. 檢查熊貓之間是否八方向相鄰
+    for (let i = 0; i < pandas.length; i++) {
+      for (let j = i + 1; j < pandas.length; j++) {
+        const [r1, c1] = pandas[i];
+        const [r2, c2] = pandas[j];
+        if (Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1) {
+          conflicts.add(`${r1},${c1}`);
+          conflicts.add(`${r2},${c2}`);
+          conflictMsg = "⚠️ 熊貓不可相鄰（包含斜角 8 格）";
+        }
+      }
+    }
+
+    // 2. 檢查熊貓周圍上下左右是否至少有一棵竹子
+    for (const [pr, pc] of pandas) {
+      const hasBamboo = [[-1,0],[1,0],[0,-1],[0,1]].some(([dr, dc]) =>
+        bambooSet.has(`${pr + dr},${pc + dc}`)
+      );
+      if (!hasBamboo) {
+        conflicts.add(`${pr},${pc}`);
+        if (!conflictMsg) conflictMsg = "⚠️ 每隻熊貓必須緊鄰一棵竹子 🎋";
+      }
+    }
+
+    // 3. 檢查行列數量是否超過提示數字
+    for (const [pr, pc] of pandas) {
+      if (curRow[pr] > currentLevel.rowCounts[pr] || curCol[pc] > currentLevel.colCounts[pc]) {
+        conflicts.add(`${pr},${pc}`);
+        if (!conflictMsg) conflictMsg = "⚠️ 該行或該列的熊貓數量超過標示數字";
+      }
+    }
+
+    return { pandas, curRow, curCol, conflicts, conflictMsg };
+  }
+
+  function checkVictory() {
+    const N = currentLevel.size;
+    const { pandas, curRow, curCol, conflicts } = analyzeBoardState();
+    if (conflicts.size > 0) return;
+    if (pandas.length !== currentLevel.bamboos.length) return;
+    for (let i = 0; i < N; i++) {
+      if (curRow[i] !== currentLevel.rowCounts[i] || curCol[i] !== currentLevel.colCounts[i]) return;
+    }
+    if (!checkBipartitePairing(pandas, currentLevel.bamboos)) {
+      updateStatusUI("⚠️ 部分竹子尚未形成一對一配對");
+      return;
+    }
+
+    isCompleted = true;
+    save.activeProgress = null;
+    SoundFX.win();
+
+    const completionId = `panda_lvl_${currentLevel.levelId}`;
+    const isFirstClear = !save.claimedCompletions[completionId];
+    const earnedStars = usedHint ? 2 : 3;
+
+    const prevStars = save.stars[currentLevel.levelId] || 0;
+    if (earnedStars > prevStars) save.stars[currentLevel.levelId] = earnedStars;
+    if (currentLevel.levelId >= save.unlockedLevelId && currentLevel.levelId < TOTAL_LEVELS) {
+      save.unlockedLevelId = currentLevel.levelId + 1;
+    }
+
+    let baseCoins = 0, firstBonus = 0, noHintBonus = 0, totalGain = 0;
+    if (isFirstClear) {
+      save.claimedCompletions[completionId] = true;
+      baseCoins = currentLevel.rewardCoins;
+      firstBonus = Math.round(baseCoins * 0.25);
+      noHintBonus = usedHint ? 0 : Math.round(baseCoins * 0.20);
+      totalGain = baseCoins + firstBonus + noHintBonus;
+      save.coins += totalGain;
+    }
+
+    persistSave();
+    updateHeaderUI();
+    showWinModal(earnedStars, isFirstClear, { baseCoins, firstBonus, noHintBonus, totalGain });
+  }
+
+  /* =========================================================
+   * Standard 1 & 2: 輕量化 SVG 渲染（附帶行列提示數字高亮與原創熊貓/竹子向量圖）
+   * ========================================================= */
+  const CELL = 72;
+  const HEADER_OFFSET = 46; // 左側與上方數字提示區寬度
+
+  function resizeBoardContainer() {
+    const stage = document.getElementById("board-stage");
+    const wrapper = document.getElementById("board-wrapper");
+    if (!stage || !wrapper || !currentLevel) return;
+
+    const availW = stage.clientWidth - 8;
+    const availH = stage.clientHeight - 8;
+    const size = Math.floor(Math.min(availW, availH));
+
+    wrapper.style.width = `${size}px`;
+    wrapper.style.height = `${size}px`;
+  }
+
+  // 原創竹子向量圖（對應參考圖深綠底格 + 翠綠竹節與竹葉）
+  function getBambooSVG(cx, cy) {
+    return `
+      <g transform="translate(${cx}, ${cy})" style="pointer-events:none;">
+        <!-- 竹竿 -->
+        <rect x="-5" y="-21" width="10" height="13" rx="2.5" fill="#C6E832" />
+        <rect x="-5" y="-6" width="10" height="13" rx="2.5" fill="#B5D926" />
+        <rect x="-5" y="9" width="10" height="12" rx="2.5" fill="#9EC41B" />
+        <!-- 左竹葉 -->
+        <path d="M-5 -12 C-15 -14, -19 -20, -16 -24 C-11 -21, -7 -16, -5 -12 Z" fill="#D9F542" />
+        <path d="M-5 -10 C-13 -10, -17 -13, -15 -16 C-11 -15, -7 -12, -5 -10 Z" fill="#A5CC1E" />
+        <!-- 右竹葉 -->
+        <path d="M5 1 C15 -1, 19 -7, 16 -11 C11 -8, 7 -3, 5 1 Z" fill="#C6E832" />
+        <path d="M5 3 C13 3, 17 0, 15 -3 C11 -2, 7 1, 5 3 Z" fill="#94BA14" />
+      </g>
+    `;
+  }
+
+  // 原創熊貓頭像向量圖（對應參考圖可愛黑白熊貓臉）
+  function getPandaSVG(cx, cy) {
+    return `
+      <g transform="translate(${cx}, ${cy})" style="pointer-events:none;">
+        <!-- 陰影 -->
+        <ellipse cx="0" cy="19" rx="17" ry="4" fill="rgba(0,0,0,0.16)" />
+        <!-- 左耳與右耳 -->
+        <circle cx="-15" cy="-13" r="7" fill="#1E293B" />
+        <circle cx="15" cy="-13" r="7" fill="#1E293B" />
+        <!-- 臉部白底 -->
+        <ellipse cx="0" cy="1" rx="20" ry="17" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+        <!-- 左黑眼圈與眼睛 -->
+        <ellipse cx="-8" cy="-1" rx="5.5" ry="6.8" transform="rotate(-18 -8 -1)" fill="#1E293B" />
+        <circle cx="-7" cy="-2" r="2" fill="#FFFFFF" />
+        <!-- 右黑眼圈與眼睛 -->
+        <ellipse cx="8" cy="-1" rx="5.5" ry="6.8" transform="rotate(18 8 -1)" fill="#1E293B" />
+        <circle cx="7" cy="-2" r="2" fill="#FFFFFF" />
+        <!-- 鼻子與微笑 -->
+        <ellipse cx="0" cy="6.5" rx="3.2" ry="2.2" fill="#1E293B" />
+        <path d="M-4 10.5 Q0 13.5 4 10.5" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" />
+      </g>
+    `;
+  }
+
+  function renderFullBoard() {
+    const svg = document.getElementById("panda-svg");
+    const N = currentLevel.size;
+    const totalW = HEADER_OFFSET + N * CELL + 4;
+    svg.setAttribute("viewBox", `0 0 ${totalW} ${totalW}`);
+
+    let defs = `<defs>
+      <pattern id="panda-conflict-stripes" width="14" height="14" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+        <rect width="14" height="14" fill="#FB923C" fill-opacity="0.55" />
+        <line x1="0" y1="0" x2="0" y2="14" stroke="#EF4444" stroke-width="7" stroke-opacity="0.75" />
+      </pattern>
+    </defs>`;
+
+    // 1. 棋盤格背景（竹子格固定為深森林綠 #2E6F32）
+    let cellsHtml = "";
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const x = HEADER_OFFSET + c * CELL;
+        const y = HEADER_OFFSET + r * CELL;
+        const isBamboo = bambooSet.has(`${r},${c}`);
+        cellsHtml += `<rect id="cell-${r}-${c}" x="${x}" y="${y}" width="${CELL}" height="${CELL}"
+          fill="${isBamboo ? "#2E6F32" : "#F1F8E9"}" stroke="#CBD5E1" stroke-width="1.5" />`;
+      }
+    }
+
+    // 2. 固定竹子圖示層
+    let bambooHtml = "";
+    for (const [br, bc] of currentLevel.bamboos) {
+      const cx = HEADER_OFFSET + bc * CELL + CELL / 2;
+      const cy = HEADER_OFFSET + br * CELL + CELL / 2;
+      bambooHtml += getBambooSVG(cx, cy);
+    }
+
+    // 3. 外框線
+    const gridPx = N * CELL;
+    const borderHtml = `<rect x="${HEADER_OFFSET}" y="${HEADER_OFFSET}" width="${gridPx}" height="${gridPx}" rx="6"
+      fill="none" stroke="#94A3B8" stroke-width="3" style="pointer-events:none;" />`;
+
+    svg.innerHTML = `
+      ${defs}
+      <g id="layer-headers"></g>
+      <g id="layer-cells">${cellsHtml}</g>
+      <g id="layer-conflicts"></g>
+      <g id="layer-bamboos">${bambooHtml}</g>
+      <g id="layer-pandas"></g>
+      ${borderHtml}
+    `;
+
+    resizeBoardContainer();
+  }
+
+  function updateBoardMarks() {
+    const N = currentLevel.size;
+    const { pandas, curRow, curCol, conflicts, conflictMsg } = analyzeBoardState();
+
+    // 1. 更新上方（列）與左側（行）提示數字（達標變綠、超標變紅）
+    const headersLayer = document.getElementById("layer-headers");
+    if (headersLayer) {
+      let hHtml = "";
+      for (let c = 0; c < N; c++) {
+        const target = currentLevel.colCounts[c];
+        const cur = curCol[c];
+        const cx = HEADER_OFFSET + c * CELL + CELL / 2;
+        const cy = HEADER_OFFSET / 2;
+        const color = cur > target ? "#DC2626" : (cur === target ? "#16A34A" : "#1E2430");
+        hHtml += `<text x="${cx}" y="${cy + 1}" text-anchor="middle" dominant-baseline="central"
+          fill="${color}" font-size="21" font-weight="900">${target}</text>`;
+      }
+      for (let r = 0; r < N; r++) {
+        const target = currentLevel.rowCounts[r];
+        const cur = curRow[r];
+        const cx = HEADER_OFFSET / 2;
+        const cy = HEADER_OFFSET + r * CELL + CELL / 2;
+        const color = cur > target ? "#DC2626" : (cur === target ? "#16A34A" : "#1E2430");
+        hHtml += `<text x="${cx}" y="${cy + 1}" text-anchor="middle" dominant-baseline="central"
+          fill="${color}" font-size="21" font-weight="900">${target}</text>`;
+      }
+      headersLayer.innerHTML = hHtml;
+    }
+
+    // 2. 更新底色（淺綠空地 #F1F8E9 vs 深草地排除格 #669966）
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (bambooSet.has(`${r},${c}`)) continue;
+        const cellEl = document.getElementById(`cell-${r}-${c}`);
+        if (!cellEl) continue;
+        const st = cellStates[r][c];
+        cellEl.setAttribute("fill", st === 1 ? "#669966" : (st === 2 ? "#4D7C4D" : "#F1F8E9"));
+      }
+    }
+
+    // 3. 更新衝突斜紋提示層
+    const conflictLayer = document.getElementById("layer-conflicts");
+    if (conflictLayer) {
+      let cHtml = "";
+      for (const key of conflicts) {
+        const [r, c] = key.split(",").map(Number);
+        const x = HEADER_OFFSET + c * CELL + 1;
+        const y = HEADER_OFFSET + r * CELL + 1;
+        cHtml += `<rect x="${x}" y="${y}" width="${CELL - 2}" height="${CELL - 2}" fill="url(#panda-conflict-stripes)" style="pointer-events:none;" />`;
+      }
+      conflictLayer.innerHTML = cHtml;
+    }
+
+    // 4. 更新熊貓圖示層
+    const pandasLayer = document.getElementById("layer-pandas");
+    if (pandasLayer) {
+      let pHtml = "";
+      for (const [pr, pc] of pandas) {
+        const cx = HEADER_OFFSET + pc * CELL + CELL / 2;
+        const cy = HEADER_OFFSET + pr * CELL + CELL / 2;
+        pHtml += getPandaSVG(cx, cy);
+      }
+      pandasLayer.innerHTML = pHtml;
+    }
+
+    // 5. 更新狀態條
+    document.getElementById("ui-panda-count").textContent = `🐼 ${pandas.length}/${currentLevel.bamboos.length}`;
+    const conflictTag = document.getElementById("ui-conflict-tag");
+    if (conflicts.size > 0) {
+      conflictTag.style.display = "inline-block";
+      updateStatusUI(conflictMsg);
+    } else {
+      conflictTag.style.display = "none";
+    }
+    document.getElementById("btn-undo").disabled = undoStack.length === 0 || isCompleted;
+  }
+
+  /* =========================================================
+   * Standard 3: Pointer Events 支援單擊循環（淺空→草地→熊貓→淺空）、雙擊直放熊貓、滑動批量鋪草
+   * ========================================================= */
+  const boardWrapper = document.getElementById("board-wrapper");
+
+  function clientToCell(clientX, clientY) {
+    const svg = document.getElementById("panda-svg");
+    const rect = svg.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const N = currentLevel.size;
+    const totalW = HEADER_OFFSET + N * CELL + 4;
+    const svgX = ((clientX - rect.left) / rect.width) * totalW;
+    const svgY = ((clientY - rect.top) / rect.height) * totalW;
+
+    const c = Math.floor((svgX - HEADER_OFFSET) / CELL);
+    const r = Math.floor((svgY - HEADER_OFFSET) / CELL);
+    if (r < 0 || r >= N || c < 0 || c >= N) return null;
+    return [r, c];
+  }
+
+  boardWrapper.addEventListener("pointerdown", (e) => {
+    if (isCompleted || activePointerId !== null) return;
+    const cell = clientToCell(e.clientX, e.clientY);
+    if (!cell) return;
+
+    activePointerId = e.pointerId;
+    downCell = cell;
+    dragMoved = false;
+    dragPaintMode = null;
+    boardWrapper.setPointerCapture(e.pointerId);
+  });
+
+  boardWrapper.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== activePointerId || isCompleted || !downCell) return;
+    const cell = clientToCell(e.clientX, e.clientY);
+    if (!cell) return;
+
+    if (!dragMoved && (cell[0] !== downCell[0] || cell[1] !== downCell[1])) {
+      dragMoved = true;
+      pushUndo();
+      const [dr, dc] = downCell;
+      const startState = bambooSet.has(`${dr},${dc}`) ? 0 : cellStates[dr][dc];
+      dragPaintMode = startState === 1 ? "CLEAR" : "GRASS";
+      applyPaintGrass(dr, dc);
+    }
+
+    if (dragMoved) {
+      applyPaintGrass(cell[0], cell[1]);
+    }
+  });
+
+  function applyPaintGrass(r, c) {
+    if (bambooSet.has(`${r},${c}`)) return;
+    const cur = cellStates[r][c];
+    if (cur === 2) return; // 滑動鋪草不覆蓋已放置的熊貓
+    if (dragPaintMode === "GRASS" && cur === 0) {
+      cellStates[r][c] = 1;
+      SoundFX.markGrass();
+      saveProgress();
+      updateBoardMarks();
+    } else if (dragPaintMode === "CLEAR" && cur === 1) {
+      cellStates[r][c] = 0;
+      SoundFX.clearCell();
+      saveProgress();
+      updateBoardMarks();
+    }
+  }
+
+  function finishPointer(e) {
+    if (e.pointerId !== activePointerId) return;
+    const cell = downCell;
+    const wasDrag = dragMoved;
+
+    activePointerId = null;
+    downCell = null;
+    dragPaintMode = null;
+    dragMoved = false;
+
+    if (!cell || isCompleted || wasDrag) return;
+    const [r, c] = cell;
+
+    if (bambooSet.has(`${r},${c}`)) {
+      updateStatusUI("🎋 這是固定竹子，請在它上下左右相鄰格放置熊貓");
+      return;
+    }
+
+    const now = performance.now();
+    const isDoubleTap = lastTapCell && lastTapCell[0] === r && lastTapCell[1] === c && (now - lastTapTime) < 340;
+    lastTapCell = [r, c];
+    lastTapTime = now;
+
+    pushUndo();
+    const cur = cellStates[r][c];
+
+    if (isDoubleTap && cur !== 2) {
+      cellStates[r][c] = 2;
+      autoFillGrassAround(r, c);
+      SoundFX.placePanda(analyzeBoardState().pandas.length);
+      updateStatusUI("已放置 🐼");
+    } else {
+      // 單擊三段循環：淺綠空地(0) -> 綠草排除格(1) -> 熊貓 🐼(2) -> 淺綠空地(0)
+      const next = (cur + 1) % 3;
+      cellStates[r][c] = next;
+      if (next === 1) {
+        SoundFX.markGrass();
+        updateStatusUI("已鋪上綠草排除（再點一下放置 🐼）");
+      } else if (next === 2) {
+        autoFillGrassAround(r, c);
+        SoundFX.placePanda(analyzeBoardState().pandas.length);
+        updateStatusUI("已放置 🐼（再點一下清除）");
+      } else {
+        SoundFX.clearCell();
+        updateStatusUI("已清除該格");
+      }
+    }
+
+    saveProgress();
+    updateBoardMarks();
+
+    if (analyzeBoardState().conflicts.size > 0) {
+      SoundFX.conflict();
+      triggerGentleShake();
+    } else {
+      checkVictory();
+    }
+  }
+
+  boardWrapper.addEventListener("pointerup", finishPointer);
+  boardWrapper.addEventListener("pointercancel", finishPointer);
+  boardWrapper.addEventListener("lostpointercapture", finishPointer);
+
+  function triggerGentleShake() {
+    boardWrapper.classList.remove("shake");
+    void boardWrapper.offsetWidth;
+    boardWrapper.classList.add("shake");
+  }
+
+  /* =========================================================
+   * 提示系統（自動糾錯並放置一隻正確的熊貓）
+   * ========================================================= */
+  function handleHint() {
+    if (isCompleted) return;
+    const isFree = currentLevel.levelId <= 3;
+    const cost = isFree ? 0 : 50;
+
+    if (save.coins < cost) {
+      SoundFX.conflict();
+      updateStatusUI("⚠️ 金幣不足（需要 50 🪙）");
+      triggerGentleShake();
+      return;
+    }
+
+    const solSet = new Set(currentLevel.solution.map(([r, c]) => `${r},${c}`));
+    let wrongPanda = null;
+    for (let r = 0; r < currentLevel.size; r++) {
+      for (let c = 0; c < currentLevel.size; c++) {
+        if (cellStates[r][c] === 2 && !solSet.has(`${r},${c}`)) {
+          wrongPanda = [r, c];
+          break;
+        }
+      }
+      if (wrongPanda) break;
+    }
+
+    const missingSol = currentLevel.solution.find(([r, c]) => cellStates[r][c] !== 2);
+    if (!missingSol) return;
+
+    if (cost > 0) {
+      save.coins -= cost;
+      updateHeaderUI();
+    }
+    usedHint = true;
+    pushUndo();
+
+    if (wrongPanda) {
+      cellStates[wrongPanda[0]][wrongPanda[1]] = 1;
+    }
+    const [sr, sc] = missingSol;
+    cellStates[sr][sc] = 2;
+    autoFillGrassAround(sr, sc);
+
+    SoundFX.placePanda(analyzeBoardState().pandas.length);
+    saveProgress();
+    updateBoardMarks();
+    updateStatusUI(`💡 已為你在第 ${sr + 1} 行第 ${sc + 1} 列安置正確的 🐼！`);
+    checkVictory();
+  }
+
+  /* =========================================================
+   * UI 更新與彈窗系統
+   * ========================================================= */
+  function updateHeaderUI() {
+    document.getElementById("ui-level-title").textContent = `Level ${currentLevel.levelId}`;
+    document.getElementById("ui-level-sub").textContent = `${currentLevel.title} · ${currentLevel.size}×${currentLevel.size}`;
+    document.getElementById("ui-coins").textContent = save.coins;
+    document.getElementById("btn-sound").textContent = save.soundEnabled ? "🔊" : "🔇";
+    document.getElementById("ui-hint-cost").textContent = currentLevel.levelId <= 3 ? "(免費)" : "(50🪙)";
+    const autoBtn = document.getElementById("btn-autograss");
+    autoBtn.textContent = save.autoMarkGrass ? "🌿 自動草: 開" : "🌿 自動草: 關";
+    autoBtn.classList.toggle("off", !save.autoMarkGrass);
+  }
+
+  function updateStatusUI(msg) {
+    if (msg) document.getElementById("ui-status").textContent = msg;
+  }
+
+  const backdrop = document.getElementById("modal-backdrop");
+  const modalTitle = document.getElementById("modal-title");
+  const modalBody = document.getElementById("modal-body");
+
+  function openModal(title, html) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    backdrop.classList.add("active");
+    document.getElementById("modal-close").focus();
+  }
+  function closeModal() {
+    backdrop.classList.remove("active");
+  }
+  document.getElementById("modal-close").addEventListener("click", () => { SoundFX.click(); closeModal(); });
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && backdrop.classList.contains("active")) closeModal();
+    if (!backdrop.classList.contains("active") && (e.key === "z" || e.key === "Z")) {
+      document.getElementById("btn-undo").click();
+    }
+  });
+
+  document.getElementById("btn-sound").addEventListener("click", () => {
+    save.soundEnabled = !save.soundEnabled;
+    persistSave();
+    updateHeaderUI();
+    if (save.soundEnabled) SoundFX.click();
+  });
+
+  document.getElementById("btn-autograss").addEventListener("click", () => {
+    save.autoMarkGrass = !save.autoMarkGrass;
+    persistSave();
+    updateHeaderUI();
+    SoundFX.click();
+    updateStatusUI(save.autoMarkGrass ? "已開啟：放置 🐼 時自動在周圍與滿額行列鋪草" : "已關閉自動鋪草（純手動推理模式）");
+  });
+
+  function showRulesModal() {
+    SoundFX.click();
+    openModal("Panda 熊貓竹林規則", `
+      <div style="background:#FFF8E7; border:1.5px solid #F3E5C8; border-radius:14px; padding:14px; font-size:13px; line-height:1.7;">
+        • <b>一對一配對：</b>每棵竹子 🎋 必須與一隻 🐼 <b>上下左右相鄰</b>配對（熊貓總數等於竹子總數）。<br>
+        • <b>互不相鄰原則：</b>任兩隻 🐼 不可相鄰，<b>包含上下左右及斜角 8 格</b>。<br>
+        • <b>行列數字提示：</b>棋盤上方與左側的數字，代表該行／該列應有的 🐼 數量（<code>0</code> 代表整行／整列皆為草地）。<br>
+        • <b>操作手勢：</b><br>
+        &nbsp;&nbsp;1. <b>單擊</b>淺綠格依序切換：<code>空地 → 深綠草地 → 🐼 → 空地</code>。<br>
+        &nbsp;&nbsp;2. <b>雙擊</b>可直接放置 🐼。<br>
+        &nbsp;&nbsp;3. <b>按住滑動</b>可連續鋪設或清除草地排除格。
+      </div>
+    `);
+  }
+  document.getElementById("btn-rules").addEventListener("click", showRulesModal);
+
+  function showLevelSelectModal() {
+    let cells = "";
+    for (let id = 1; id <= TOTAL_LEVELS; id++) {
+      const unlocked = id <= save.unlockedLevelId;
+      const st = save.stars[id] || 0;
+      const starStr = unlocked ? ("★".repeat(st) + "☆".repeat(3 - st)) : "🔒";
+      cells += `<button class="lvl-cell ${unlocked ? "" : "locked"} ${id === currentLevel.levelId ? "current" : ""}"
+        data-lvl="${id}" ${unlocked ? "" : "disabled"}>
+        <span>${id}</span>
+        <span class="lvl-stars">${starStr}</span>
+      </button>`;
+    }
+    openModal("選擇關卡（共 40 關 · 4×4 至 8×8）", `<div class="levels-grid">${cells}</div>`);
+    modalBody.querySelectorAll(".lvl-cell:not(.locked)").forEach(btn => {
+      btn.onclick = () => {
+        SoundFX.click();
+        closeModal();
+        initLevel(Number(btn.dataset.lvl));
+      };
+    });
+  }
+
+  document.getElementById("btn-menu").addEventListener("click", () => {
+    SoundFX.click();
+    openModal("Panda 熊貓竹林選單", `
+      <div class="menu-grid">
+        <button class="menu-tile primary-tile" id="m-cont">
+          <span class="menu-tile-title">▶ 繼續挑戰（Level ${save.unlockedLevelId} / ${TOTAL_LEVELS}）</span>
+          <span class="menu-tile-desc">目前進度與自動保存</span>
+        </button>
+        <button class="menu-tile" id="m-levels">
+          <span class="menu-tile-title">🗺️ 選擇關卡</span>
+          <span class="menu-tile-desc">重玩三星紀錄</span>
+        </button>
+        <button class="menu-tile" id="m-rules">
+          <span class="menu-tile-title">📖 遊戲規則</span>
+          <span class="menu-tile-desc">查看配對與鋪草說明</span>
+        </button>
+        <a href="menu.html" class="menu-tile hub-tile">
+          <span class="menu-tile-title">🏠 返回遊戲大廳（Main Menu）</span>
+          <span class="menu-tile-desc">自動儲存進度並回到遊戲合集主頁</span>
+        </a>
+      </div>
+    `);
+    document.getElementById("m-cont").onclick = () => { SoundFX.click(); closeModal(); initLevel(save.unlockedLevelId); };
+    document.getElementById("m-levels").onclick = () => { SoundFX.click(); showLevelSelectModal(); };
+    document.getElementById("m-rules").onclick = showRulesModal;
+  });
+
+  function showWinModal(stars, isFirstClear, coins) {
+    const starStr = "★".repeat(stars) + "☆".repeat(3 - stars);
+    const rewardHtml = isFirstClear
+      ? `<div class="reward-row">
+           <div class="reward-chip">基本 +${coins.baseCoins}🪙</div>
+           <div class="reward-chip">首通 +${coins.firstBonus}🪙</div>
+           ${coins.noHintBonus > 0 ? `<div class="reward-chip">零提示 +${coins.noHintBonus}🪙</div>` : ""}
+         </div>
+         <div style="font-size:14px; font-weight:800; color:#B45309;">合計獲得 +${coins.totalGain} 🪙</div>`
+      : `<div style="font-size:13px; color:var(--text-muted); font-weight:700;">重玩通關（首通獎勵已領取）</div>`;
+
+    const hasNext = currentLevel.levelId < TOTAL_LEVELS;
+    openModal(`Level ${currentLevel.levelId} 完成！`, `
+      <div class="win-banner">
+        <div class="win-stars">${starStr}</div>
+        ${rewardHtml}
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <a href="menu.html" class="action-btn btn-undo" style="flex:1; height:44px; text-decoration:none;">🏠 大廳</a>
+        <button class="action-btn btn-undo" style="flex:1; height:44px;" id="win-replay">↻ 重玩</button>
+        <button class="action-btn btn-hint" style="flex:2; height:44px;" id="win-next">
+          ${hasNext ? `下一關 (Lv.${currentLevel.levelId + 1}) ➔` : "返回選關 ➔"}
+        </button>
+      </div>
+    `);
+    document.getElementById("win-replay").onclick = () => { SoundFX.click(); closeModal(); initLevel(currentLevel.levelId); };
+    document.getElementById("win-next").onclick = () => {
+      SoundFX.click();
+      closeModal();
+      if (hasNext) initLevel(currentLevel.levelId + 1);
+      else showLevelSelectModal();
+    };
+  }
+
+  document.getElementById("btn-undo").addEventListener("click", () => {
+    if (undoStack.length > 0 && !isCompleted) {
+      cellStates = undoStack.pop();
+      SoundFX.clearCell();
+      saveProgress();
+      updateBoardMarks();
+      updateStatusUI("已復原上一步");
+    }
+  });
+
+  document.getElementById("btn-restart").addEventListener("click", () => {
+    SoundFX.click();
+    pushUndo();
+    const N = currentLevel.size;
+    cellStates = Array.from({ length: N }, () => Array(N).fill(0));
+    usedHint = false;
+    isCompleted = false;
+    saveProgress();
+    updateBoardMarks();
+    updateStatusUI("已清空盤面重新開始");
+  });
+
+  document.getElementById("btn-hint").addEventListener("click", handleHint);
+
+  new ResizeObserver(resizeBoardContainer).observe(document.getElementById("board-stage"));
+
+  // 啟動遊戲
+  initLevel(save.unlockedLevelId);
+})();
+</script>
+</body>
+</html>

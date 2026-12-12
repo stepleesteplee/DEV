@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Number Trail 數字尋徑 v2.0</title>
+  <style>
+    :root {
+      --bg-warm: #FAF8F2;
+      --surface: #FFFFFF;
+      --surface-soft: #F1EDE2;
+      --primary: #4CAF50;
+      --primary-dark: #388E3C;
+      --accent-sun: #FFB300;
+      --accent-gold: #F59E0B;
+      --trail-blue: #2196F3;
+      --trail-cell: #E3F2FD;
+      --wall-brown: #4E342E;
+      --text-main: #2C2925;
+      --text-muted: #78716C;
+      --border-light: #E5E0D5;
+      --rarity-common: #78909C;
+      --rarity-rare: #1E88E5;
+      --rarity-epic: #8E24AA;
+      --rarity-legendary: #F59E0B;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-warm);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    #app {
+      width: 100%;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(8px + var(--safe-top)) 14px calc(10px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* 頂部狀態列 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      height: 38px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      transition: transform 0.1s ease;
+      text-decoration: none;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .level-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .level-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .level-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
+    }
+
+    .coin-pill {
+      background: #FFF8E1;
+      border: 1.5px solid #FFE082;
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #B45309;
+    }
+
+    /* 雙區進度與目標數字提示條（支援 320px 窄屏） */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      flex-shrink: 0;
+      margin: 4px 0;
+    }
+
+    .status-msg {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-tag {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* 中央自適應棋盤容器 */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .board-wrapper {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      border: 2px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      position: relative;
+    }
+
+    svg#grid-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* 底部操作列 */
+    .bottom-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.14);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.14);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-undo {
+      background: #ECEFF1;
+      color: #37474F;
+    }
+
+    .btn-restart {
+      background: #FFEBEE;
+      color: #C62828;
+    }
+
+    .btn-hint {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    @media (min-width: 768px) and (orientation: landscape) {
+      #app { padding: 12px 24px; }
+      .bottom-bar { max-width: 480px; margin: 0 auto; width: 100%; }
+    }
+
+    /* 彈窗與覆蓋層 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 20, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-warm);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 480px;
+      max-height: 86dvh;
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+      border: 2px solid var(--border-light);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    /* 主選單網格 */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .menu-tile {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 13px 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-decoration: none;
+    }
+
+    .menu-tile.primary-tile {
+      grid-column: span 2;
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .menu-tile.hub-tile {
+      grid-column: span 2;
+      background: #E3F2FD;
+      color: #0D47A1;
+      border-color: #90CAF9;
+    }
+
+    .menu-tile-title { font-size: 15px; font-weight: 800; }
+    .menu-tile-desc { font-size: 12px; opacity: 0.85; }
+
+    /* 章節標籤列 */
+    .chapter-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .chap-tab {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 99px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chap-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    /* 關卡網格 */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .lvl-cell {
+      aspect-ratio: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .lvl-cell.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: var(--surface-soft);
+    }
+
+    .lvl-cell.current {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .lvl-stars {
+      font-size: 10px;
+      color: var(--accent-gold);
+      margin-top: 2px;
+    }
+
+    /* 閃卡圖鑑網格 */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .flash-card {
+      border-radius: 12px;
+      padding: 9px 6px;
+      background: var(--surface);
+      border: 2px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 3px;
+      color: #2C2925;
+    }
+
+    .flash-card.locked {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      opacity: 0.65;
+    }
+
+    .flash-card[data-rarity="Common"]:not(.locked) { border-color: var(--rarity-common); }
+    .flash-card[data-rarity="Rare"]:not(.locked) {
+      border-color: var(--rarity-rare);
+      background: linear-gradient(135deg, #FFFFFF 0%, #E3F2FD 100%);
+    }
+    .flash-card[data-rarity="Epic"]:not(.locked) {
+      border-color: var(--rarity-epic);
+      background: linear-gradient(135deg, #FFFFFF 0%, #F3E5F5 100%);
+    }
+    .flash-card[data-rarity="Legendary"]:not(.locked) {
+      border-color: var(--rarity-legendary);
+      background: linear-gradient(135deg, #FFFDF5 0%, #FEF3C7 50%, #FDE68A 100%);
+    }
+
+    .card-emoji { font-size: 24px; }
+    .card-name { font-size: 11px; font-weight: 800; line-height: 1.2; }
+    .card-cond { font-size: 9px; opacity: 0.8; line-height: 1.2; }
+    .card-tag {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(0,0,0,0.07);
+    }
+
+    /* 過關結算視覺 */
+    .win-banner { text-align: center; padding: 6px 0; }
+    .win-stars { font-size: 32px; letter-spacing: 6px; color: var(--accent-gold); margin: 4px 0; }
+    .reward-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+    .reward-chip {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .shake { animation: gentleShake 0.22s ease-in-out; }
+      @keyframes gentleShake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-4px); }
+        75% { transform: translateX(4px); }
+      }
+      .target-pulse {
+        animation: pulseRing 1.6s infinite ease-in-out;
+        transform-origin: center;
+      }
+      @keyframes pulseRing {
+        0%, 100% { opacity: 0.9; }
+        50% { opacity: 0.35; }
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- 頂部導航列 -->
+  <header class="top-bar">
+    <div style="display:flex; gap:5px; align-items:center;">
+      <a href="menu.html" class="icon-btn" id="btn-back-hub" aria-label="返回遊戲大廳" title="返回遊戲大廳">🏠</a>
+      <button class="icon-btn" id="btn-home" aria-label="遊戲內選單" title="關卡與規則選單">☰</button>
+      <button class="icon-btn" id="btn-sound" aria-label="音效開關" title="音效開關">🔊</button>
+    </div>
+    <div class="level-badge">
+      <span class="level-title" id="ui-level-title">Level 1</span>
+      <span class="level-sub" id="ui-chapter-name">Ch.1 Sunny Garden · 3×3</span>
+    </div>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <div class="coin-pill" title="金幣">🪙 <span id="ui-coins">100</span></div>
+      <button class="icon-btn" id="btn-cards" aria-label="閃卡圖鑑">🃏 <span id="ui-card-count">0/60</span></button>
+    </div>
+  </header>
+
+  <!-- 進度與目標數字提示條 -->
+  <div class="status-strip" aria-live="polite">
+    <span class="status-msg" id="ui-status">從 1 拖曳至最大數字，走遍全部格子</span>
+    <div class="status-badges">
+      <span class="pill-tag" id="ui-next-num">🎯 目標: 2</span>
+      <span class="pill-tag" id="ui-progress">1/9</span>
+    </div>
+  </div>
+
+  <!-- 中央自適應棋盤 -->
+  <main class="board-stage" id="board-stage">
+    <div class="board-wrapper" id="board-wrapper">
+      <svg id="grid-svg" role="img" aria-label="數字尋徑棋盤"></svg>
+    </div>
+  </main>
+
+  <!-- 底部控制列 -->
+  <footer class="bottom-bar">
+    <button class="action-btn btn-undo" id="btn-undo" aria-label="退一步">↩ 退一步</button>
+    <button class="action-btn btn-restart" id="btn-restart" aria-label="重新開始">↻ 重來</button>
+    <button class="action-btn btn-hint" id="btn-hint" aria-label="開啟提示選單">💡 提示</button>
+  </footer>
+</div>
+
+<!-- 通用彈窗容器 -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">標題</h2>
+      <button class="icon-btn" id="modal-close" aria-label="關閉視窗">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================
+   * 1. 零外部音檔 Web Audio API 音效合成器（按鍵、前進、點亮、通關）
+   * ========================================================= */
+  const SoundFX = (() => {
+    let ctx = null;
+    function getCtx() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function playTone(freq, type, duration, gainVal = 0.08, delay = 0) {
+      if (!save.soundEnabled) return;
+      const ac = getCtx();
+      if (!ac) return;
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    return {
+      step(stepIdx) {
+        const base = 340 + Math.min(stepIdx * 12, 360);
+        playTone(base, "sine", 0.07, 0.06);
+      },
+      undo() {
+        playTone(280, "triangle", 0.08, 0.06);
+      },
+      numberLit(numVal) {
+        const pitch = 520 + numVal * 45;
+        playTone(pitch, "sine", 0.14, 0.09);
+        playTone(pitch * 1.25, "sine", 0.16, 0.07, 0.05);
+      },
+      invalid() {
+        playTone(150, "sawtooth", 0.11, 0.05);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, "triangle", 0.24, 0.1, idx * 0.08);
+        });
+      },
+      click() {
+        playTone(440, "sine", 0.04, 0.04);
+      }
+    };
+  })();
+
+  /* =========================================================
+   * 2. 10 個 Chapter 主題配色引擎（每 10 關自動切換主題視覺）
+   * ========================================================= */
+  const CHAPTERS = [
+    { id: 1, name: "Sunny Garden",    bg: "#FAF8F2", surface: "#FFFFFF", soft: "#F1EDE2", primary: "#4CAF50", primaryDark: "#388E3C", trail: "#2196F3", trailCell: "#E3F2FD", wall: "#4E342E", text: "#2C2925", muted: "#78716C", border: "#E5E0D5" },
+    { id: 2, name: "Forest Trail",    bg: "#F2F7F3", surface: "#FFFFFF", soft: "#E2EDE5", primary: "#2E7D32", primaryDark: "#1B5E20", trail: "#00897B", trailCell: "#E0F2F1", wall: "#3E2723", text: "#1E2D24", muted: "#5C7264", border: "#CFE0D4" },
+    { id: 3, name: "Crystal Cave",    bg: "#F3F4FA", surface: "#FFFFFF", soft: "#E5E7F5", primary: "#5E35B1", primaryDark: "#4527A0", trail: "#3949AB", trailCell: "#E8EAF6", wall: "#311B92", text: "#211E33", muted: "#676380", border: "#D4D7EB" },
+    { id: 4, name: "Desert Journey",  bg: "#FDF6EC", surface: "#FFFFFF", soft: "#F5E6D0", primary: "#EF6C00", primaryDark: "#E65100", trail: "#D84315", trailCell: "#FBE9E7", wall: "#5D4037", text: "#36261B", muted: "#856954", border: "#EBD5B7" },
+    { id: 5, name: "Ocean World",     bg: "#F0F8FC", surface: "#FFFFFF", soft: "#DCF0F9", primary: "#0288D1", primaryDark: "#01579B", trail: "#00ACC1", trailCell: "#E0F7FA", wall: "#1A3A4A", text: "#142D3B", muted: "#547687", border: "#C4E2F0" },
+    { id: 6, name: "Snow Mountain",   bg: "#F4F7F9", surface: "#FFFFFF", soft: "#E4ECF1", primary: "#455A64", primaryDark: "#263238", trail: "#1E88E5", trailCell: "#E3F2FD", wall: "#37474F", text: "#1E2930", muted: "#607D8B", border: "#CFD8DC" },
+    { id: 7, name: "Ancient Temple",  bg: "#F8F5EE", surface: "#FFFFFF", soft: "#ECE5D5", primary: "#8D6E63", primaryDark: "#5D4037", trail: "#C0CA33", trailCell: "#F9FBE7", wall: "#3E2723", text: "#2E2620", muted: "#796B60", border: "#DDD3C0" },
+    { id: 8, name: "Sky Islands",     bg: "#F2F9FF", surface: "#FFFFFF", soft: "#E0F0FF", primary: "#039BE5", primaryDark: "#0277BD", trail: "#29B6F6", trailCell: "#E1F5FE", wall: "#37474F", text: "#192D3E", muted: "#5A7891", border: "#C7E3FA" },
+    { id: 9, name: "Star Galaxy",     bg: "#161826", surface: "#22253A", soft: "#2C304B", primary: "#7E57C2", primaryDark: "#5E35B1", trail: "#26C6DA", trailCell: "#293B52", wall: "#FFCA28", text: "#F4F5FA", muted: "#A3A8C3", border: "#393E5E" },
+    { id: 10, name: "Legendary Realm",bg: "#1F1A24", surface: "#2C2533", soft: "#382F42", primary: "#FFB300", primaryDark: "#FF8F00", trail: "#FF7043", trailCell: "#423038", wall: "#FFD54F", text: "#FFFDF7", muted: "#C4B9CE", border: "#4D4059" }
+  ];
+
+  function applyChapterTheme(chapterId) {
+    const ch = CHAPTERS[(chapterId - 1) % CHAPTERS.length] || CHAPTERS[0];
+    const r = document.documentElement.style;
+    r.setProperty("--bg-warm", ch.bg);
+    r.setProperty("--surface", ch.surface);
+    r.setProperty("--surface-soft", ch.soft);
+    r.setProperty("--primary", ch.primary);
+    r.setProperty("--primary-dark", ch.primaryDark);
+    r.setProperty("--trail-blue", ch.trail);
+    r.setProperty("--trail-cell", ch.trailCell);
+    r.setProperty("--wall-brown", ch.wall);
+    r.setProperty("--text-main", ch.text);
+    r.setProperty("--text-muted", ch.muted);
+    r.setProperty("--border-light", ch.border);
+    return ch;
+  }
+
+  /* =========================================================
+   * 3. 確定性種子、Fisher-Yates 洗牌、獨立 Validator 與 Solver
+   * ========================================================= */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function fisherYatesShuffle(arr, rng) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function wallKey(r1, c1, r2, c2) {
+    return (r1 < r2 || (r1 === r2 && c1 < c2))
+      ? `${r1},${c1}|${r2},${c2}`
+      : `${r2},${c2}|${r1},${c1}`;
+  }
+
+  function validateLevel(level) {
+    const errors = [];
+    if (!level || level.rows < 2 || level.cols < 2) errors.push("Invalid grid dimensions");
+    const total = level.rows * level.cols;
+    if (!Array.isArray(level.solution) || level.solution.length !== total) {
+      errors.push("Solution length mismatch");
+    }
+    const seen = new Set();
+    for (const [r, c] of level.solution) {
+      if (r < 0 || r >= level.rows || c < 0 || c >= level.cols) errors.push("Out of bounds");
+      seen.add(`${r},${c}`);
+    }
+    if (seen.size !== total) errors.push("Solution has duplicate cells");
+    return { valid: errors.length === 0, errors };
+  }
+
+  function solveFromPrefix(level, prefixPath, options = {}) {
+    const maxSolutions = options.maxSolutions ?? 1;
+    const maxNodes = options.maxNodes ?? 18000;
+    const rows = level.rows;
+    const cols = level.cols;
+    const total = rows * cols;
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+
+    const wSet = new Set(level.walls.map(([a, b]) => wallKey(a[0], a[1], b[0], b[1])));
+    const nMap = new Map();
+    let maxNum = 1;
+    for (const n of level.numbers) {
+      nMap.set(`${n.r},${n.c}`, n.value);
+      if (n.value > maxNum) maxNum = n.value;
+    }
+
+    const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
+    let currentHighest = 1;
+    for (let i = 0; i < prefixPath.length; i++) {
+      const [r, c] = prefixPath[i];
+      if (visited[r][c]) return { status: "unsolvable", solutions: [] };
+      visited[r][c] = true;
+      const val = nMap.get(`${r},${c}`);
+      if (val !== undefined) {
+        if (i === 0 && val !== 1) return { status: "unsolvable", solutions: [] };
+        if (i > 0 && val !== currentHighest + 1) return { status: "unsolvable", solutions: [] };
+        currentHighest = val;
+      }
+    }
+
+    const curPath = prefixPath.map(p => [...p]);
+    const solutions = [];
+    let nodesVisited = 0;
+    let timedOut = false;
+
+    function dfs(r, c, highest) {
+      if (solutions.length >= maxSolutions || timedOut) return;
+      nodesVisited++;
+      if (nodesVisited > maxNodes) {
+        timedOut = true;
+        return;
+      }
+
+      if (curPath.length === total) {
+        if (highest === maxNum && nMap.get(`${r},${c}`) === maxNum) {
+          solutions.push(curPath.map(p => [...p]));
+        }
+        return;
+      }
+
+      const candidates = [];
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || visited[nr][nc]) continue;
+        if (wSet.has(wallKey(r, c, nr, nc))) continue;
+
+        const tNum = nMap.get(`${nr},${nc}`);
+        let nextHighest = highest;
+        if (tNum !== undefined) {
+          if (tNum !== highest + 1) continue;
+          if (tNum === maxNum && curPath.length + 1 !== total) continue;
+          nextHighest = tNum;
+        }
+
+        let deg = 0;
+        for (const [dr2, dc2] of dirs) {
+          const nnr = nr + dr2, nnc = nc + dc2;
+          if (nnr >= 0 && nnr < rows && nnc >= 0 && nnc < cols && !visited[nnr][nnc] && !wSet.has(wallKey(nr, nc, nnr, nnc))) {
+            deg++;
+          }
+        }
+        candidates.push({ nr, nc, nextHighest, deg });
+      }
+
+      candidates.sort((a, b) => a.deg - b.deg);
+      for (const cand of candidates) {
+        visited[cand.nr][cand.nc] = true;
+        curPath.push([cand.nr, cand.nc]);
+        dfs(cand.nr, cand.nc, cand.nextHighest);
+        curPath.pop();
+        visited[cand.nr][cand.nc] = false;
+        if (solutions.length >= maxSolutions || timedOut) return;
+      }
+    }
+
+    const head = curPath[curPath.length - 1];
+    dfs(head[0], head[1], currentHighest);
+
+    if (solutions.length >= maxSolutions) {
+      return { status: maxSolutions > 1 ? "multiple" : "solvable", solutions };
+    }
+    if (timedOut) {
+      return { status: solutions.length === 1 ? "solvable" : "unknown_timeout", solutions };
+    }
+    if (solutions.length === 1) return { status: "unique", solutions };
+    return { status: "unsolvable", solutions: [] };
+  }
+
+  function getLevelConfig(levelId) {
+    const chapterId = Math.ceil(levelId / 10);
+    const chObj = CHAPTERS[chapterId - 1] || CHAPTERS[0];
+    let rows = 3, cols = 3, numCount = 3, wallRatio = 0.15, difficulty = "Easy", rewardCoins = 50;
+
+    if (levelId <= 5) {
+      rows = 3; cols = 3; numCount = levelId <= 2 ? 2 : 3; wallRatio = levelId === 1 ? 0 : 0.2;
+      difficulty = "Easy"; rewardCoins = 50;
+    } else if (levelId <= 15) {
+      rows = 4; cols = 4; numCount = levelId <= 10 ? 3 : 4; wallRatio = 0.28;
+      difficulty = "Easy"; rewardCoins = 50;
+    } else if (levelId <= 30) {
+      rows = 5; cols = 5; numCount = 4; wallRatio = 0.35;
+      difficulty = "Normal"; rewardCoins = 75;
+    } else if (levelId <= 45) {
+      rows = 5; cols = 5; numCount = 5; wallRatio = 0.42;
+      difficulty = "Normal"; rewardCoins = 75;
+    } else if (levelId <= 60) {
+      rows = 6; cols = 6; numCount = 6; wallRatio = 0.40;
+      difficulty = "Hard"; rewardCoins = 100;
+    } else if (levelId <= 75) {
+      rows = 6; cols = 6; numCount = 7; wallRatio = 0.46;
+      difficulty = "Hard"; rewardCoins = 100;
+    } else if (levelId <= 90) {
+      rows = 7; cols = 7; numCount = 8; wallRatio = 0.45;
+      difficulty = "Expert"; rewardCoins = 150;
+    } else {
+      rows = 7; cols = 7; numCount = 9; wallRatio = 0.50;
+      difficulty = "Master"; rewardCoins = 200;
+    }
+
+    return buildVerifiedPuzzle(levelId, chapterId, chObj.name, rows, cols, numCount, wallRatio, 20260000 + levelId * 97, difficulty, rewardCoins);
+  }
+
+  function buildVerifiedPuzzle(levelId, chapterId, chapterName, rows, cols, numCount, wallRatio, seedNum, difficulty, rewardCoins) {
+    const rng = mulberry32(seedNum);
+    const total = rows * cols;
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+
+    let path = null;
+    for (let attempt = 0; attempt < 50 && !path; attempt++) {
+      const startR = Math.floor(rng() * rows);
+      const startC = Math.floor(rng() * cols);
+      const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
+      const curPath = [[startR, startC]];
+      visited[startR][startC] = true;
+
+      function dfs(r, c) {
+        if (curPath.length === total) return true;
+        const neighbors = [];
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !visited[nr][nc]) {
+            let deg = 0;
+            for (const [dr2, dc2] of dirs) {
+              const nnr = nr + dr2, nnc = nc + dc2;
+              if (nnr >= 0 && nnr < rows && nnc >= 0 && nnc < cols && !visited[nnr][nnc]) deg++;
+            }
+            neighbors.push({ nr, nc, deg, tie: rng() });
+          }
+        }
+        neighbors.sort((a, b) => (a.deg - b.deg) || (a.tie - b.tie));
+        for (const nb of neighbors) {
+          visited[nb.nr][nb.nc] = true;
+          curPath.push([nb.nr, nb.nc]);
+          if (dfs(nb.nr, nb.nc)) return true;
+          curPath.pop();
+          visited[nb.nr][nb.nc] = false;
+        }
+        return false;
+      }
+      if (dfs(startR, startC)) path = curPath;
+    }
+
+    if (!path) {
+      path = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          path.push([r, r % 2 === 0 ? c : cols - 1 - c]);
+        }
+      }
+    }
+
+    const numbers = [];
+    for (let i = 0; i < numCount; i++) {
+      const idx = i === numCount - 1 ? total - 1 : Math.round((i / (numCount - 1)) * (total - 1));
+      numbers.push({ value: i + 1, r: path[idx][0], c: path[idx][1] });
+    }
+
+    const solEdges = new Set();
+    for (let i = 0; i < path.length - 1; i++) {
+      solEdges.add(wallKey(path[i][0], path[i][1], path[i+1][0], path[i+1][1]));
+    }
+
+    const candidateWalls = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (r + 1 < rows && !solEdges.has(wallKey(r, c, r + 1, c))) candidateWalls.push([[r, c], [r + 1, c]]);
+        if (c + 1 < cols && !solEdges.has(wallKey(r, c, r, c + 1))) candidateWalls.push([[r, c], [r, c + 1]]);
+      }
+    }
+    fisherYatesShuffle(candidateWalls, rng);
+    const walls = candidateWalls.slice(0, Math.floor(candidateWalls.length * wallRatio));
+
+    const levelObj = {
+      levelId, chapterId, chapter: chapterName, difficulty, rows, cols, rewardCoins,
+      numbers, walls, solution: path
+    };
+    const check = validateLevel(levelObj);
+    if (!check.valid) console.warn("Level validation warning:", check.errors);
+    return levelObj;
+  }
+
+  /* =========================================================
+   * 4. 60 張原創閃卡圖鑑（含獨特名稱、系列與明確解鎖條件）
+   * ========================================================= */
+  const CARD_CATALOG = (() => {
+    const series = [
+      { name: "Nature Spirits", items: [
+        ["🌻","向日葵精靈"],["🌱","晨露幼苗"],["🍀","四葉幸運草"],["🌸","櫻花花靈"],["🍄","微光蘑菇"],
+        ["🌿","森林蕨葉"],["🌷","鬱金香使者"],["🍁","秋楓舞者"],["🌲","古松守衛"],["🌵","沙丘仙人掌"],
+        ["🌺","朱槿花仙"],["🪷","靜水蓮華"],["🌾","黃金麥穗"],["🍃","微風葉精"],["🌼","雛菊之星"]
+      ]},
+      { name: "Little Explorers", items: [
+        ["🦊","赤狐領航員"],["🐻","棕熊大力士"],["🐰","白兔跳跳"],["🦉","夜枭智者"],["🐿️","松鼠偵察兵"],
+        ["🦔","刺蝟探險家"],["🐢","岩龜慢行者"],["🐝","蜜蜂採集師"],["🦋","藍閃蝶"],["🐞","七星瓢蟲"],
+        ["🐧","極地企鵝"],["🐨","無尾熊眠者"],["🐼","竹林熊貓"],["🦌","白鹿使者"],["🦦","海獺水手"]
+      ]},
+      { name: "Magic Numbers", items: [
+        ["1️⃣","始源之壹"],["2️⃣","雙生之貳"],["3️⃣","三角之參"],["4️⃣","四象之肆"],["5️⃣","五芒之伍"],
+        ["6️⃣","六合之陸"],["7️⃣","七星之柒"],["8️⃣","八方之捌"],["9️⃣","九霄之玖"],["🔟","圓滿之拾"],
+        ["🔮","預言水晶球"],["📜","古老羊皮卷"],["🧭","黃金羅盤"],["⏳","時光沙漏"],["🗝️","秘境之鑰"]
+      ]},
+      { name: "Cosmic Trails", items: [
+        ["⭐","啟明星"],["🌙","新月之舟"],["☀️","烈陽核心"],["☄️","彗星拖尾"],["🪐","土星光環"],
+        ["🌌","銀河旋臂"],["🚀","星際火箭"],["🛸","神秘飛碟"],["✨","星塵微光"],["🌠","許願流星"],
+        ["🔭","觀星望遠鏡"],["🌟","超新星"],["💫","雙星軌跡"],["🌈","彩虹星橋"],["👑","傳說尋徑王冠"]
+      ]}
+    ];
+    const cards = [];
+    let id = 1;
+    for (let s = 0; s < 4; s++) {
+      for (let i = 0; i < 15; i++) {
+        let rarity = "Common";
+        let cond = `主線偶數關卡掉落`;
+        if (id === 58) { rarity = "Legendary"; cond = "完成第 100 關傳說挑戰"; }
+        else if (id === 59) { rarity = "Legendary"; cond = "無提示連勝 15 關"; }
+        else if (id === 60) { rarity = "Legendary"; cond = "收集 50 張閃卡解鎖"; }
+        else if (id > 48) { rarity = "Epic"; cond = `完成第 ${(id - 48) * 10} 關章節首領`; }
+        else if (id > 30) { rarity = "Rare"; cond = "無提示連勝 5 關 / 每日挑戰"; }
+        else if (id === 1) { cond = "完成第 1 關首通獎勵"; }
+
+        cards.push({
+          id,
+          series: series[s].name,
+          emoji: series[s].items[i][0],
+          name: series[s].items[i][1],
+          rarity,
+          cond
+        });
+        id++;
+      }
+    }
+    return cards;
+  })();
+
+  /* =========================================================
+   * 5. P0-D: 本地持久化存檔驗證與 v1 -> v2 無損遷移
+   * ========================================================= */
+  const SAVE_KEY_V2 = "number_trail_save_v2";
+  const SAVE_KEY_V1 = "number_trail_save_v1";
+
+  const defaultSave = {
+    saveVersion: 2,
+    unlockedLevelId: 1,
+    coins: 100,
+    dust: 0,
+    noHintStreak: 0,
+    soundEnabled: true,
+    stars: {},
+    claimedCompletions: {},
+    unlockedCards: [],
+    activeProgress: null
+  };
+
+  function validateAndMigrateSave() {
+    let rawObj = null;
+    try {
+      const v2Raw = localStorage.getItem(SAVE_KEY_V2);
+      if (v2Raw) rawObj = JSON.parse(v2Raw);
+      else {
+        const v1Raw = localStorage.getItem(SAVE_KEY_V1);
+        if (v1Raw) rawObj = JSON.parse(v1Raw);
+      }
+    } catch {
+      rawObj = null;
+    }
+
+    const s = structuredClone(defaultSave);
+    if (!rawObj || typeof rawObj !== "object") return s;
+
+    if (typeof rawObj.unlockedLevelId === "number") {
+      s.unlockedLevelId = Math.max(1, Math.min(100, Math.floor(rawObj.unlockedLevelId)));
+    }
+    if (typeof rawObj.coins === "number" && rawObj.coins >= 0) {
+      s.coins = Math.min(999999, Math.floor(rawObj.coins));
+    }
+    if (typeof rawObj.dust === "number" && rawObj.dust >= 0) {
+      s.dust = Math.min(999999, Math.floor(rawObj.dust));
+    }
+    if (typeof rawObj.noHintStreak === "number" && rawObj.noHintStreak >= 0) {
+      s.noHintStreak = Math.floor(rawObj.noHintStreak);
+    }
+    if (typeof rawObj.soundEnabled === "boolean") {
+      s.soundEnabled = rawObj.soundEnabled;
+    }
+    if (rawObj.stars && typeof rawObj.stars === "object") {
+      for (const [k, v] of Object.entries(rawObj.stars)) {
+        const lvl = Number(k);
+        if (lvl >= 1 && lvl <= 100 && [1, 2, 3].includes(v)) s.stars[lvl] = v;
+      }
+    }
+    if (rawObj.claimedCompletions && typeof rawObj.claimedCompletions === "object") {
+      s.claimedCompletions = { ...rawObj.claimedCompletions };
+    }
+    if (Array.isArray(rawObj.unlockedCards)) {
+      s.unlockedCards = [...new Set(rawObj.unlockedCards.filter(id => Number.isInteger(id) && id >= 1 && id <= 60))];
+    }
+    if (rawObj.activeProgress && typeof rawObj.activeProgress === "object") {
+      s.activeProgress = rawObj.activeProgress;
+    }
+    return s;
+  }
+
+  let save = validateAndMigrateSave();
+  function persistSave() {
+    try {
+      localStorage.setItem(SAVE_KEY_V2, JSON.stringify(save));
+    } catch (e) {
+      console.warn("LocalStorage write warning:", e);
+    }
+  }
+
+  function validateSavedPath(level, savedPath) {
+    if (!Array.isArray(savedPath) || savedPath.length === 0) return null;
+    const startNode = level.numbers.find(n => n.value === 1);
+    if (savedPath[0][0] !== startNode.r || savedPath[0][1] !== startNode.c) return null;
+
+    const validPath = [[startNode.r, startNode.c]];
+    const wSet = new Set(level.walls.map(([a, b]) => wallKey(a[0], a[1], b[0], b[1])));
+    const nMap = new Map(level.numbers.map(n => [`${n.r},${n.c}`, n.value]));
+    let highest = 1;
+
+    for (let i = 1; i < savedPath.length; i++) {
+      const [tr, tc] = savedPath[i];
+      const [hr, hc] = validPath[validPath.length - 1];
+      if (tr < 0 || tr >= level.rows || tc < 0 || tc >= level.cols) break;
+      if (Math.abs(hr - tr) + Math.abs(hc - tc) !== 1) break;
+      if (wSet.has(wallKey(hr, hc, tr, tc))) break;
+      if (validPath.some(([r, c]) => r === tr && c === tc)) break;
+      const tNum = nMap.get(`${tr},${tc}`);
+      if (tNum !== undefined) {
+        if (tNum !== highest + 1) break;
+        highest = tNum;
+      }
+      validPath.push([tr, tc]);
+    }
+    return validPath;
+  }
+
+  /* =========================================================
+   * 6. 核心遊戲狀態機與嚴格移動判定（方案 A）
+   * ========================================================= */
+  let currentLevel = null;
+  let isDailyMode = false;
+  let dailyKey = "";
+  let path = [];
+  let maxHintLevel = 0;
+  let gameState = "READY";
+  let activePointerId = null;
+  let lastPointerPos = null;
+  let wallSet = new Set();
+  let numberMap = new Map();
+  let maxNumber = 1;
+  let hintHighlightCells = [];
+  let hintTimer = null;
+
+  function initLevel(levelObj, dailyDateStr = null) {
+    currentLevel = levelObj;
+    isDailyMode = Boolean(dailyDateStr);
+    dailyKey = dailyDateStr || "";
+    clearHintOverlay();
+
+    applyChapterTheme(isDailyMode ? 9 : levelObj.chapterId);
+
+    wallSet = new Set(levelObj.walls.map(([a, b]) => wallKey(a[0], a[1], b[0], b[1])));
+    numberMap = new Map();
+    maxNumber = 1;
+    for (const n of levelObj.numbers) {
+      numberMap.set(`${n.r},${n.c}`, n.value);
+      if (n.value > maxNumber) maxNumber = n.value;
+    }
+
+    const startNode = levelObj.numbers.find(n => n.value === 1);
+    let restored = null;
+    if (!isDailyMode && save.activeProgress && save.activeProgress.levelId === levelObj.levelId) {
+      restored = validateSavedPath(levelObj, save.activeProgress.path);
+    }
+
+    if (restored && restored.length > 1) {
+      path = restored;
+      maxHintLevel = save.activeProgress.maxHintLevel || 0;
+      gameState = "PAUSED";
+    } else {
+      path = [[startNode.r, startNode.c]];
+      maxHintLevel = 0;
+      gameState = "READY";
+    }
+
+    updateHeaderUI();
+    renderBoard();
+    updateProgressUI("從 1 拖曳至最大數字，走遍全部格子");
+  }
+
+  function getHighestPassedNumber() {
+    let highest = 1;
+    for (const [r, c] of path) {
+      const val = numberMap.get(`${r},${c}`);
+      if (val && val > highest) highest = val;
+    }
+    return highest;
+  }
+
+  function evaluateStep(tr, tc) {
+    if (gameState === "COMPLETED") return { type: "IGNORE" };
+    if (tr < 0 || tr >= currentLevel.rows || tc < 0 || tc >= currentLevel.cols) {
+      return { type: "IGNORE" };
+    }
+
+    const head = path[path.length - 1];
+    if (head[0] === tr && head[1] === tc) return { type: "IGNORE" };
+
+    if (path.length >= 2) {
+      const prev = path[path.length - 2];
+      if (prev[0] === tr && prev[1] === tc) return { type: "UNDO" };
+    }
+
+    if (Math.abs(head[0] - tr) + Math.abs(head[1] - tc) !== 1) {
+      return { type: "INVALID", reason: "只能上下左右相鄰移動" };
+    }
+
+    if (wallSet.has(wallKey(head[0], head[1], tr, tc))) {
+      return { type: "INVALID", reason: "牆壁阻擋，無法穿越" };
+    }
+
+    if (path.some(([r, c]) => r === tr && c === tc)) {
+      return { type: "INVALID", reason: "不可重複走過相同格子" };
+    }
+
+    const highestPassed = getHighestPassedNumber();
+    const targetNum = numberMap.get(`${tr},${tc}`);
+    if (targetNum !== undefined) {
+      if (targetNum !== highestPassed + 1) {
+        return { type: "INVALID", reason: `必須先經過數字 ${highestPassed + 1}` };
+      }
+      const totalCells = currentLevel.rows * currentLevel.cols;
+      if (targetNum === maxNumber && path.length + 1 !== totalCells) {
+        return { type: "INVALID", reason: "必須先走遍所有空格才能抵達終點" };
+      }
+    }
+
+    return { type: "MOVE", to: [tr, tc] };
+  }
+
+  function applyCellInteraction(tr, tc) {
+    const action = evaluateStep(tr, tc);
+    if (action.type === "IGNORE") return false;
+
+    if (action.type === "INVALID") {
+      SoundFX.invalid();
+      updateProgressUI(`⚠️ ${action.reason}`);
+      triggerGentleShake();
+      return false;
+    }
+
+    if (action.type === "UNDO") {
+      path.pop();
+      SoundFX.undo();
+      gameState = path.length === 1 ? "READY" : "DRAWING";
+      saveActiveRoute();
+      updateBoardPathOnly();
+      updateProgressUI("已退回一格");
+      return true;
+    }
+
+    if (action.type === "MOVE") {
+      path.push(action.to);
+      gameState = "DRAWING";
+      saveActiveRoute();
+      updateBoardPathOnly();
+
+      const totalCells = currentLevel.rows * currentLevel.cols;
+      const reachedNum = numberMap.get(`${tr},${tc}`);
+      if (reachedNum) {
+        SoundFX.numberLit(reachedNum);
+        if (reachedNum < maxNumber) {
+          updateProgressUI(`✨ 已點亮 ${reachedNum}！繼續前往 ${reachedNum + 1}`);
+        }
+      } else {
+        SoundFX.step(path.length);
+        updateProgressUI("繼續拖曳填滿所有格子");
+      }
+
+      if (path.length === totalCells && reachedNum === maxNumber) {
+        handleLevelComplete();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function saveActiveRoute() {
+    if (isDailyMode) return;
+    save.activeProgress = {
+      levelId: currentLevel.levelId,
+      path: path.map(p => [...p]),
+      maxHintLevel
+    };
+    persistSave();
+  }
+
+  function triggerGentleShake() {
+    const wrapper = document.getElementById("board-wrapper");
+    wrapper.classList.remove("shake");
+    void wrapper.offsetWidth;
+    wrapper.classList.add("shake");
+  }
+
+  /* =========================================================
+   * 7. P0-B: 非侵入式 Hint 系統（絕不擅自修改玩家 path）
+   * ========================================================= */
+  function clearHintOverlay() {
+    if (hintTimer) clearTimeout(hintTimer);
+    hintHighlightCells = [];
+    const layer = document.getElementById("hint-layer");
+    if (layer) layer.innerHTML = "";
+  }
+
+  function showHintMenu() {
+    if (gameState === "COMPLETED") return;
+    SoundFX.click();
+    const isFreeTutorial = !isDailyMode && currentLevel.levelId <= 5;
+    const cost1 = isFreeTutorial ? 0 : 50;
+    const cost2 = 100;
+    const cost3 = 250;
+
+    openModal("💡 智慧尋徑提示（不改動現有路線）", `
+      <p style="font-size:12px; color:var(--text-muted); line-height:1.5;">
+        提示會即時演算你目前的路線是否仍有解，並高亮建議格子（不會擅自修改你的路線）。<br>
+        <b>星級影響：</b>無提示 ★★★ ｜ Hint 1/2 ★★☆ ｜ Hint 3 ★☆☆
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="menu-tile" id="use-hint-1">
+          <span class="menu-tile-title">🔍 Hint 1：標示下一個建議格（${cost1 === 0 ? "前5關免費" : cost1 + " 🪙"}）</span>
+          <span class="menu-tile-desc">高亮顯示下一步最佳方向</span>
+        </button>
+        <button class="menu-tile" id="use-hint-2">
+          <span class="menu-tile-title">🧭 Hint 2：標示接下來 3 步（${cost2} 🪙）</span>
+          <span class="menu-tile-desc">顯示連續三格建議路徑</span>
+        </button>
+        <button class="menu-tile" id="use-hint-3">
+          <span class="menu-tile-title">🗺️ Hint 3：顯示完整路線參考（${cost3} 🪙）</span>
+          <span class="menu-tile-desc">在棋盤淡色顯示完整通關路徑（限 1 星）</span>
+        </button>
+      </div>
+    `);
+
+    document.getElementById("use-hint-1").onclick = () => executeHint(1, cost1);
+    document.getElementById("use-hint-2").onclick = () => executeHint(2, cost2);
+    document.getElementById("use-hint-3").onclick = () => executeHint(3, cost3);
+  }
+
+  function executeHint(levelTier, cost) {
+    closeModal();
+    if (save.coins < cost) {
+      SoundFX.invalid();
+      updateProgressUI(`⚠️ 金幣不足（需要 ${cost} 🪙）`);
+      triggerGentleShake();
+      return;
+    }
+
+    const res = solveFromPrefix(currentLevel, path, { maxSolutions: 1, maxNodes: 22000 });
+
+    if (res.status === "unsolvable") {
+      SoundFX.invalid();
+      let safeLen = 1;
+      for (let len = path.length - 1; len >= 1; len--) {
+        const subCheck = solveFromPrefix(currentLevel, path.slice(0, len), { maxSolutions: 1, maxNodes: 10000 });
+        if (subCheck.status === "solvable" || subCheck.status === "unique") {
+          safeLen = len;
+          break;
+        }
+      }
+      const stepsBack = path.length - safeLen;
+      updateProgressUI(`⚠️ 目前路線已走入死胡同，建議按「退一步」撤回 ${stepsBack} 步（未扣金幣）`);
+      triggerGentleShake();
+      return;
+    }
+
+    if (res.status === "unknown_timeout" && levelTier !== 3) {
+      updateProgressUI("⏳ 盤面較複雜，暫時無法確認分支（未扣金幣）");
+      return;
+    }
+
+    if (cost > 0) {
+      save.coins -= cost;
+      updateHeaderUI();
+    }
+    if (levelTier > maxHintLevel) {
+      maxHintLevel = levelTier;
+      saveActiveRoute();
+    }
+
+    SoundFX.numberLit(2);
+    const viableSol = res.solutions[0] || currentLevel.solution;
+    clearHintOverlay();
+
+    if (levelTier === 1) {
+      const nextStep = viableSol[path.length];
+      if (nextStep) hintHighlightCells = [nextStep];
+      updateProgressUI("💡 已標示建議的下一格（3.5 秒後淡出）");
+    } else if (levelTier === 2) {
+      hintHighlightCells = viableSol.slice(path.length, path.length + 3);
+      updateProgressUI("💡 已標示建議的接下來 3 步");
+    } else if (levelTier === 3) {
+      hintHighlightCells = viableSol.slice(1);
+      updateProgressUI("💡 已顯示完整通關參考路線");
+    }
+
+    renderHintLayer(levelTier === 3);
+    if (levelTier < 3) {
+      hintTimer = setTimeout(clearHintOverlay, 3500);
+    }
+  }
+
+  function renderHintLayer(isFullSolution) {
+    const layer = document.getElementById("hint-layer");
+    if (!layer) return;
+    let html = "";
+    if (isFullSolution && hintHighlightCells.length > 0) {
+      const pts = [path[0], ...hintHighlightCells]
+        .map(([r, c]) => `${c * CELL_SIZE + CELL_SIZE / 2},${r * CELL_SIZE + CELL_SIZE / 2}`)
+        .join(" ");
+      html += `<polyline points="${pts}" fill="none" stroke="#FFB300" stroke-width="8" stroke-dasharray="8 8" stroke-linecap="round" opacity="0.75" />`;
+    } else {
+      hintHighlightCells.forEach(([r, c], idx) => {
+        const cx = c * CELL_SIZE + CELL_SIZE / 2;
+        const cy = r * CELL_SIZE + CELL_SIZE / 2;
+        html += `<circle cx="${cx}" cy="${cy}" r="18" fill="none" stroke="#FFB300" stroke-width="4" stroke-dasharray="6 4" />
+                 <text x="${cx}" y="${cy + 1}" text-anchor="middle" dominant-baseline="central" fill="#E65100" font-size="13" font-weight="900">+${idx + 1}</text>`;
+      });
+    }
+    layer.innerHTML = html;
+  }
+
+  /* =========================================================
+   * 8. P1-B: 過關結算、星級定義、本地日期每日挑戰與閃卡發放
+   * ========================================================= */
+  function getLocalDateString() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function handleLevelComplete() {
+    gameState = "COMPLETED";
+    activePointerId = null;
+    save.activeProgress = null;
+    clearHintOverlay();
+    SoundFX.win();
+
+    const completionId = isDailyMode ? `daily_${dailyKey}` : `lvl_${currentLevel.levelId}`;
+    const isFirstClear = !save.claimedCompletions[completionId];
+
+    let earnedStars = 3;
+    if (maxHintLevel === 3) earnedStars = 1;
+    else if (maxHintLevel >= 1) earnedStars = 2;
+
+    if (!isDailyMode) {
+      const prevStars = save.stars[currentLevel.levelId] || 0;
+      if (earnedStars > prevStars) save.stars[currentLevel.levelId] = earnedStars;
+      if (currentLevel.levelId >= save.unlockedLevelId && currentLevel.levelId < 100) {
+        save.unlockedLevelId = currentLevel.levelId + 1;
+      }
+    }
+
+    let baseCoins = 0, firstBonus = 0, noHintBonus = 0, totalGain = 0;
+    let unlockedCardObj = null;
+    let isDuplicateCard = false;
+
+    if (isFirstClear) {
+      save.claimedCompletions[completionId] = true;
+      baseCoins = currentLevel.rewardCoins;
+      firstBonus = Math.round(baseCoins * 0.25);
+      noHintBonus = maxHintLevel === 0 ? Math.round(baseCoins * 0.20) : 0;
+      totalGain = baseCoins + firstBonus + noHintBonus;
+      save.coins += totalGain;
+
+      if (!isDailyMode) {
+        if (maxHintLevel === 0) save.noHintStreak += 1;
+        else save.noHintStreak = 0;
+      }
+
+      let targetCardId = null;
+      if (isDailyMode) {
+        targetCardId = 31 + (Math.floor(Math.random() * 18));
+      } else if (currentLevel.levelId === 100) {
+        targetCardId = 58;
+      } else if (save.noHintStreak >= 15 && !save.unlockedCards.includes(59)) {
+        targetCardId = 59;
+      } else if (currentLevel.levelId % 10 === 0) {
+        targetCardId = 48 + Math.min(9, currentLevel.levelId / 10);
+      } else if (save.noHintStreak > 0 && save.noHintStreak % 5 === 0) {
+        targetCardId = 31 + ((save.noHintStreak / 5) % 18);
+      } else if (currentLevel.levelId === 1 || currentLevel.levelId % 2 === 0) {
+        targetCardId = ((currentLevel.levelId - 1) % 30) + 1;
+      }
+
+      if (targetCardId) {
+        unlockedCardObj = CARD_CATALOG.find(c => c.id === targetCardId);
+        if (unlockedCardObj) {
+          if (save.unlockedCards.includes(targetCardId)) {
+            isDuplicateCard = true;
+            const dustMap = { Common: 10, Rare: 30, Epic: 100, Legendary: 300 };
+            save.dust += dustMap[unlockedCardObj.rarity] || 10;
+          } else {
+            save.unlockedCards.push(targetCardId);
+          }
+        }
+      }
+
+      if (save.unlockedCards.length >= 50 && !save.unlockedCards.includes(60)) {
+        save.unlockedCards.push(60);
+      }
+    }
+
+    persistSave();
+    updateHeaderUI();
+    showWinModal(earnedStars, isFirstClear, { baseCoins, firstBonus, noHintBonus, totalGain }, unlockedCardObj, isDuplicateCard);
+  }
+
+  /* =========================================================
+   * 9. 高解析響應式 SVG 棋盤渲染（含下一個目標數字提示環）
+   * ========================================================= */
+  const CELL_SIZE = 72;
+
+  function resizeBoardContainer() {
+    const stage = document.getElementById("board-stage");
+    const wrapper = document.getElementById("board-wrapper");
+    if (!stage || !wrapper || !currentLevel) return;
+
+    const availW = stage.clientWidth - 8;
+    const availH = stage.clientHeight - 8;
+    const aspect = currentLevel.cols / currentLevel.rows;
+
+    let targetW = availW;
+    let targetH = targetW / aspect;
+    if (targetH > availH) {
+      targetH = availH;
+      targetW = targetH * aspect;
+    }
+
+    wrapper.style.width = `${Math.floor(targetW)}px`;
+    wrapper.style.height = `${Math.floor(targetH)}px`;
+  }
+
+  function renderBoard() {
+    const svg = document.getElementById("grid-svg");
+    const { rows, cols } = currentLevel;
+    const W = cols * CELL_SIZE;
+    const H = rows * CELL_SIZE;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+    let html = "";
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        html += `<rect id="cell-${r}-${c}" x="${c * CELL_SIZE + 3}" y="${r * CELL_SIZE + 3}"
+          width="${CELL_SIZE - 6}" height="${CELL_SIZE - 6}" rx="12"
+          fill="var(--bg-warm)" stroke="var(--border-light)" stroke-width="1.5" />`;
+      }
+    }
+
+    html += `<g id="hint-layer"></g>`;
+    html += `<polyline id="trail-line" fill="none" stroke="var(--trail-blue)" stroke-width="18"
+      stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />`;
+    html += `<circle id="trail-head" r="13" fill="var(--trail-blue)" stroke="#FFFFFF" stroke-width="3" />`;
+
+    for (const [[r1, c1], [r2, c2]] of currentLevel.walls) {
+      if (r1 === r2) {
+        const x = Math.max(c1, c2) * CELL_SIZE;
+        html += `<line x1="${x}" y1="${r1 * CELL_SIZE + 4}" x2="${x}" y2="${(r1 + 1) * CELL_SIZE - 4}" stroke="var(--wall-brown)" stroke-width="7" stroke-linecap="round" />`;
+      } else {
+        const y = Math.max(r1, r2) * CELL_SIZE;
+        html += `<line x1="${c1 * CELL_SIZE + 4}" y1="${y}" x2="${(c1 + 1) * CELL_SIZE - 4}" y2="${y}" stroke="var(--wall-brown)" stroke-width="7" stroke-linecap="round" />`;
+      }
+    }
+
+    for (const n of currentLevel.numbers) {
+      const cx = n.c * CELL_SIZE + CELL_SIZE / 2;
+      const cy = n.r * CELL_SIZE + CELL_SIZE / 2;
+      html += `<g id="num-node-${n.value}">
+        <circle class="num-pulse" cx="${cx}" cy="${cy}" r="25" fill="none" stroke="#FFB300" stroke-width="3" opacity="0" />
+        <circle class="num-bg" cx="${cx}" cy="${cy}" r="20" fill="#6D4C41" stroke="#FFFFFF" stroke-width="2.5" />
+        <text x="${cx}" y="${cy + 1}" text-anchor="middle" dominant-baseline="central"
+          fill="#FFFFFF" font-size="19" font-weight="800">${n.value}</text>
+      </g>`;
+    }
+
+    svg.innerHTML = html;
+    resizeBoardContainer();
+    updateBoardPathOnly();
+  }
+
+  function updateBoardPathOnly() {
+    const visitedSet = new Set(path.map(([r, c]) => `${r},${c}`));
+    for (let r = 0; r < currentLevel.rows; r++) {
+      for (let c = 0; c < currentLevel.cols; c++) {
+        const cell = document.getElementById(`cell-${r}-${c}`);
+        if (cell) {
+          cell.setAttribute("fill", visitedSet.has(`${r},${c}`) ? "var(--trail-cell)" : "var(--bg-warm)");
+        }
+      }
+    }
+
+    const pts = path.map(([r, c]) => `${c * CELL_SIZE + CELL_SIZE / 2},${r * CELL_SIZE + CELL_SIZE / 2}`).join(" ");
+    const lineEl = document.getElementById("trail-line");
+    if (lineEl) lineEl.setAttribute("points", pts);
+
+    const head = path[path.length - 1];
+    const headEl = document.getElementById("trail-head");
+    if (headEl && head) {
+      headEl.setAttribute("cx", head[1] * CELL_SIZE + CELL_SIZE / 2);
+      headEl.setAttribute("cy", head[0] * CELL_SIZE + CELL_SIZE / 2);
+    }
+
+    const nextTarget = Math.min(maxNumber, getHighestPassedNumber() + 1);
+    for (const n of currentLevel.numbers) {
+      const node = document.getElementById(`num-node-${n.value}`);
+      if (!node) continue;
+      const bg = node.querySelector(".num-bg");
+      const pulse = node.querySelector(".num-pulse");
+      const isLit = visitedSet.has(`${n.r},${n.c}`);
+      bg.setAttribute("fill", isLit ? "#FFB300" : "#6D4C41");
+
+      if (!isLit && n.value === nextTarget) {
+        pulse.classList.add("target-pulse");
+        pulse.setAttribute("opacity", "0.9");
+      } else {
+        pulse.classList.remove("target-pulse");
+        pulse.setAttribute("opacity", "0");
+      }
+    }
+  }
+
+  /* =========================================================
+   * 10. P0-C: 精準線段格子穿過追蹤（拒絕未經手指經過的猜測轉角）
+   * ========================================================= */
+  const boardWrapper = document.getElementById("board-wrapper");
+
+  function clientToGridFloat(clientX, clientY) {
+    const svg = document.getElementById("grid-svg");
+    const rect = svg.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const gx = ((clientX - rect.left) / rect.width) * currentLevel.cols;
+    const gy = ((clientY - rect.top) / rect.height) * currentLevel.rows;
+    return { gx, gy };
+  }
+
+  function traceTraversedCells(p0, p1) {
+    const cells = [];
+    let r = Math.floor(p0.gy);
+    let c = Math.floor(p0.gx);
+    const endR = Math.floor(p1.gy);
+    const endC = Math.floor(p1.gx);
+
+    const dx = p1.gx - p0.gx;
+    const dy = p1.gy - p0.gy;
+    const stepC = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
+    const stepR = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
+
+    const tDeltaC = stepC !== 0 ? Math.abs(1 / dx) : Infinity;
+    const tDeltaR = stepR !== 0 ? Math.abs(1 / dy) : Infinity;
+
+    let tMaxC = stepC > 0 ? (c + 1 - p0.gx) * tDeltaC : (stepC < 0 ? (p0.gx - c) * tDeltaC : Infinity);
+    let tMaxR = stepR > 0 ? (r + 1 - p0.gy) * tDeltaR : (stepR < 0 ? (p0.gy - r) * tDeltaR : Infinity);
+
+    let guard = 0;
+    while ((r !== endR || c !== endC) && guard++ < 20) {
+      if (Math.abs(tMaxC - tMaxR) < 1e-4) {
+        break;
+      } else if (tMaxC < tMaxR) {
+        c += stepC;
+        tMaxC += tDeltaC;
+      } else {
+        r += stepR;
+        tMaxR += tDeltaR;
+      }
+      if (r < 0 || r >= currentLevel.rows || c < 0 || c >= currentLevel.cols) break;
+      cells.push([r, c]);
+    }
+    return cells;
+  }
+
+  boardWrapper.addEventListener("pointerdown", (e) => {
+    if (gameState === "COMPLETED" || activePointerId !== null) return;
+    const pt = clientToGridFloat(e.clientX, e.clientY);
+    if (!pt) return;
+    const r = Math.floor(pt.gy);
+    const c = Math.floor(pt.gx);
+    if (r < 0 || r >= currentLevel.rows || c < 0 || c >= currentLevel.cols) return;
+
+    const head = path[path.length - 1];
+    if (head[0] === r && head[1] === c) {
+      activePointerId = e.pointerId;
+      lastPointerPos = pt;
+      gameState = "DRAWING";
+      boardWrapper.setPointerCapture(e.pointerId);
+    } else if (Math.abs(head[0] - r) + Math.abs(head[1] - c) === 1) {
+      activePointerId = e.pointerId;
+      lastPointerPos = pt;
+      boardWrapper.setPointerCapture(e.pointerId);
+      applyCellInteraction(r, c);
+    } else if (path.some(([pr, pc]) => pr === r && pc === c)) {
+      updateProgressUI("💡 請從藍色圓點末端繼續拖曳，或按「退一步」");
+    }
+  });
+
+  boardWrapper.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== activePointerId || gameState === "COMPLETED") return;
+    const events = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
+    for (const ev of events) {
+      const pt = clientToGridFloat(ev.clientX, ev.clientY);
+      if (!pt || !lastPointerPos) continue;
+      const traversed = traceTraversedCells(lastPointerPos, pt);
+      lastPointerPos = pt;
+      for (const [nr, nc] of traversed) {
+        const ok = applyCellInteraction(nr, nc);
+        if (!ok) break;
+      }
+    }
+  });
+
+  function releasePointer(e) {
+    if (e.pointerId !== activePointerId) return;
+    activePointerId = null;
+    lastPointerPos = null;
+    if (gameState === "DRAWING") gameState = "PAUSED";
+  }
+
+  boardWrapper.addEventListener("pointerup", releasePointer);
+  boardWrapper.addEventListener("pointercancel", releasePointer);
+  boardWrapper.addEventListener("lostpointercapture", releasePointer);
+
+  window.addEventListener("keydown", (e) => {
+    if (document.getElementById("modal-backdrop").classList.contains("active")) {
+      if (e.key === "Escape") closeModal();
+      return;
+    }
+    const head = path[path.length - 1];
+    if (!head) return;
+    const keyMap = {
+      ArrowUp: [-1, 0], w: [-1, 0], W: [-1, 0],
+      ArrowDown: [1, 0], s: [1, 0], S: [1, 0],
+      ArrowLeft: [0, -1], a: [0, -1], A: [0, -1],
+      ArrowRight: [0, 1], d: [0, 1], D: [0, 1]
+    };
+    if (keyMap[e.key]) {
+      e.preventDefault();
+      const [dr, dc] = keyMap[e.key];
+      applyCellInteraction(head[0] + dr, head[1] + dc);
+    } else if (e.key === "z" || e.key === "Z" || e.key === "Backspace") {
+      document.getElementById("btn-undo").click();
+    }
+  });
+
+  new ResizeObserver(resizeBoardContainer).observe(document.getElementById("board-stage"));
+
+  /* =========================================================
+   * 11. UI 更新與彈窗系統（100 關章節選單、閃卡圖鑑、過關明細）
+   * ========================================================= */
+  function updateHeaderUI() {
+    document.getElementById("ui-level-title").textContent = isDailyMode
+      ? `每日挑戰`
+      : `Level ${currentLevel.levelId}`;
+    document.getElementById("ui-chapter-name").textContent = isDailyMode
+      ? `${dailyKey} · ${currentLevel.rows}×${currentLevel.cols}`
+      : `Ch.${currentLevel.chapterId} ${currentLevel.chapter} · ${currentLevel.rows}×${currentLevel.cols}`;
+    document.getElementById("ui-coins").textContent = save.coins;
+    document.getElementById("ui-card-count").textContent = `${save.unlockedCards.length}/60`;
+    document.getElementById("btn-sound").textContent = save.soundEnabled ? "🔊" : "🔇";
+  }
+
+  function updateProgressUI(msg) {
+    if (msg) document.getElementById("ui-status").textContent = msg;
+    const total = currentLevel.rows * currentLevel.cols;
+    const highest = getHighestPassedNumber();
+    const nextTarget = highest >= maxNumber ? maxNumber : highest + 1;
+    document.getElementById("ui-next-num").textContent = highest >= maxNumber ? `🏁 終點: ${maxNumber}` : `🎯 目標: ${nextTarget}`;
+    document.getElementById("ui-progress").textContent = `${path.length}/${total}`;
+    document.getElementById("btn-undo").disabled = path.length <= 1 || gameState === "COMPLETED";
+  }
+
+  const backdrop = document.getElementById("modal-backdrop");
+  const modalTitle = document.getElementById("modal-title");
+  const modalBody = document.getElementById("modal-body");
+  let lastFocusedEl = null;
+
+  function openModal(title, htmlContent) {
+    lastFocusedEl = document.activeElement;
+    modalTitle.textContent = title;
+    modalBody.innerHTML = htmlContent;
+    backdrop.classList.add("active");
+    document.getElementById("modal-close").focus();
+  }
+  function closeModal() {
+    backdrop.classList.remove("active");
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") lastFocusedEl.focus();
+  }
+  document.getElementById("modal-close").addEventListener("click", () => { SoundFX.click(); closeModal(); });
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+
+  document.getElementById("btn-sound").addEventListener("click", () => {
+    save.soundEnabled = !save.soundEnabled;
+    persistSave();
+    updateHeaderUI();
+    if (save.soundEnabled) SoundFX.click();
+  });
+
+  // 遊戲內選單（含返回遊戲大廳按鈕）
+  document.getElementById("btn-home").addEventListener("click", () => {
+    SoundFX.click();
+    const today = getLocalDateString();
+    openModal("Number Trail 數字尋徑 v2.0", `
+      <div class="menu-grid">
+        <button class="menu-tile primary-tile" id="m-continue">
+          <span class="menu-tile-title">▶ 繼續主線（Level ${save.unlockedLevelId} / 100）</span>
+          <span class="menu-tile-desc">Chapter ${Math.ceil(save.unlockedLevelId / 10)} · ${CHAPTERS[Math.ceil(save.unlockedLevelId / 10) - 1].name}</span>
+        </button>
+        <button class="menu-tile" id="m-levels">
+          <span class="menu-tile-title">🗺️ 100 關章節選單</span>
+          <span class="menu-tile-desc">10 大主題世界</span>
+        </button>
+        <button class="menu-tile" id="m-daily">
+          <span class="menu-tile-title">📅 每日挑戰</span>
+          <span class="menu-tile-desc">${today} 本地限定謎題</span>
+        </button>
+        <button class="menu-tile" id="m-cards">
+          <span class="menu-tile-title">🃏 閃卡圖鑑 (${save.unlockedCards.length}/60)</span>
+          <span class="menu-tile-desc">閃卡粉末: ${save.dust} ✨</span>
+        </button>
+        <button class="menu-tile" id="m-rules">
+          <span class="menu-tile-title">📖 玩法與星級規則</span>
+          <span class="menu-tile-desc">規則與連勝說明</span>
+        </button>
+        <a href="menu.html" class="menu-tile hub-tile" id="m-back-hub">
+          <span class="menu-tile-title">🏠 返回遊戲大廳（Main Menu）</span>
+          <span class="menu-tile-desc">自動儲存目前進度並回到遊戲合集主頁</span>
+        </a>
+      </div>
+    `);
+
+    document.getElementById("m-continue").onclick = () => {
+      SoundFX.click();
+      closeModal();
+      initLevel(getLevelConfig(save.unlockedLevelId));
+    };
+    document.getElementById("m-levels").onclick = () => {
+      SoundFX.click();
+      showChapterLevelModal(Math.ceil((isDailyMode ? save.unlockedLevelId : currentLevel.levelId) / 10));
+    };
+    document.getElementById("m-daily").onclick = () => {
+      SoundFX.click();
+      closeModal();
+      const dateSeed = Number(today.replace(/-/g, "")) + 200;
+      const dailyLvl = buildVerifiedPuzzle(999, 9, "Daily Challenge", 5, 5, 5, 0.44, dateSeed, "Hard", 120);
+      initLevel(dailyLvl, today);
+    };
+    document.getElementById("m-cards").onclick = () => { SoundFX.click(); showCardsModal(); };
+    document.getElementById("m-rules").onclick = () => {
+      SoundFX.click();
+      openModal("玩法與星級規則", `
+        <p style="font-size:13px; line-height:1.65;">
+          <b>基本規則：</b>由 <b>1</b> 出發，按順序經過 <b>2 → … → N</b>，不可斜行或穿越牆壁，走遍每一格並停在最大數字 <b>N</b>。<br><br>
+          <b>星級評價：</b><br>
+          ★★★ 全程零提示通關（享 +20% 金幣加成）<br>
+          ★★☆ 使用 Hint 1 或 Hint 2<br>
+          ★☆☆ 使用 Hint 3 完整答案參考<br><br>
+          <b>無提示連勝：</b>僅計算首次完成的主線關卡，重玩或每日挑戰不會重置你的連勝紀錄。
+        </p>
+      `);
+    };
+  });
+
+  // 10 章節 × 10 關選擇視窗
+  function showChapterLevelModal(selectedChapter = 1) {
+    const tabsHtml = CHAPTERS.map(ch => `
+      <button class="chap-tab ${ch.id === selectedChapter ? "active" : ""}" data-ch="${ch.id}">
+        Ch.${ch.id} ${ch.name}
+      </button>
+    `).join("");
+
+    const startId = (selectedChapter - 1) * 10 + 1;
+    let cellsHtml = "";
+    for (let id = startId; id < startId + 10; id++) {
+      const unlocked = id <= save.unlockedLevelId;
+      const st = save.stars[id] || 0;
+      const starStr = unlocked ? ("★".repeat(st) + "☆".repeat(3 - st)) : "🔒";
+      cellsHtml += `<button class="lvl-cell ${unlocked ? "" : "locked"} ${!isDailyMode && id === currentLevel.levelId ? "current" : ""}"
+        data-lvl="${id}" ${unlocked ? "" : "disabled"}>
+        <span>${id}</span>
+        <span class="lvl-stars">${starStr}</span>
+      </button>`;
+    }
+
+    openModal(`選擇關卡（Ch.${selectedChapter} · ${CHAPTERS[selectedChapter - 1].name}）`, `
+      <div class="chapter-tabs">${tabsHtml}</div>
+      <div class="levels-grid">${cellsHtml}</div>
+    `);
+
+    modalBody.querySelectorAll(".chap-tab").forEach(tab => {
+      tab.onclick = () => {
+        SoundFX.click();
+        showChapterLevelModal(Number(tab.dataset.ch));
+      };
+    });
+
+    modalBody.querySelectorAll(".lvl-cell:not(.locked)").forEach(btn => {
+      btn.onclick = () => {
+        SoundFX.click();
+        const id = Number(btn.dataset.lvl);
+        closeModal();
+        initLevel(getLevelConfig(id));
+      };
+    });
+  }
+
+  // 閃卡圖鑑與系列進度視窗
+  function showCardsModal() {
+    const craftCost = { Common: 30, Rare: 90, Epic: 250, Legendary: 600 };
+    const seriesNames = ["Nature Spirits", "Little Explorers", "Magic Numbers", "Cosmic Trails"];
+    const summaryStr = seriesNames.map(s => {
+      const ownedInS = CARD_CATALOG.filter(c => c.series === s && save.unlockedCards.includes(c.id)).length;
+      return `${s.split(" ")[0]} ${ownedInS}/15`;
+    }).join(" · ");
+
+    const cardsHtml = CARD_CATALOG.map(c => {
+      const owned = save.unlockedCards.includes(c.id);
+      return `<div class="flash-card ${owned ? "" : "locked"}" data-rarity="${c.rarity}" data-cid="${c.id}">
+        <span class="card-tag">${c.rarity}</span>
+        <span class="card-emoji">${owned ? c.emoji : "❓"}</span>
+        <span class="card-name">${owned ? c.name : `#${String(c.id).padStart(2, "0")}`}</span>
+        <span class="card-cond">${owned ? c.series : c.cond}</span>
+        ${!owned ? `<span style="font-size:9px; color:#B45309; font-weight:800;">兌換 ${craftCost[c.rarity]}✨</span>` : ""}
+      </div>`;
+    }).join("");
+
+    openModal(`閃卡圖鑑 (${save.unlockedCards.length}/60 · ✨${save.dust})`, `
+      <div style="font-size:11px; font-weight:700; color:var(--text-muted);">${summaryStr}</div>
+      <div class="cards-grid">${cardsHtml}</div>
+    `);
+
+    modalBody.querySelectorAll(".flash-card.locked").forEach(el => {
+      el.style.cursor = "pointer";
+      el.onclick = () => {
+        const cid = Number(el.dataset.cid);
+        const card = CARD_CATALOG.find(c => c.id === cid);
+        const cost = craftCost[card.rarity];
+        if (save.dust >= cost) {
+          SoundFX.win();
+          save.dust -= cost;
+          save.unlockedCards.push(cid);
+          persistSave();
+          updateHeaderUI();
+          showCardsModal();
+        } else {
+          SoundFX.invalid();
+          alert(`閃卡粉末不足（需要 ${cost} ✨，目前擁有 ${save.dust} ✨）`);
+        }
+      };
+    });
+  }
+
+  document.getElementById("btn-cards").addEventListener("click", () => { SoundFX.click(); showCardsModal(); });
+
+  // 過關結算視窗（含金幣明細、閃卡揭曉與返回大廳選項）
+  function showWinModal(stars, isFirstClear, coinBreakdown, cardObj, isDup) {
+    const starText = "★".repeat(stars) + "☆".repeat(3 - stars);
+    let rewardHtml = "";
+    if (isFirstClear) {
+      rewardHtml = `
+        <div class="reward-row">
+          <div class="reward-chip">基本 +${coinBreakdown.baseCoins}🪙</div>
+          <div class="reward-chip">首通 +${coinBreakdown.firstBonus}🪙</div>
+          ${coinBreakdown.noHintBonus > 0 ? `<div class="reward-chip">零提示 +${coinBreakdown.noHintBonus}🪙</div>` : ""}
+        </div>
+        <div style="font-size:14px; font-weight:800; color:#B45309;">合計獲得 +${coinBreakdown.totalGain} 🪙 ｜ 主線無提示連勝：${save.noHintStreak}</div>
+      `;
+    } else {
+      rewardHtml = `<div style="font-size:13px; color:var(--text-muted); font-weight:700;">重玩通關（首通金幣已領取）</div>`;
+    }
+
+    let cardHtml = "";
+    if (cardObj) {
+      cardHtml = `
+        <div style="background:#FFFBEB; border:1.5px solid #FCD34D; border-radius:14px; padding:10px; text-align:center; color:#2C2925;">
+          <div style="font-size:12px; font-weight:800; color:#B45309;">
+            ${isDup ? "✨ 獲得重複閃卡，已自動轉化為閃卡粉末！" : "🎉 解鎖全新閃卡！"}
+          </div>
+          <div style="font-size:32px; margin:4px 0;">${cardObj.emoji}</div>
+          <div style="font-size:14px; font-weight:800;">${cardObj.name} (${cardObj.rarity})</div>
+          <div style="font-size:11px; opacity:0.8;">${cardObj.series}</div>
+        </div>`;
+    }
+
+    const hasNext = !isDailyMode && currentLevel.levelId < 100;
+    openModal(isDailyMode ? "每日挑戰完成！" : `Level ${currentLevel.levelId} 完成！`, `
+      <div class="win-banner">
+        <div class="win-stars">${starText}</div>
+        ${rewardHtml}
+      </div>
+      ${cardHtml}
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <a href="menu.html" class="action-btn btn-undo" style="flex:1; height:44px; text-decoration:none;">🏠 大廳</a>
+        <button class="action-btn btn-undo" style="flex:1; height:44px;" id="win-replay">↻ 重玩</button>
+        <button class="action-btn btn-hint" style="flex:2; height:44px;" id="win-next">
+          ${hasNext ? `下一關 (Lv.${currentLevel.levelId + 1}) ➔` : "返回選關 ➔"}
+        </button>
+      </div>
+    `);
+
+    document.getElementById("win-replay").onclick = () => {
+      SoundFX.click();
+      closeModal();
+      initLevel(currentLevel, isDailyMode ? dailyKey : null);
+    };
+    document.getElementById("win-next").onclick = () => {
+      SoundFX.click();
+      closeModal();
+      if (hasNext) {
+        initLevel(getLevelConfig(currentLevel.levelId + 1));
+      } else {
+        showChapterLevelModal(Math.ceil(save.unlockedLevelId / 10));
+      }
+    };
+  }
+
+  // 底部按鈕綁定
+  document.getElementById("btn-undo").addEventListener("click", () => {
+    if (path.length > 1 && gameState !== "COMPLETED") {
+      path.pop();
+      SoundFX.undo();
+      gameState = path.length === 1 ? "READY" : "PAUSED";
+      saveActiveRoute();
+      updateBoardPathOnly();
+      updateProgressUI("已退回一步");
+    }
+  });
+
+  document.getElementById("btn-restart").addEventListener("click", () => {
+    SoundFX.click();
+    const startNode = currentLevel.numbers.find(n => n.value === 1);
+    path = [[startNode.r, startNode.c]];
+    maxHintLevel = 0;
+    gameState = "READY";
+    clearHintOverlay();
+    saveActiveRoute();
+    updateBoardPathOnly();
+    updateProgressUI("已重置本關路線");
+  });
+
+  document.getElementById("btn-hint").addEventListener("click", showHintMenu);
+
+  // 啟動遊戲
+  initLevel(getLevelConfig(save.unlockedLevelId));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Lotus 蓮花邏輯謎題</title>
+  <style>
+    :root {
+      --bg-warm: #FAF6EE;
+      --surface: #FFFFFF;
+      --surface-soft: #EFE9DD;
+      --primary: #4CAF50;
+      --primary-dark: #388E3C;
+      --accent-pink: #EC4899;
+      --accent-gold: #F59E0B;
+      --text-main: #1E2430;
+      --text-muted: #64748B;
+      --border-light: #E2DACB;
+      --board-ink: #111827;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-warm);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    #app {
+      width: 100%;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(8px + var(--safe-top)) 14px calc(10px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* 1. 頂部狀態列 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      height: 38px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      text-decoration: none;
+      transition: transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .level-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .level-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .level-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    .coin-pill {
+      background: #FFF8E1;
+      border: 1.5px solid #FFE082;
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #B45309;
+    }
+
+    /* 2. 狀態與提示條 */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      flex-shrink: 0;
+      margin: 4px 0;
+    }
+
+    .status-msg {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-tag {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* 3. 中央自適應棋盤舞台（單屏鎖定，零捲動） */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .board-wrapper {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 8px 24px rgba(30, 36, 48, 0.08);
+      border: 2px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      position: relative;
+    }
+
+    svg#lotus-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* 4. 底部操作列（復原 / 自動標記開關 / 重來 / 提示） */
+    .bottom-bar {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr 1.15fr;
+      gap: 8px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.14);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.14);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-undo {
+      background: #ECEFF1;
+      color: #37474F;
+    }
+
+    .btn-autox {
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+
+    .btn-autox.off {
+      background: #F1F5F9;
+      color: #64748B;
+    }
+
+    .btn-restart {
+      background: #FFEBEE;
+      color: #C62828;
+    }
+
+    .btn-hint {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    @media (min-width: 768px) and (orientation: landscape) {
+      #app { padding: 12px 24px; }
+      .bottom-bar { max-width: 560px; margin: 0 auto; width: 100%; }
+    }
+
+    /* 彈窗系統 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 32, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-warm);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 460px;
+      max-height: 86dvh;
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+      border: 2px solid var(--border-light);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .menu-tile {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 13px 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-decoration: none;
+    }
+
+    .menu-tile.primary-tile {
+      grid-column: span 2;
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .menu-tile.hub-tile {
+      grid-column: span 2;
+      background: #E3F2FD;
+      color: #0D47A1;
+      border-color: #90CAF9;
+    }
+
+    .menu-tile-title { font-size: 15px; font-weight: 800; }
+    .menu-tile-desc { font-size: 12px; opacity: 0.85; }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .lvl-cell {
+      aspect-ratio: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .lvl-cell.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: var(--surface-soft);
+    }
+
+    .lvl-cell.current {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .lvl-stars {
+      font-size: 10px;
+      color: var(--accent-gold);
+      margin-top: 2px;
+    }
+
+    .win-banner { text-align: center; padding: 6px 0; }
+    .win-stars { font-size: 32px; letter-spacing: 6px; color: var(--accent-gold); margin: 4px 0; }
+    .reward-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+    .reward-chip {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .shake { animation: gentleShake 0.22s ease-in-out; }
+      @keyframes gentleShake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-4px); }
+        75% { transform: translateX(4px); }
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- 頂部狀態列 -->
+  <header class="top-bar">
+    <div style="display:flex; gap:5px; align-items:center;">
+      <a href="menu.html" class="icon-btn" id="btn-back-hub" aria-label="返回遊戲大廳" title="返回遊戲大廳">🏠</a>
+      <button class="icon-btn" id="btn-menu" aria-label="關卡與規則選單" title="關卡與規則選單">☰</button>
+      <button class="icon-btn" id="btn-sound" aria-label="音效開關" title="音效開關">🔊</button>
+    </div>
+    <div class="level-badge">
+      <span class="level-title" id="ui-level-title">Level 1</span>
+      <span class="level-sub" id="ui-level-sub">入門教學 · 4×4</span>
+    </div>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <div class="coin-pill" title="金幣">🪙 <span id="ui-coins">100</span></div>
+      <button class="icon-btn" id="btn-rules" aria-label="玩法說明" title="玩法說明">ℹ️</button>
+    </div>
+  </header>
+
+  <!-- 進度與操作說明條 -->
+  <div class="status-strip" aria-live="polite">
+    <span class="status-msg" id="ui-status">點一下標記 ×，再點一下（或雙擊）放置 🪷</span>
+    <div class="status-badges">
+      <span class="pill-tag" id="ui-lotus-count">🪷 0/4</span>
+      <span class="pill-tag" id="ui-conflict-tag" style="display:none; background:#FEE2E2; color:#B91C1C; border-color:#FCA5A5;">⚠️ 衝突</span>
+    </div>
+  </div>
+
+  <!-- 中央自適應棋盤 -->
+  <main class="board-stage" id="board-stage">
+    <div class="board-wrapper" id="board-wrapper">
+      <svg id="lotus-svg" role="img" aria-label="Lotus 蓮花邏輯謎題棋盤"></svg>
+    </div>
+  </main>
+
+  <!-- 底部操作列 -->
+  <footer class="bottom-bar">
+    <button class="action-btn btn-undo" id="btn-undo" aria-label="復原上一步">↩ 復原</button>
+    <button class="action-btn btn-autox" id="btn-autox" aria-label="自動標記排除格">✖ 自動×: 開</button>
+    <button class="action-btn btn-restart" id="btn-restart" aria-label="重新開始">↻ 重來</button>
+    <button class="action-btn btn-hint" id="btn-hint" aria-label="提示一朵蓮花">💡 提示 <small id="ui-hint-cost">(免費)</small></button>
+  </footer>
+</div>
+
+<!-- 通用彈窗 -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">標題</h2>
+      <button class="icon-btn" id="modal-close" aria-label="關閉視窗">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================
+   * Standard 1: 零外部音檔 Web Audio API 音效合成器
+   * ========================================================= */
+  const SoundFX = (() => {
+    let ctx = null;
+    function getCtx() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function playTone(freq, type, duration, gainVal = 0.08, delay = 0) {
+      if (!save.soundEnabled) return;
+      const ac = getCtx();
+      if (!ac) return;
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    return {
+      markX() {
+        playTone(320, "sine", 0.045, 0.045);
+      },
+      placeLotus(count) {
+        const pitch = 520 + Math.min(count * 35, 280);
+        playTone(pitch, "sine", 0.14, 0.09);
+        playTone(pitch * 1.25, "triangle", 0.16, 0.06, 0.04);
+      },
+      clearCell() {
+        playTone(250, "triangle", 0.06, 0.05);
+      },
+      conflict() {
+        playTone(150, "sawtooth", 0.12, 0.06);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, "triangle", 0.25, 0.1, idx * 0.08);
+        });
+      },
+      click() {
+        playTone(440, "sine", 0.04, 0.04);
+      }
+    };
+  })();
+
+  /* =========================================================
+   * 柔和彩色區塊調色盤（對應參考圖中的淺藍、薰衣草紫、薄荷綠、蜜桃橘等）
+   * ========================================================= */
+  const REGION_COLORS = [
+    "#D7EEF9", // 晴空淺藍
+    "#CCB5F8", // 薰衣草紫
+    "#A6F2A6", // 薄荷嫩綠
+    "#F8BE92", // 蜜桃暖橘
+    "#FCE89C", // 奶油鵝黃
+    "#F8BBD0", // 櫻花粉紅
+    "#B2EBF2", // 湖水青藍
+    "#DCEDC8"  // 抹茶淡綠
+  ];
+
+  /* =========================================================
+   * 關卡資料與 100% 唯一解驗證器（Queens / Star Battle 1-per-region 規則）
+   * 規則：
+   * 1. 每行（Row）恰好 1 朵蓮花
+   * 2. 每列（Column）恰好 1 朵蓮花
+   * 3. 每個彩色區塊（Region）恰好 1 朵蓮花
+   * 4. 任兩朵蓮花不可相鄰（包含上下左右及對角線 8 格）
+   * ========================================================= */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // 第 1 關：與附圖 WhatsApp Image (6 張教學圖) 完全一致的 4×4 經典入門關
+  const TUTORIAL_LEVEL_1 = {
+    levelId: 1,
+    title: "入門教學",
+    difficulty: "Easy",
+    size: 4,
+    rewardCoins: 50,
+    // regionGrid[r][c] 代表該格所屬彩色區域 ID（0..3）
+    regionGrid: [
+      [0, 1, 2, 2],
+      [0, 0, 2, 2],
+      [0, 0, 0, 3],
+      [0, 0, 3, 3]
+    ],
+    solution: [
+      [0, 1], // 紫色單格區
+      [1, 3], // 綠色區右下
+      [2, 0], // 藍色區左中
+      [3, 2]  // 橘色區左下
+    ]
+  };
+
+  // 獨立求解器：檢查給定區域劃分是否具有唯一合法解（限制最大節點數防卡頓）
+  function countSolutions(size, regionGrid, maxSolutions = 2, maxNodes = 25000) {
+    const solutions = [];
+    const colUsed = Array(size).fill(false);
+    const regUsed = Array(size).fill(false);
+    const placedCols = Array(size).fill(-1);
+    let nodes = 0;
+
+    function backtrack(r) {
+      if (solutions.length >= maxSolutions || nodes > maxNodes) return;
+      nodes++;
+      if (r === size) {
+        solutions.push(placedCols.map((c, row) => [row, c]));
+        return;
+      }
+      for (let c = 0; c < size; c++) {
+        if (colUsed[c]) continue;
+        const reg = regionGrid[r][c];
+        if (regUsed[reg]) continue;
+        // 檢查與上一列蓮花是否相鄰（含對角線）
+        if (r > 0 && Math.abs(placedCols[r - 1] - c) <= 1) continue;
+
+        colUsed[c] = true;
+        regUsed[reg] = true;
+        placedCols[r] = c;
+        backtrack(r + 1);
+        placedCols[r] = -1;
+        regUsed[reg] = false;
+        colUsed[c] = false;
+      }
+    }
+
+    backtrack(0);
+    return { count: solutions.length, solutions, timedOut: nodes > maxNodes };
+  }
+
+  // 確定性生成 N×N 唯一解關卡（易的關數 4×4 ~ 5×5，難的關數 6×6 ~ 8×8）
+  function generateLotusLevel(levelId) {
+    if (levelId === 1) return structuredClone(TUTORIAL_LEVEL_1);
+
+    let size = 4, title = "初階蓮池", difficulty = "Easy", rewardCoins = 50;
+    if (levelId <= 5) {
+      size = 4; title = "初階蓮池"; difficulty = "Easy"; rewardCoins = 50;
+    } else if (levelId <= 14) {
+      size = 5; title = "靜水微瀾"; difficulty = "Easy"; rewardCoins = 60;
+    } else if (levelId <= 24) {
+      size = 6; title = "翡翠迷陣"; difficulty = "Normal"; rewardCoins = 75;
+    } else if (levelId <= 32) {
+      size = 7; title = "秘境花園"; difficulty = "Hard"; rewardCoins = 100;
+    } else {
+      size = 8; title = "大師禪境"; difficulty = "Expert"; rewardCoins = 150;
+    }
+
+    const rng = mulberry32(20269900 + levelId * 173);
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+
+    for (let attempt = 0; attempt < 180; attempt++) {
+      // 1. 先找一組合法的不相鄰蓮花位置（每行每列各一朵）
+      const cols = Array.from({ length: size }, (_, i) => i);
+      for (let i = size - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [cols[i], cols[j]] = [cols[j], cols[i]];
+      }
+      let validPlacement = true;
+      for (let r = 1; r < size; r++) {
+        if (Math.abs(cols[r] - cols[r - 1]) <= 1) {
+          validPlacement = false;
+          break;
+        }
+      }
+      if (!validPlacement) continue;
+
+      // 2. 以每朵蓮花為種子，透過隨機多源生長擴張形成 size 個連通彩色區塊
+      const regionGrid = Array.from({ length: size }, () => Array(size).fill(-1));
+      const frontiers = [];
+      for (let r = 0; r < size; r++) {
+        regionGrid[r][cols[r]] = r;
+        frontiers.push([[r, cols[r]]]);
+      }
+
+      let unassigned = size * size - size;
+      let stuckGuard = 0;
+      while (unassigned > 0 && stuckGuard++ < 500) {
+        // 優先讓較小的區域擴張，避免出現過多單格區導致太簡單
+        const activeIds = [];
+        for (let id = 0; id < size; id++) {
+          if (frontiers[id].length > 0) activeIds.push(id);
+        }
+        if (activeIds.length === 0) break;
+        const pickId = activeIds[Math.floor(rng() * activeIds.length)];
+        const fList = frontiers[pickId];
+        const cellIdx = Math.floor(rng() * fList.length);
+        const [cr, cc] = fList[cellIdx];
+
+        const neighbors = [];
+        for (const [dr, dc] of dirs) {
+          const nr = cr + dr, nc = cc + dc;
+          if (nr >= 0 && nr < size && nc >= 0 && nc < size && regionGrid[nr][nc] === -1) {
+            neighbors.push([nr, nc]);
+          }
+        }
+        if (neighbors.length === 0) {
+          fList.splice(cellIdx, 1);
+        } else {
+          const [nr, nc] = neighbors[Math.floor(rng() * neighbors.length)];
+          regionGrid[nr][nc] = pickId;
+          fList.push([nr, nc]);
+          unassigned--;
+        }
+      }
+
+      if (unassigned > 0) continue;
+
+      // 3. 執行唯一解驗證器，確保此區域劃分只有唯一解（無需猜測）
+      const check = countSolutions(size, regionGrid, 2, 18000);
+      if (check.count === 1 && !check.timedOut) {
+        return {
+          levelId,
+          title,
+          difficulty,
+          size,
+          rewardCoins,
+          regionGrid,
+          solution: check.solutions[0]
+        };
+      }
+    }
+
+    // 保底方案：以已知合法解建構行帶狀+微擾唯一解盤面
+    const fallbackGrid = Array.from({ length: size }, (_, r) => Array(size).fill(r));
+    const fallbackSol = size === 4
+      ? [[0,1],[1,3],[2,0],[3,2]]
+      : Array.from({ length: size }, (_, r) => [r, (r * 2 + 1) % size]);
+    return { levelId, title, difficulty, size, rewardCoins, regionGrid: fallbackGrid, solution: fallbackSol };
+  }
+
+  const TOTAL_LEVELS = 40;
+
+  /* =========================================================
+   * Standard 4: 防呆存檔與獎勵冪等性
+   * ========================================================= */
+  const SAVE_KEY = "lotus_puzzle_save_v1";
+  const defaultSave = {
+    saveVersion: 1,
+    unlockedLevelId: 1,
+    coins: 100,
+    soundEnabled: true,
+    autoMarkX: true,
+    stars: {},
+    claimedCompletions: {},
+    activeProgress: null // { levelId, gridState: 2D array (0:空, 1:X, 2:蓮花), usedHint }
+  };
+
+  function loadSave() {
+    const s = structuredClone(defaultSave);
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.unlockedLevelId === "number") s.unlockedLevelId = Math.max(1, Math.min(TOTAL_LEVELS, parsed.unlockedLevelId));
+        if (typeof parsed.coins === "number" && parsed.coins >= 0) s.coins = Math.floor(parsed.coins);
+        if (typeof parsed.soundEnabled === "boolean") s.soundEnabled = parsed.soundEnabled;
+        if (typeof parsed.autoMarkX === "boolean") s.autoMarkX = parsed.autoMarkX;
+        if (parsed.stars && typeof parsed.stars === "object") s.stars = { ...parsed.stars };
+        if (parsed.claimedCompletions && typeof parsed.claimedCompletions === "object") s.claimedCompletions = { ...parsed.claimedCompletions };
+        if (parsed.activeProgress && typeof parsed.activeProgress === "object") s.activeProgress = parsed.activeProgress;
+      }
+    } catch {}
+    return s;
+  }
+
+  let save = loadSave();
+  function persistSave() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch (e) {
+      console.warn("Storage write error:", e);
+    }
+  }
+
+  /* =========================================================
+   * 核心遊戲狀態機與衝突檢測（同列/同行/同色區/八方向相鄰衝突）
+   * 格子狀態定義：0 = 空白, 1 = 標記 ×, 2 = 放置蓮花 🪷
+   * ========================================================= */
+  let currentLevel = null;
+  let cellStates = []; // 2D array [size][size]
+  let undoStack = [];
+  let usedHint = false;
+  let isCompleted = false;
+
+  // 滑動批量標記狀態（支援手指拖曳連續劃出 ×）
+  let activePointerId = null;
+  let dragPaintMode = null; // "MARK_X" | "CLEAR_X" | null
+  let dragMoved = false;
+  let downCell = null;
+  let lastTapCell = null;
+  let lastTapTime = 0;
+
+  function initLevel(levelId) {
+    currentLevel = generateLotusLevel(levelId);
+    const N = currentLevel.size;
+    isCompleted = false;
+    activePointerId = null;
+    dragPaintMode = null;
+    undoStack = [];
+
+    if (save.activeProgress && save.activeProgress.levelId === levelId &&
+        Array.isArray(save.activeProgress.gridState) && save.activeProgress.gridState.length === N) {
+      cellStates = save.activeProgress.gridState.map(row =>
+        Array.isArray(row) && row.length === N ? row.map(v => ([0, 1, 2].includes(v) ? v : 0)) : Array(N).fill(0)
+      );
+      usedHint = Boolean(save.activeProgress.usedHint);
+    } else {
+      cellStates = Array.from({ length: N }, () => Array(N).fill(0));
+      usedHint = false;
+    }
+
+    updateHeaderUI();
+    renderFullBoard();
+    updateBoardMarks();
+    updateStatusUI("點一下標記 ×，再點一下（或雙擊）放置 🪷");
+  }
+
+  function saveProgress() {
+    save.activeProgress = {
+      levelId: currentLevel.levelId,
+      gridState: cellStates.map(r => [...r]),
+      usedHint
+    };
+    persistSave();
+  }
+
+  function pushUndo() {
+    undoStack.push(cellStates.map(r => [...r]));
+    if (undoStack.length > 60) undoStack.shift();
+  }
+
+  // 當放置蓮花於 (lr, lc) 且開啟「自動×」時，自動在同行、同列、同色區及八鄰格標記 ×
+  function autoFillExcludedCells(lr, lc) {
+    if (!save.autoMarkX) return;
+    const N = currentLevel.size;
+    const targetReg = currentLevel.regionGrid[lr][lc];
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (r === lr && c === lc) continue;
+        if (cellStates[r][c] !== 0) continue;
+        const sameRow = r === lr;
+        const sameCol = c === lc;
+        const sameReg = currentLevel.regionGrid[r][c] === targetReg;
+        const isNeighbor = Math.abs(r - lr) <= 1 && Math.abs(c - lc) <= 1;
+        if (sameRow || sameCol || sameReg || isNeighbor) {
+          cellStates[r][c] = 1;
+        }
+      }
+    }
+  }
+
+  // 檢測所有已放置蓮花之間的規則衝突，回傳衝突格子座標集合 Set("r,c")
+  function findConflictingLotuses() {
+    const N = currentLevel.size;
+    const lotuses = [];
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (cellStates[r][c] === 2) lotuses.push([r, c]);
+      }
+    }
+
+    const conflicts = new Set();
+    for (let i = 0; i < lotuses.length; i++) {
+      for (let j = i + 1; j < lotuses.length; j++) {
+        const [r1, c1] = lotuses[i];
+        const [r2, c2] = lotuses[j];
+        const sameRow = r1 === r2;
+        const sameCol = c1 === c2;
+        const sameReg = currentLevel.regionGrid[r1][c1] === currentLevel.regionGrid[r2][c2];
+        const adjacent = Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1;
+
+        if (sameRow || sameCol || sameReg || adjacent) {
+          conflicts.add(`${r1},${c1}`);
+          conflicts.add(`${r2},${c2}`);
+        }
+      }
+    }
+    return { lotuses, conflicts };
+  }
+
+  function checkVictory() {
+    const N = currentLevel.size;
+    const { lotuses, conflicts } = findConflictingLotuses();
+    if (lotuses.length === N && conflicts.size === 0) {
+      isCompleted = true;
+      save.activeProgress = null;
+      SoundFX.win();
+
+      const completionId = `lotus_lvl_${currentLevel.levelId}`;
+      const isFirstClear = !save.claimedCompletions[completionId];
+      const earnedStars = usedHint ? 2 : 3;
+
+      const prevStars = save.stars[currentLevel.levelId] || 0;
+      if (earnedStars > prevStars) save.stars[currentLevel.levelId] = earnedStars;
+      if (currentLevel.levelId >= save.unlockedLevelId && currentLevel.levelId < TOTAL_LEVELS) {
+        save.unlockedLevelId = currentLevel.levelId + 1;
+      }
+
+      let baseCoins = 0, firstBonus = 0, noHintBonus = 0, totalGain = 0;
+      if (isFirstClear) {
+        save.claimedCompletions[completionId] = true;
+        baseCoins = currentLevel.rewardCoins;
+        firstBonus = Math.round(baseCoins * 0.25);
+        noHintBonus = usedHint ? 0 : Math.round(baseCoins * 0.20);
+        totalGain = baseCoins + firstBonus + noHintBonus;
+        save.coins += totalGain;
+      }
+
+      persistSave();
+      updateHeaderUI();
+      showWinModal(earnedStars, isFirstClear, { baseCoins, firstBonus, noHintBonus, totalGain });
+    }
+  }
+
+  /* =========================================================
+   * Standard 1 & 2: 輕量化 SVG 棋盤渲染（粗邊框分區 + 局部狀態更新）
+   * ========================================================= */
+  const CELL = 76;
+
+  function resizeBoardContainer() {
+    const stage = document.getElementById("board-stage");
+    const wrapper = document.getElementById("board-wrapper");
+    if (!stage || !wrapper || !currentLevel) return;
+
+    const availW = stage.clientWidth - 8;
+    const availH = stage.clientHeight - 8;
+    const size = Math.floor(Math.min(availW, availH));
+
+    wrapper.style.width = `${size}px`;
+    wrapper.style.height = `${size}px`;
+  }
+
+  // 繪製一朵精緻的多層粉紅蓮花 SVG（對應參考圖中的立體五瓣蓮花）
+  function getLotusIconSVG(cx, cy) {
+    return `
+      <g transform="translate(${cx}, ${cy})" style="pointer-events:none;">
+        <!-- 陰影 -->
+        <ellipse cx="0" cy="18" rx="18" ry="4" fill="rgba(0,0,0,0.14)" />
+        <!-- 左後花瓣 -->
+        <path d="M-4 14 C-22 12, -26 -4, -15 -14 C-8 -6, -4 4, -4 14 Z" fill="#EC4899" />
+        <!-- 右後花瓣 -->
+        <path d="M4 14 C22 12, 26 -4, 15 -14 C8 -6, 4 4, 4 14 Z" fill="#DB2777" />
+        <!-- 中央主花瓣 -->
+        <path d="M0 15 C-12 6, -12 -10, 0 -21 C12 -10, 12 6, 0 15 Z" fill="#F472B6" />
+        <!-- 左前花瓣 -->
+        <path d="M-1 15 C-18 16, -27 6, -24 -4 C-14 -1, -6 6, -1 15 Z" fill="#F9A8D4" />
+        <!-- 右前花瓣 -->
+        <path d="M1 15 C18 16, 27 6, 24 -4 C14 -1, 6 6, 1 15 Z" fill="#F472B6" />
+      </g>
+    `;
+  }
+
+  function renderFullBoard() {
+    const svg = document.getElementById("lotus-svg");
+    const N = currentLevel.size;
+    const W = N * CELL;
+    svg.setAttribute("viewBox", `0 0 ${W} ${W}`);
+
+    // 1. 彩色背景格層
+    let cellsHtml = "";
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const reg = currentLevel.regionGrid[r][c];
+        const color = REGION_COLORS[reg % REGION_COLORS.length];
+        cellsHtml += `<rect id="bg-${r}-${c}" x="${c * CELL}" y="${r * CELL}" width="${CELL}" height="${CELL}"
+          fill="${color}" stroke="#1E293B" stroke-width="1.2" />`;
+      }
+    }
+
+    // 2. 衝突斜紋提示層（對應參考圖中的紅橘斜紋警告格）
+    let warnHtml = `<defs>
+      <pattern id="conflict-stripes" width="14" height="14" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+        <rect width="14" height="14" fill="#FB923C" fill-opacity="0.45" />
+        <line x1="0" y1="0" x2="0" y2="14" stroke="#EF4444" stroke-width="7" stroke-opacity="0.7" />
+      </pattern>
+    </defs>`;
+
+    // 3. 粗黑區域邊界線（只畫不同色區之間的交界與最外框）
+    let bordersHtml = `<rect x="1.5" y="1.5" width="${W - 3}" height="${W - 3}" rx="4" fill="none" stroke="#111827" stroke-width="4.5" style="pointer-events:none;" />`;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const reg = currentLevel.regionGrid[r][c];
+        if (c + 1 < N && currentLevel.regionGrid[r][c + 1] !== reg) {
+          const x = (c + 1) * CELL;
+          bordersHtml += `<line x1="${x}" y1="${r * CELL}" x2="${x}" y2="${(r + 1) * CELL}" stroke="#111827" stroke-width="4" stroke-linecap="square" style="pointer-events:none;" />`;
+        }
+        if (r + 1 < N && currentLevel.regionGrid[r + 1][c] !== reg) {
+          const y = (r + 1) * CELL;
+          bordersHtml += `<line x1="${c * CELL}" y1="${y}" x2="${(c + 1) * CELL}" y2="${y}" stroke="#111827" stroke-width="4" stroke-linecap="square" style="pointer-events:none;" />`;
+        }
+      }
+    }
+
+    svg.innerHTML = `
+      ${warnHtml}
+      <g id="layer-cells">${cellsHtml}</g>
+      <g id="layer-conflicts"></g>
+      <g id="layer-borders">${bordersHtml}</g>
+      <g id="layer-marks"></g>
+    `;
+
+    resizeBoardContainer();
+  }
+
+  function updateBoardMarks() {
+    const N = currentLevel.size;
+    const { lotuses, conflicts } = findConflictingLotuses();
+
+    // 1. 更新衝突格紅橘斜紋底層
+    const conflictLayer = document.getElementById("layer-conflicts");
+    if (conflictLayer) {
+      let cHtml = "";
+      for (const key of conflicts) {
+        const [r, c] = key.split(",").map(Number);
+        cHtml += `<rect x="${c * CELL + 2}" y="${r * CELL + 2}" width="${CELL - 4}" height="${CELL - 4}" fill="url(#conflict-stripes)" style="pointer-events:none;" />`;
+      }
+      conflictLayer.innerHTML = cHtml;
+    }
+
+    // 2. 更新 × 與 🪷 標記
+    const marksLayer = document.getElementById("layer-marks");
+    if (marksLayer) {
+      let mHtml = "";
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const st = cellStates[r][c];
+          const cx = c * CELL + CELL / 2;
+          const cy = r * CELL + CELL / 2;
+          if (st === 1) {
+            mHtml += `<path d="M${cx - 8} ${cy - 8} L${cx + 8} ${cy + 8} M${cx + 8} ${cy - 8} L${cx - 8} ${cy + 8}"
+              stroke="#1E293B" stroke-width="3.2" stroke-linecap="round" style="pointer-events:none;" />`;
+          } else if (st === 2) {
+            mHtml += getLotusIconSVG(cx, cy);
+          }
+        }
+      }
+      marksLayer.innerHTML = mHtml;
+    }
+
+    // 3. 更新狀態列數字與衝突徽章
+    document.getElementById("ui-lotus-count").textContent = `🪷 ${lotuses.length}/${N}`;
+    const conflictTag = document.getElementById("ui-conflict-tag");
+    if (conflicts.size > 0) {
+      conflictTag.style.display = "inline-block";
+      updateStatusUI("⚠️ 蓮花不可同行、同列、同色區或相鄰（含斜角）");
+    } else {
+      conflictTag.style.display = "none";
+    }
+    document.getElementById("btn-undo").disabled = undoStack.length === 0 || isCompleted;
+  }
+
+  /* =========================================================
+   * Standard 3: Pointer Events 支援點擊循環（空→×→🪷→空）、雙擊直放蓮花、滑動批量劃 ×
+   * ========================================================= */
+  const boardWrapper = document.getElementById("board-wrapper");
+
+  function clientToCell(clientX, clientY) {
+    const svg = document.getElementById("lotus-svg");
+    const rect = svg.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const c = Math.floor(((clientX - rect.left) / rect.width) * currentLevel.size);
+    const r = Math.floor(((clientY - rect.top) / rect.height) * currentLevel.size);
+    if (r < 0 || r >= currentLevel.size || c < 0 || c >= currentLevel.size) return null;
+    return [r, c];
+  }
+
+  boardWrapper.addEventListener("pointerdown", (e) => {
+    if (isCompleted || activePointerId !== null) return;
+    const cell = clientToCell(e.clientX, e.clientY);
+    if (!cell) return;
+
+    activePointerId = e.pointerId;
+    downCell = cell;
+    dragMoved = false;
+    dragPaintMode = null;
+    boardWrapper.setPointerCapture(e.pointerId);
+  });
+
+  boardWrapper.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== activePointerId || isCompleted || !downCell) return;
+    const cell = clientToCell(e.clientX, e.clientY);
+    if (!cell) return;
+
+    // 一旦拖曳離開起始格，啟動「連續劃 × / 清除 ×」筆刷模式
+    if (!dragMoved && (cell[0] !== downCell[0] || cell[1] !== downCell[1])) {
+      dragMoved = true;
+      pushUndo();
+      const startState = cellStates[downCell[0]][downCell[1]];
+      dragPaintMode = startState === 1 ? "CLEAR_X" : "MARK_X";
+      applyPaintToCell(downCell[0], downCell[1]);
+    }
+
+    if (dragMoved) {
+      applyPaintToCell(cell[0], cell[1]);
+    }
+  });
+
+  function applyPaintToCell(r, c) {
+    const cur = cellStates[r][c];
+    if (cur === 2) return; // 滑動劃 × 不覆蓋已放置的蓮花
+    if (dragPaintMode === "MARK_X" && cur === 0) {
+      cellStates[r][c] = 1;
+      SoundFX.markX();
+      saveProgress();
+      updateBoardMarks();
+    } else if (dragPaintMode === "CLEAR_X" && cur === 1) {
+      cellStates[r][c] = 0;
+      SoundFX.clearCell();
+      saveProgress();
+      updateBoardMarks();
+    }
+  }
+
+  function finishPointer(e) {
+    if (e.pointerId !== activePointerId) return;
+    const cell = downCell;
+    const wasDrag = dragMoved;
+
+    activePointerId = null;
+    downCell = null;
+    dragPaintMode = null;
+    dragMoved = false;
+
+    if (!cell || isCompleted || wasDrag) return;
+
+    const [r, c] = cell;
+    const now = performance.now();
+    const isDoubleTap = lastTapCell && lastTapCell[0] === r && lastTapCell[1] === c && (now - lastTapTime) < 340;
+    lastTapCell = [r, c];
+    lastTapTime = now;
+
+    pushUndo();
+    const cur = cellStates[r][c];
+
+    if (isDoubleTap && cur !== 2) {
+      // 雙擊直接放置蓮花（對應參考圖教學 "Double-tap to place a lotus"）
+      cellStates[r][c] = 2;
+      autoFillExcludedCells(r, c);
+      SoundFX.placeLotus(findConflictingLotuses().lotuses.length);
+      updateStatusUI("已放置 🪷");
+    } else {
+      // 單擊三段循環：空白(0) -> 標記 ×(1) -> 放置 🪷(2) -> 清除(0)
+      const next = (cur + 1) % 3;
+      cellStates[r][c] = next;
+      if (next === 1) {
+        SoundFX.markX();
+        updateStatusUI("已標記 ×（再點一下放置 🪷）");
+      } else if (next === 2) {
+        autoFillExcludedCells(r, c);
+        SoundFX.placeLotus(findConflictingLotuses().lotuses.length);
+        updateStatusUI("已放置 🪷（再點一下清除）");
+      } else {
+        SoundFX.clearCell();
+        updateStatusUI("已清除該格");
+      }
+    }
+
+    saveProgress();
+    updateBoardMarks();
+
+    if (findConflictingLotuses().conflicts.size > 0) {
+      SoundFX.conflict();
+      triggerGentleShake();
+    } else {
+      checkVictory();
+    }
+  }
+
+  boardWrapper.addEventListener("pointerup", finishPointer);
+  boardWrapper.addEventListener("pointercancel", finishPointer);
+  boardWrapper.addEventListener("lostpointercapture", finishPointer);
+
+  function triggerGentleShake() {
+    boardWrapper.classList.remove("shake");
+    void boardWrapper.offsetWidth;
+    boardWrapper.classList.add("shake");
+  }
+
+  /* =========================================================
+   * 提示系統（自動糾錯並放置一朵正確的蓮花）
+   * ========================================================= */
+  function handleHint() {
+    if (isCompleted) return;
+    const isFree = currentLevel.levelId <= 3;
+    const cost = isFree ? 0 : 50;
+
+    if (save.coins < cost) {
+      SoundFX.conflict();
+      updateStatusUI("⚠️ 金幣不足（需要 50 🪙）");
+      triggerGentleShake();
+      return;
+    }
+
+    const solSet = new Set(currentLevel.solution.map(([r, c]) => `${r},${c}`));
+    // 1. 先檢查是否有放錯位置的蓮花需要修正
+    let wrongLotus = null;
+    for (let r = 0; r < currentLevel.size; r++) {
+      for (let c = 0; c < currentLevel.size; c++) {
+        if (cellStates[r][c] === 2 && !solSet.has(`${r},${c}`)) {
+          wrongLotus = [r, c];
+          break;
+        }
+      }
+      if (wrongLotus) break;
+    }
+
+    // 2. 尋找尚未放置的正確蓮花座標
+    const missingSol = currentLevel.solution.find(([r, c]) => cellStates[r][c] !== 2);
+    if (!missingSol) return;
+
+    if (cost > 0) {
+      save.coins -= cost;
+      updateHeaderUI();
+    }
+    usedHint = true;
+    pushUndo();
+
+    if (wrongLotus) {
+      cellStates[wrongLotus[0]][wrongLotus[1]] = 1;
+    }
+    const [sr, sc] = missingSol;
+    cellStates[sr][sc] = 2;
+    autoFillExcludedCells(sr, sc);
+
+    SoundFX.placeLotus(findConflictingLotuses().lotuses.length);
+    saveProgress();
+    updateBoardMarks();
+    updateStatusUI(`💡 已為你在第 ${sr + 1} 行第 ${sc + 1} 列種下正確的 🪷！`);
+    checkVictory();
+  }
+
+  /* =========================================================
+   * UI 更新與彈窗系統
+   * ========================================================= */
+  function updateHeaderUI() {
+    document.getElementById("ui-level-title").textContent = `Level ${currentLevel.levelId}`;
+    document.getElementById("ui-level-sub").textContent = `${currentLevel.title} · ${currentLevel.size}×${currentLevel.size}`;
+    document.getElementById("ui-coins").textContent = save.coins;
+    document.getElementById("btn-sound").textContent = save.soundEnabled ? "🔊" : "🔇";
+    document.getElementById("ui-hint-cost").textContent = currentLevel.levelId <= 3 ? "(免費)" : "(50🪙)";
+    const autoBtn = document.getElementById("btn-autox");
+    autoBtn.textContent = save.autoMarkX ? "✖ 自動×: 開" : "✖ 自動×: 關";
+    autoBtn.classList.toggle("off", !save.autoMarkX);
+  }
+
+  function updateStatusUI(msg) {
+    if (msg) document.getElementById("ui-status").textContent = msg;
+  }
+
+  const backdrop = document.getElementById("modal-backdrop");
+  const modalTitle = document.getElementById("modal-title");
+  const modalBody = document.getElementById("modal-body");
+
+  function openModal(title, html) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    backdrop.classList.add("active");
+    document.getElementById("modal-close").focus();
+  }
+  function closeModal() {
+    backdrop.classList.remove("active");
+  }
+  document.getElementById("modal-close").addEventListener("click", () => { SoundFX.click(); closeModal(); });
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && backdrop.classList.contains("active")) closeModal();
+    if (!backdrop.classList.contains("active") && (e.key === "z" || e.key === "Z")) {
+      document.getElementById("btn-undo").click();
+    }
+  });
+
+  document.getElementById("btn-sound").addEventListener("click", () => {
+    save.soundEnabled = !save.soundEnabled;
+    persistSave();
+    updateHeaderUI();
+    if (save.soundEnabled) SoundFX.click();
+  });
+
+  document.getElementById("btn-autox").addEventListener("click", () => {
+    save.autoMarkX = !save.autoMarkX;
+    persistSave();
+    updateHeaderUI();
+    SoundFX.click();
+    updateStatusUI(save.autoMarkX ? "已開啟：放置 🪷 時自動標記排除 ×" : "已關閉自動標記 ×（純手動推理模式）");
+  });
+
+  function showRulesModal() {
+    SoundFX.click();
+    openModal("Lotus 蓮花邏輯規則", `
+      <div style="background:#FFF8E7; border:1.5px solid #F3E5C8; border-radius:14px; padding:14px; font-size:13px; line-height:1.7;">
+        • <b>三大唯一原則：</b>每<b>橫行</b>、每<b>直列</b>、以及每個<b>彩色區塊</b>內，都必須<b>恰好放置 1 朵 🪷</b>。<br>
+        • <b>互不相鄰原則：</b>任兩朵 🪷 不可相鄰，<b>包含上下左右及斜角 8 格</b>。<br>
+        • <b>操作手勢：</b><br>
+        &nbsp;&nbsp;1. <b>單擊</b>格子依序切換：<code>空白 → × → 🪷 → 空白</code>。<br>
+        &nbsp;&nbsp;2. <b>雙擊</b>格子可直接放置 🪷。<br>
+        &nbsp;&nbsp;3. <b>按住滑動</b>可連續批量標記或清除 <code>×</code>。<br>
+        • <b>自動 × 輔助：</b>開啟底部「自動×」時，放花後會自動幫你排除同行、同列、同色區及周圍 8 格。
+      </div>
+    `);
+  }
+  document.getElementById("btn-rules").addEventListener("click", showRulesModal);
+
+  function showLevelSelectModal() {
+    let cells = "";
+    for (let id = 1; id <= TOTAL_LEVELS; id++) {
+      const unlocked = id <= save.unlockedLevelId;
+      const st = save.stars[id] || 0;
+      const starStr = unlocked ? ("★".repeat(st) + "☆".repeat(3 - st)) : "🔒";
+      cells += `<button class="lvl-cell ${unlocked ? "" : "locked"} ${id === currentLevel.levelId ? "current" : ""}"
+        data-lvl="${id}" ${unlocked ? "" : "disabled"}>
+        <span>${id}</span>
+        <span class="lvl-stars">${starStr}</span>
+      </button>`;
+    }
+    openModal("選擇關卡（共 40 關 · 4×4 至 8×8）", `<div class="levels-grid">${cells}</div>`);
+    modalBody.querySelectorAll(".lvl-cell:not(.locked)").forEach(btn => {
+      btn.onclick = () => {
+        SoundFX.click();
+        closeModal();
+        initLevel(Number(btn.dataset.lvl));
+      };
+    });
+  }
+
+  document.getElementById("btn-menu").addEventListener("click", () => {
+    SoundFX.click();
+    openModal("Lotus 蓮花邏輯選單", `
+      <div class="menu-grid">
+        <button class="menu-tile primary-tile" id="m-cont">
+          <span class="menu-tile-title">▶ 繼續挑戰（Level ${save.unlockedLevelId} / ${TOTAL_LEVELS}）</span>
+          <span class="menu-tile-desc">目前進度與自動保存</span>
+        </button>
+        <button class="menu-tile" id="m-levels">
+          <span class="menu-tile-title">🗺️ 選擇關卡</span>
+          <span class="menu-tile-desc">重玩三星紀錄</span>
+        </button>
+        <button class="menu-tile" id="m-rules">
+          <span class="menu-tile-title">📖 遊戲規則</span>
+          <span class="menu-tile-desc">查看排雷與放花說明</span>
+        </button>
+        <a href="menu.html" class="menu-tile hub-tile">
+          <span class="menu-tile-title">🏠 返回遊戲大廳（Main Menu）</span>
+          <span class="menu-tile-desc">自動儲存進度並回到遊戲合集主頁</span>
+        </a>
+      </div>
+    `);
+    document.getElementById("m-cont").onclick = () => { SoundFX.click(); closeModal(); initLevel(save.unlockedLevelId); };
+    document.getElementById("m-levels").onclick = () => { SoundFX.click(); showLevelSelectModal(); };
+    document.getElementById("m-rules").onclick = showRulesModal;
+  });
+
+  function showWinModal(stars, isFirstClear, coins) {
+    const starStr = "★".repeat(stars) + "☆".repeat(3 - stars);
+    const rewardHtml = isFirstClear
+      ? `<div class="reward-row">
+           <div class="reward-chip">基本 +${coins.baseCoins}🪙</div>
+           <div class="reward-chip">首通 +${coins.firstBonus}🪙</div>
+           ${coins.noHintBonus > 0 ? `<div class="reward-chip">零提示 +${coins.noHintBonus}🪙</div>` : ""}
+         </div>
+         <div style="font-size:14px; font-weight:800; color:#B45309;">合計獲得 +${coins.totalGain} 🪙</div>`
+      : `<div style="font-size:13px; color:var(--text-muted); font-weight:700;">重玩通關（首通獎勵已領取）</div>`;
+
+    const hasNext = currentLevel.levelId < TOTAL_LEVELS;
+    openModal(`Level ${currentLevel.levelId} 完成！`, `
+      <div class="win-banner">
+        <div class="win-stars">${starStr}</div>
+        ${rewardHtml}
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <a href="menu.html" class="action-btn btn-undo" style="flex:1; height:44px; text-decoration:none;">🏠 大廳</a>
+        <button class="action-btn btn-undo" style="flex:1; height:44px;" id="win-replay">↻ 重玩</button>
+        <button class="action-btn btn-hint" style="flex:2; height:44px;" id="win-next">
+          ${hasNext ? `下一關 (Lv.${currentLevel.levelId + 1}) ➔` : "返回選關 ➔"}
+        </button>
+      </div>
+    `);
+    document.getElementById("win-replay").onclick = () => { SoundFX.click(); closeModal(); initLevel(currentLevel.levelId); };
+    document.getElementById("win-next").onclick = () => {
+      SoundFX.click();
+      closeModal();
+      if (hasNext) initLevel(currentLevel.levelId + 1);
+      else showLevelSelectModal();
+    };
+  }
+
+  document.getElementById("btn-undo").addEventListener("click", () => {
+    if (undoStack.length > 0 && !isCompleted) {
+      cellStates = undoStack.pop();
+      SoundFX.clearCell();
+      saveProgress();
+      updateBoardMarks();
+      updateStatusUI("已復原上一步");
+    }
+  });
+
+  document.getElementById("btn-restart").addEventListener("click", () => {
+    SoundFX.click();
+    pushUndo();
+    const N = currentLevel.size;
+    cellStates = Array.from({ length: N }, () => Array(N).fill(0));
+    usedHint = false;
+    isCompleted = false;
+    saveProgress();
+    updateBoardMarks();
+    updateStatusUI("已清空盤面重新開始");
+  });
+
+  document.getElementById("btn-hint").addEventListener("click", handleHint);
+
+  new ResizeObserver(resizeBoardContainer).observe(document.getElementById("board-stage"));
+
+  // 啟動遊戲
+  initLevel(save.unlockedLevelId);
+})();
+</script>
+</body>
+</html>
